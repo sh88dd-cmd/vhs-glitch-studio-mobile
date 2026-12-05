@@ -52,6 +52,7 @@
  let importedDB=null,recording=null,recordStream=null,exportBlob=null,exportMime='',exportOriginalFile=false;
  let downloadUrl='',exportStopRequested=false,audioContext=null,audioSource=null,audioMonitor=null;
  let lastExportUi=0,lastExportFrameAt=0,exportSlowFrames=0;
+ let preciseJob=null,preciseAudio=null;
  let lastDraw=0,framePending=false,loopId=0,renderBusy=false,seedHistory=[],audioErrorShown=false,videoUI=null;
  const source=$('source'),preview=$('preview'),recordCanvas=$('recordCanvas'),stage=preview.getContext('2d',{alpha:false});
  const previewProcessor=window.VHSVideoGlitchFX.createProcessor();
@@ -995,7 +996,7 @@
   const special=window.VHSVideoSpecialModes;
   if(state.fxMode==='timeline')return special.eventsAt(time,clipIndex,liveActive?[...state.timelineEvents,{...liveActive,duration:Math.max(.15,time-liveActive.time+.14)}]:state.timelineEvents);
   if(state.fxMode==='music'){
-   const readings=audioEngine.getLevels();
+   const readings=preciseJob?window.VHSPreciseExport.levels(preciseAudio,globalVideoTime()):audioEngine.getLevels();
    const dt=Math.max(0,Math.min(.5,time-lastMusicTime))||.08;
    if(time<lastMusicTime-.1)lastMusicState={bass:0,high:0};
    const m=special.musicAt(readings,state.music,lastMusicState,dt);
@@ -1860,6 +1861,7 @@
   // Always schedule the next paint first. A broken speed plug-in must never
   // kill video painting while the native audio clock continues running.
   loopId=requestAnimationFrame(tick);
+  if(preciseJob)return; // offline frames are driven only by their explicit timestamps
   try{creativeUI?.updateSpeed(now);}
   catch(err){
    console.error('Speed synchronization failed',err);
@@ -2120,6 +2122,7 @@
   }
  }
  function onLoaded(force=false){
+  if(preciseJob)return;
   if((videoImportBusy&&!videoImportCommitted&&force!==true)||!source.videoWidth||!source.videoHeight)return;
   const [w,h]=videoDimensions(PREVIEW_LONG_SIDE);
   source.loop=previewLoop();
@@ -2165,7 +2168,7 @@
    }else{source.pause();$('play').textContent='▶ Просмотр';}
   }catch(e){textStatus('Не удалось воспроизвести: '+e.message);}
  }
- function redrawAfterSeek(){updateTime();resetFrameHistory();syncAudio(!source.paused);renderCurrentFrame();}
+ function redrawAfterSeek(){if(preciseJob)return;updateTime();resetFrameHistory();syncAudio(!source.paused);renderCurrentFrame();}
  function chooseMime(){
   if(typeof MediaRecorder==='undefined')return null;
   const supported=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp8,opus','video/webm'];
@@ -2175,7 +2178,7 @@
   await audioEngine.start();syncAudio(true);
   return {stream:{getAudioTracks:()=>audioEngine.getTracks()}};
  }
- function finishExport(chunks,mime,slowFrames=0){
+ function finishExport(chunks,mime,slowFrames=0,preciseInfo=''){
   exportOriginalFile=false;
   const blob=new Blob(chunks,{type:mime});
   if(!blob.size){
@@ -2192,7 +2195,7 @@
   readyExportUi();
   exportStatus('Файл создан: '+(blob.size/1048576).toFixed(1)+' МБ · '+ext.toUpperCase()+
    '. Попытка скачивания запущена. Если Safari не открыл загрузку, нажми «Сохранить в Фото / Файлы».'+
-   (slowFrames?' Внимание: при обработке были задержки кадров; плавность результата может отличаться от оригинала.':''));
+   (preciseInfo?' · '+preciseInfo:'')+(slowFrames?' Внимание: при обработке были задержки кадров; плавность результата может отличаться от оригинала.':''));
   // The browser may download directly without requiring a second tap.
   // iPhone Safari may block asynchronous downloads; the visible Share/File
   // controls remain the reliable user-gesture fallback.
@@ -2200,6 +2203,7 @@
   $('exportResult').scrollIntoView?.({block:'nearest',behavior:'smooth'});
  }
  function stopExport(){
+  if(preciseJob){preciseJob.cancelled=true;exportStatus('Останавливаю покадровый экспорт…');return;}
   if(!recording||recording.state==='inactive')return;
   exportStopRequested=true;
   source.pause();
@@ -2237,6 +2241,102 @@
   if(file!==selected)throw Error('За время анализа видео сменилось — запусти снова.');
   beatAudioCache={file:selected,buffer};return buffer;
  }
+ // Seek a paused source to the requested media time. Never advance on a timeout.
+ async function seekPrecise(time,check){
+  check();
+  const target=clamp(time,0,Math.max(0,source.duration-.0001));
+  if(!source.seeking&&source.readyState>=2&&Math.abs(source.currentTime-target)<.00015)return;
+  await new Promise((resolve,reject)=>{
+   let timer,poll,settled=false;
+   function done(err){if(settled)return;settled=true;clearTimeout(timer);clearInterval(poll);for(const ev of ['seeked','loadeddata','canplay'])source.removeEventListener(ev,ready);source.removeEventListener('error',fail);err?reject(err):resolve();}
+   function fail(){done(Error('Не удалось декодировать исходный кадр.'));}
+   function ready(){try{check();if(!source.seeking&&source.readyState>=2&&Math.abs(source.currentTime-target)<.009)done();}catch(e){done(e);}}
+   for(const ev of ['seeked','loadeddata','canplay'])source.addEventListener(ev,ready);
+   source.addEventListener('error',fail);
+   timer=setTimeout(()=>done(Error('Safari не декодировал кадр на '+target.toFixed(3)+' сек. Файл не создан.')),12000);
+   poll=setInterval(ready,25);
+   try{source.currentTime=target;}catch(e){done(e);}
+   ready();
+  });
+ }
+ async function beginPreciseExport(){
+  const engine=window.VHSPreciseExport;
+  if(!engine){exportStatus('Покадровый модуль не загрузился. Обнови приложение.');return;}
+  const speed=state.creative.speed;
+  if(speed.enabled&&(speed.reverse||Number(speed.rate)!==1||(speed.curveEnabled&&speed.points?.length))){
+   exportStatus('Покадровый режим сейчас поддерживает обычную скорость 1×. Для изменённой скорости доступен отдельный режим совместимости.');return;
+  }
+  const fps=Number(state.fps)||30,limit=Number(state.size);
+  const items=[];let total=0;
+  for(let i=0;i<clips.length;i++){const b=clipBounds(i);if(!(b.length>0)){exportStatus('Неизвестна длительность клипа '+(i+1));return;}items.push({index:i,file:clips[i].file,start:b.start,end:b.end,at:total,length:b.length});total+=b.length;}
+  const duration=state.exportScope==='full'?total:Math.min(30,total);
+  const count=Math.max(1,Math.round(duration*fps));
+  if(!Number.isFinite(duration)||duration<=0||duration>300){exportStatus('Покадровый режим пока рассчитан на ролики до 5 минут для защиты памяти iPhone.');return;}
+  if(state.keepAudio&&(typeof AudioEncoder!=='function'||typeof AudioData!=='function')){
+   exportStatus('Для покадрового MP4 со звуком требуется Safari 26 или новее. Старый экспорт доступен в режиме совместимости.');return;
+  }
+  const previous={index:clipIndex,time:source.currentTime||0};
+  const job={cancelled:false};preciseJob=job;
+  recording={state:'recording',stop(){job.cancelled=true;}};
+  let savedResult=false,successParts=null;
+  const check=()=>{if(job.cancelled)throw Error('Экспорт отменён.');};
+  const status=(s,p)=>{exportStatus(s);$('progress').value=p;};
+  $('exportResult').hidden=true;$('export').disabled=true;$('cancel').hidden=false;$('progress').hidden=false;$('progress').value=0;
+  $('play').disabled=true;$('seek').disabled=true;$('regenerate').disabled=true;$('undoGlitch').disabled=true;
+  $('exportMethod').disabled=true;$('outputSize').disabled=true;$('fps').disabled=true;$('exportScope').disabled=true;$('keepAudio').disabled=true;
+  updateClipNav();videoUI?.sync();syncHoldControls();syncFrameTools();syncCompareButtons();syncSectionLights();
+  try{
+   creativeUI?.stopReverse();source.pause();source.loop=false;source.playbackRate=1;
+   invalidateWorker();clearClipTransition();
+   if(clipIndex!==0)await selectClip(0,false);
+   await seekPrecise(items[0].start,check);
+   const [width,height]=videoDimensions(limit),bitrate=limit>=1920?14000000:limit>=1280?10000000:limit>=720?8000000:limit>=480?5000000:3000000;
+   await engine.chooseVideo(width,height,fps,bitrate);check();
+   recordCanvas.width=width;recordCanvas.height=height;markExportCanvas(true);resetFrameHistory();
+   let index=0;
+   function locate(t){let j=0;while(j+1<items.length&&t>=items[j+1].at)j++;return items[j];}
+   let sound=null;
+   if(state.keepAudio||state.fxMode==='music'){
+    status('Подготовка звука отдельно от видеокадров…',1);
+    const mix=state.masterBypass?{...state.mix,videoEnabled:true,musicEnabled:false,videoVolume:100,musicVolume:0}:state.mix;
+    const needsTape=!state.masterBypass&&(state.audio.enabled||state.creative.aging.enabled||state.holdEvents.some(e=>e.blend>0)||['camcorder','walkman','radio','phone','cctv','broken'].includes(state.creative.audioDevice));
+    const effectAt=needsTape?t=>{
+     const c=locate(t),local=c.start+t-c.at;
+     const held=holdStrengthsAt(local,c.index);
+     const age=window.VHSVideoCreative.agingAt(state.creative.aging,local,clips[c.index].duration||0);
+     return{time:local,settings:{...state.audio,enabled:state.audio.enabled||age>.005,strength:Math.max(Number(state.audio.strength)||0,age*88),hiss:Math.max(Number(state.audio.hiss)||0,age*80),drop:Math.max(Number(state.audio.drop)||0,age*65),device:state.creative.audioDevice,holdGlitch:held.audio,seed:(state.seed^Math.imul(c.index+1,0x6c8e9cf5))>>>0}};
+    }:null;
+    const options={duration:count/fps,clips:items,mix,main:audioEngine.musicBuffer,extra:state.masterBypass?[]:audioEngine.extraAudio,check,effectAt};
+    if(state.fxMode==='music'){
+     const hasMusic=(audioEngine.musicBuffer&&mix.musicEnabled!==false&&mix.musicVolume>0)||audioEngine.extraAudio.some(t=>t.enabled!==false&&t.volume>0);
+     preciseAudio=await engine.mixAudio({...options,mix:hasMusic?{...mix,videoEnabled:false}:mix,effectAt:null});check();
+    }
+    if(state.keepAudio){const buffer=await engine.mixAudio(options);check();sound=await engine.encodeAudio(buffer,check);}
+   }
+   status('Покадровый экспорт: 0 / '+count+' · '+width+' × '+height+' · '+fps+' FPS',4);
+   const video=await engine.encodeVideo({width,height,fps,bitrate,count,check,
+    frame:async i=>{
+     const t=Math.min(duration-.0001,i/fps),c=locate(t);
+     if(c.index!==index){await selectClip(c.index,false,true);index=c.index;check();}
+     await seekPrecise(c.start+t-c.at,check);check();
+     drawFrame(recordCanvas,true);
+     return recordCanvas;
+    },
+    progress:(done,all)=>status('Покадровый экспорт: '+done+' / '+all+' · '+Math.floor(done/all*100)+'% · '+fps+' FPS',4+94*done/all)
+   });
+   check();status('Сборка MP4 · проверено '+video.samples.length+' кадров…',99);
+   successParts=engine.muxParts(video,sound);savedResult=true;
+  }catch(e){console.error(e);exportStatus((job.cancelled?'Экспорт отменён.':'Покадровый экспорт: '+e.message)+' Исходное видео не изменено.');}
+  finally{
+   preciseAudio=null;
+   try{if(clipIndex!==previous.index)await selectClip(previous.index,false);if(Number.isFinite(previous.time))source.currentTime=clamp(previous.time,0,Math.max(0,source.duration-.001));}catch(e){console.warn('Restore preview:',e);}
+   recording=null;preciseJob=null;markExportCanvas(false);source.loop=previewLoop();
+   $('cancel').hidden=true;$('progress').hidden=true;$('export').disabled=false;
+   for(const id of ['exportMethod','outputSize','fps','exportScope','keepAudio','play','seek','regenerate'])$(id).disabled=false;
+   $('undoGlitch').disabled=!seedHistory.length;updateClipNav();videoUI?.sync();syncHoldControls();syncFrameTools();syncCompareButtons();syncSectionLights();resetFrameHistory();renderCurrentFrame();
+   if(savedResult&&!job.cancelled)finishExport(successParts,'video/mp4',0,count+' кадров · '+fps+' FPS · покадровый экспорт');
+  }
+ }
  async function beginExport(){
   if(recording){exportStatus('Экспорт уже выполняется.');return;}
   if(!file){exportStatus('Сначала сними или выбери видео.');return;}
@@ -2271,9 +2371,7 @@
     (file.size/1048576).toFixed(1)+' МБ. Нажми ещё раз «Сохранить в Фото / Файлы».');
    return;
   }
-  if(!recordCanvas.captureStream){exportStatus('Safari не поддерживает экспорт обработанного видео через Canvas. Исходный файл не затронут.');return;}
-  const mime=chooseMime();
-  if(!mime){exportStatus('Этот браузер не поддерживает доступный видеокодек. Требуется альтернативный WebCodecs-экспорт.');return;}
+
   if(!Number.isFinite(source.duration)||source.duration<=0){exportStatus('Неизвестная длительность видео.');return;}
   if(state.selectedTrack&&state.mix.musicEnabled!==false&&!musicDuration()){
    exportStatus('Музыка после перезапуска не загружена. Добавь аудиофайл или видео заново в разделе «♫ ТРЕКИ».');return;
@@ -2281,6 +2379,10 @@
   if(clips.length>1&&clips.some(c=>!Number.isFinite(c.duration)||c.duration<=0)){
    exportStatus('Не удалось определить длительность всех клипов. Проверь форматы каждого видео или попробуй по одному.');return;
   }
+  if($('exportMethod').value!=='compat'){await beginPreciseExport();return;}
+  if(!recordCanvas.captureStream){exportStatus('Safari не поддерживает экспорт обработанного видео через Canvas. Исходный файл не затронут.');return;}
+  const mime=chooseMime();
+  if(!mime){exportStatus('Этот браузер не поддерживает доступный видеокодек.');return;}
   const audioUnlock=(state.keepAudio||state.fxMode==='music')?audioEngine.start(true).then(()=>null,err=>err):Promise.resolve(null);
   source.loop=false;
   let playbackUnlock=null;
@@ -2601,7 +2703,7 @@
    }catch(e){console.warn('Update reload:',e);}
    // A cache-busting navigation must be served by the freshly active worker,
    // not the previous version's cache-first navigation.
-   location.replace(location.pathname+'?version=0.9.6&updated='+Date.now());
+   location.replace(location.pathname+'?version=0.9.38&updated='+Date.now());
   };
  }
  async function init(){
