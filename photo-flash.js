@@ -106,6 +106,7 @@ for(let i=0;i<256;i++){const x=i/255;linear[i]=x<=.04045?x/12.92:((x+.055)/1.055
 const gamma=new Uint8Array(8193);
 for(let i=0;i<gamma.length;i++){const x=i/8192;gamma[i]=Math.round(255*(x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055));}
 const encode=x=>gamma[Math.round(clamp(x,0,1)*8192)];
+function colorWeight(rgb,j,r,g,b){const k=j*3,dr=r-rgb[k],dg=g-rgb[k+1],db=b-rgb[k+2];return 1/(1+18*(dr*dr+dg*dg+db*db));}
 function apply(p,w,h,settings,opts={}){
  if(!active(settings)||!p||p.length!==w*h*4)return p;
  const s=resolve(settings,opts.seed,opts.batch),power=s.intensity/100,soft=s.softness/100;
@@ -128,8 +129,8 @@ function apply(p,w,h,settings,opts={}){
      const x0=Math.floor(gx[x]),x1=Math.min(gw-1,x0+1),fx=gx[x]-x0;
      // Joint bilateral interpolation: protect hair, clothing and object outlines.
      const i0=y0*gw+x0,i1=y0*gw+x1,i2=y1*gw+x0,i3=y1*gw+x1;
-     const colorWeight=j=>{const k=j*3,dr=sr/255-rgb[k],dg=sg/255-rgb[k+1],db=sb/255-rgb[k+2];return 1/(1+18*(dr*dr+dg*dg+db*db));};
-     const a0=(1-fx)*(1-fy)*colorWeight(i0),a1=fx*(1-fy)*colorWeight(i1),a2=(1-fx)*fy*colorWeight(i2),a3=fx*fy*colorWeight(i3);
+     const rr=sr/255,gg=sg/255,bb=sb/255;
+     const a0=(1-fx)*(1-fy)*colorWeight(rgb,i0,rr,gg,bb),a1=fx*(1-fy)*colorWeight(rgb,i1,rr,gg,bb),a2=(1-fx)*fy*colorWeight(rgb,i2,rr,gg,bb),a3=fx*fy*colorWeight(rgb,i3,rr,gg,bb);
      near=(a0*mask[i0]+a1*mask[i1]+a2*mask[i2]+a3*mask[i3])/Math.max(1e-8,a0+a1+a2+a3);
     }
     // Light direction modulates the subject's exposure, never paints a spot.

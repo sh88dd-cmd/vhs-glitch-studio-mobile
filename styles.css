@@ -1102,3 +1102,7 @@ a{color:#f4f4f4}
 #flashEyeCanvas{display:block;width:100%;height:auto;max-height:none;touch-action:manipulation;border:1px solid #777;border-radius:8px;margin:8px 0}
 #flashEyeCanvas[hidden],#flashEyeEditor[hidden]{display:none!important}
 #flashControls .photoHelpMark{flex:none}
+
+#flashSubjectCanvas{display:block;width:100%;height:auto;max-height:none;touch-action:manipulation;border:1px solid #777;border-radius:8px;margin:8px 0}
+#flashSubjectCanvas[hidden],#flashSubjectEditor[hidden]{display:none!important}
+.flashCard .thumb{object-fit:contain;background:#151515}
