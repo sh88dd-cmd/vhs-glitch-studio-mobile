@@ -63,6 +63,7 @@
  const signalCanvas=document.createElement('canvas');
  const signalContext=signalCanvas.getContext('2d',{willReadFrequently:true});
  const filmGPU=window.VideoFilmCore?.createGPU?.();
+ const damageGPU=window.VHSVideoFilmDamage.createGPU();
  // Fixed high-detail preview, independent of effect selection.
  const PREVIEW_LONG_SIDE=1920;
  const correctionRenderer=correction.create();
@@ -137,7 +138,7 @@
   if(workerDisabled||typeof Worker!=='function')return null;
   if(worker)return worker;
   try{
-   worker=new Worker('./preview-worker.js?v=0.9.42');
+   worker=new Worker('./preview-worker.js?v=0.9.43');
    worker.onerror=disableWorker;
    worker.onmessage=({data:d})=>{
     clearTimeout(workerTimeout);workerBusy=false;
@@ -1795,19 +1796,33 @@
    return;
   }
   const osdActive=Object.keys(frameState.camera||{}).some(k=>frameState.camera[k]===true&&['rec','play','battery','date','counter','zoom','modeInfo','focus','frame'].includes(k));
-  const withoutFilmAndOsd={...coreState,filmEnabled:false,camera:{}};
+  const withoutFilmAndOsd={...coreState,filmEnabled:false,filmDamage:{enabled:false},camera:{}};
   const onlyFilmOrOsd=!window.VHSVideoCleanPath.hasVisualEffects(withoutFilmAndOsd,holdVideo);
   if(onlyFilmOrOsd){
+   const damage=!state.masterBypass&&frameState.filmDamage.enabled;
+   const damageConfig={...frameState.filmDamage,time:globalVideoTime(),seed:clipSeed()};
+   // With sparse dust/scratches use the optimized worker for preview, so
+   // the UI thread does not process a full-HD pixel buffer every frame.
+   const sparse=damage&&(Number(damageConfig.dust)>0||Number(damageConfig.scratches)>0);
+   if(sparse&&canvas===preview&&!forExport&&!recording&&!osdActive&&!flashOn){
+    const ctx=canvas.getContext('2d');window.VHSVideoCleanPath.drawClean(media,canvas);
+    const img=ctx.getImageData(0,0,canvas.width,canvas.height);
+    if(queuePreviewWorker(img,canvas.width,canvas.height,frameState,holdVideo,atTime,liveValues))return;
+   }
    const f=frameState.filmEnabled&&frameState.filmStrength>0?selectedFilm():null;
    const profile=f?.type==='builtin'?{...f,recipe:builtin[f.name]}:f;
    if(!f){window.VHSVideoCleanPath.drawClean(media,canvas);}
    else if(!filmGPU?.render(media,canvas,profile,frameState.filmStrength/100)){
     window.VHSVideoCleanPath.drawClean(media,canvas);
     const out=canvas.getContext('2d'),img=out.getImageData(0,0,canvas.width,canvas.height);
-    if(canvas===preview&&!forExport&&!recording&&!osdActive&&queuePreviewWorker(img,canvas.width,canvas.height,frameState,holdVideo,atTime))return;
+    if(canvas===preview&&!forExport&&!recording&&!osdActive&&!damage&&queuePreviewWorker(img,canvas.width,canvas.height,frameState,holdVideo,atTime))return;
     if(f.type==='builtin')window.VideoFilmCore.filmBuiltin(img.data,builtin[f.name],frameState.filmStrength/100);
     else if(f.fields)window.VideoFilmCore.filmXMP(img.data,f,frameState.filmStrength/100);
     out.putImageData(img,0,0);
+   }
+   if(damage&&!damageGPU.render(canvas,damageConfig)){
+    const out=canvas.getContext('2d'),img=out.getImageData(0,0,canvas.width,canvas.height);
+    window.VHSVideoFilmDamage.apply(img.data,canvas.width,canvas.height,damageConfig);out.putImageData(img,0,0);
    }
    if(osdActive&&!state.masterBypass)drawOsd(canvas.getContext('2d'),canvas.width,canvas.height);
    if(canvas===preview)$('videoStage').querySelector('.stageCanvas').classList.remove('native-clean');
@@ -2765,7 +2780,7 @@
    }catch(e){console.warn('Update reload:',e);}
    // A cache-busting navigation must be served by the freshly active worker,
    // not the previous version's cache-first navigation.
-   location.replace(location.pathname+'?version=0.9.42&updated='+Date.now());
+   location.replace(location.pathname+'?version=0.9.43&updated='+Date.now());
   };
  }
  async function init(){
