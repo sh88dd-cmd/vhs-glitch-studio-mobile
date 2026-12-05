@@ -7,7 +7,7 @@
 <title>PHOTO VHS</title>
 <style>dialog:not([open]){display:none!important}</style>
 </head><body>
-<header class="top"><div class="brand"><span class="mark">▥</span><div>PHOTO <b>VHS</b><small>PHOTO VHS · 1.8.25</small></div></div><span class="status" id="onlineState">ПРОВЕРКА…</span></header>
+<header class="top"><div class="brand"><span class="mark">▥</span><div>PHOTO <b>VHS</b><small>PHOTO VHS · 1.8.26</small></div></div><span class="status" id="onlineState">ПРОВЕРКА…</span></header>
 <aside id="floatingPreview" class="floatingPreview" aria-label="Закреплённый предпросмотр фотографии" hidden>
   <div class="floatingPreviewBar">
     <span class="floatingPreviewTitle">▣ КАДР ПРИ НАСТРОЙКЕ</span>
@@ -83,13 +83,13 @@
 <section class="panel" id="panel-flash">
 <h2>⚡ ВСПЫШКА / FLASH</h2>
 <div class="row switch"><span>Включить вспышку</span><input id="flashEnabled" type="checkbox"></div>
-<p class="hint">Имитация отражённого света вспышки: передний план светлее, фон темнее, сохранены исходные черты и текстуры. Автоматическая оценка объектов приблизительная.</p>
+<p class="hint">Фотографическая вспышка без светового пятна: свет, контраст, цвет и текстура. По умолчанию весь кадр, при необходимости — отдельная маска человека.</p>
 <div id="flashGrid" class="filmGrid flashGrid"></div>
 <div class="row flashActions"><button type="button" class="btn" id="flashReroll">↻ Random</button><button type="button" class="btn" id="flashUndo" disabled>↶ Назад</button><button type="button" class="btn" id="flashReset">✕ Сброс</button></div>
 <label>Положение света<select id="flashPosition"><option value="center">Центр</option><option value="top">Сверху</option><option value="bottom">Снизу</option><option value="left">Слева</option><option value="right">Справа</option><option value="random">Случайно</option></select></label>
-<label>Освещаемый объект<select id="flashSubjectMode"><option value="auto">Авто · по границам и цветам</option><option value="manual">Указать объект / фон пальцем</option><option value="all">Весь кадр · без маски</option></select></label>
-<button type="button" class="btn full" id="flashFindFaces">Уточнить по лицам на фото</button><p class="hint" id="flashFaceStatus"></p>
-<div id="flashSubjectEditor" hidden><label>Что отметить<select id="flashSubjectMark"><option value="fg">Освещаемый объект</option><option value="bg">Фон / тень</option></select></label><p class="hint" id="flashSubjectHint"></p><canvas id="flashSubjectCanvas" aria-label="Отметить объект и фон"></canvas><button type="button" class="btn full" id="flashSubjectClear">Убрать отметки</button><p class="hint">Точки привязаны к текущей фотографии. В X50 и камере используется автоматическая оценка.</p></div>
+<label>Освещаемый объект<select id="flashSubjectMode"><option value="all">Весь кадр · фотографическая вспышка</option><option value="ai">Человек / фон · модель</option><option value="manual">Указать объект / фон пальцем</option></select></label>
+<button type="button" class="btn full" id="flashFindFaces">Отделить человека от фона (AI)</button><p class="hint" id="flashFaceStatus"></p>
+<div id="flashSubjectEditor" hidden><label>Что отметить<select id="flashSubjectMark"><option value="fg">Освещаемый объект</option><option value="bg">Фон / тень</option></select></label><p class="hint" id="flashSubjectHint"></p><canvas id="flashSubjectCanvas" aria-label="Отметить объект и фон"></canvas><button type="button" class="btn full" id="flashSubjectClear">Убрать отметки</button><p class="hint">Точки привязаны к текущей фотографии. В X50 и камере используется общая вспышка без маски.</p></div>
 <div id="flashControls"></div>
 <div class="row switch"><span>Красные глаза · вручную</span><input id="flashRedEye" type="checkbox"></div>
 <div id="flashEyeEditor" hidden><p class="hint" id="flashEyeHint"></p><canvas id="flashEyeCanvas" aria-label="Отметить зрачки"></canvas><label>Размер зрачка<input type="range" id="flashEyeSize" min="3" max="25" value="6"></label><button class="btn full" type="button" id="flashEyeClear">Убрать отметки</button><p class="hint">Метки только для открытого фото, не переносятся на чужие снимки X50 или камеру.</p></div>
@@ -100,7 +100,7 @@
 <section class="panel" id="panel-settings"><h2>НАСТРОЙКИ И РЕЗЕРВНАЯ КОПИЯ</h2><p class="hint">Для надёжного восстановления сохрани файл резервной копии в «Файлы» на iPhone или на компьютере. Он содержит твои настройки и импортированные XMP/LUT, но не личные фотографии.</p>
 <button class="btn primary full" id="backupExport">↓ Скачать резервную копию настроек и плёнок</button><label class="btn full">↑ Восстановить из резервной копии<input type="file" id="backupImport" accept=".json,application/json" hidden></label>
 <label>Формат отдельной фотографии<select id="exportFormat"><option value="image/jpeg">JPEG — меньший размер</option><option value="image/png">PNG — без JPEG-сжатия</option></select></label><label>Размер экспорта отдельной фотографии<select id="singleSize"><option value="3200">До 3200 px (рекомендуется)</option><option value="full">Исходный размер (больше памяти)</option><option value="2000">До 2000 px</option></select></label>
-<div class="row"><span>Версия приложения</span><span class="muted">PHOTO VHS · 1.8.25</span></div><p class="hint" id="offlineDetail">Проверка офлайн-ресурсов…</p>
+<div class="row"><span>Версия приложения</span><span class="muted">PHOTO VHS · 1.8.26</span></div><p class="hint" id="offlineDetail">Проверка офлайн-ресурсов…</p>
 <button class="btn primary full" id="checkForUpdates" type="button">↻ Обновить приложение без удаления данных</button>
 <button class="btn mini full" id="protectStorage">Попробовать защитить данные от очистки iOS</button><button class="btn mini full" id="installHelp">Как установить через Safari?</button></section>
 <p class="hint" id="extrasStatus" role="status" aria-live="polite">Новые функции сохраняются вместе с настройками. Исходная фотография не изменяется.</p><footer class="footer"><button type="button" id="photoHelpToggle" class="btn mini">? Показать объяснения</button><p id="notice">Все фотографии обрабатываются на устройстве без отправки на сервер.</p><button class="btn mini" id="openSettings">Резервная копия · Настройки</button><button class="btn primary full photoFooterUpdate" id="photoFooterUpdate" type="button">↻ ОБНОВИТЬ ПРИЛОЖЕНИЕ</button></footer>
@@ -192,4 +192,4 @@
 <script src="./photo-polaroid-ui.js?v=1.4.0" defer></script>
 <script src="./camera-capture-controls.js?v=2.0.0" defer></script>
 <script src="./photo-camera.js?v=1.8.24" defer></script>
-<script src="./stats-owner.js?v=2.0.0" defer></script><script src="./usage-stats.js?v=2.1.0" defer></script><script src="./photo-flash.js?v=1.8.25" defer></script><script src="./app.js?v=1.8.25" defer></script></body></html>
+<script src="./stats-owner.js?v=2.0.0" defer></script><script src="./usage-stats.js?v=2.1.0" defer></script><script src="./photo-flash-subject.js?v=1.8.26" defer></script><script src="./photo-flash.js?v=1.8.26" defer></script><script src="./app.js?v=1.8.26" defer></script></body></html>

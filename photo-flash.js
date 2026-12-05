@@ -15,15 +15,19 @@ const presets=[
 ];
 // Exposure presets: direct/compact cameras expose the subject and let
 // ambient light fall off. Soft/bounced flash retains more room light.
-const profiles={direct:{ev:1.55,bg:65},soft:{ev:.85,bg:28},hard:{ev:2.1,bg:88},film:{ev:1.4,bg:60},dirty:{ev:1.3,bg:58},edge:{ev:1.5,bg:65},double:{ev:1.6,bg:54},random:{ev:1.5,bg:65}};
-for(const p of presets){p.background=profiles[p.id].bg;p.overexposure=Math.min(p.overexposure,35);p.halo=Math.round(p.halo*.35);p.dust=Math.round(p.dust*.4);}
+const profiles={direct:{ev:1.28,bg:42,sat:.90},soft:{ev:.68,bg:12,sat:.99},hard:{ev:1.80,bg:72,sat:.83},film:{ev:1.12,bg:38,sat:1.04},dirty:{ev:1.04,bg:34,sat:.88},edge:{ev:1.16,bg:40,sat:.94},double:{ev:1.48,bg:27,sat:.95},random:{ev:1.28,bg:42,sat:.90}};
+for(const p of presets){p.background=profiles[p.id].bg;p.overexposure=Math.min(p.overexposure,28);p.halo=Math.round(p.halo*.20);p.dust=p.id==='dirty'?22:0;if(p.id==='direct')p.warmth=-12;if(p.id==='hard')p.warmth=-20;}
 const keys=['intensity','size','softness','warmth','overexposure','contrast','halo','dust','highlights','background'];
 const positions=['center','top','bottom','left','right','random'];
-function defaults(){return {...presets[0],enabled:false,type:'direct',seed:1837162,batchRandom:false,redEye:false,redEyeStrength:65,subjectMode:'auto',algorithm:2};}
+function defaults(){return {...presets[0],enabled:false,type:'direct',seed:1837162,batchRandom:false,redEye:false,redEyeStrength:65,subjectMode:'all',algorithm:3};}
 function hydrate(s){
  const d=defaults(),x={...d,...(s||{})};
- if(s&&s.algorithm!==2){const p=presets.find(p=>p.id===s.type)||presets[0];x.background=p.background;x.overexposure=Math.min(finite(s.overexposure,p.overexposure),35);x.halo=Math.min(finite(s.halo,p.halo),22);x.dust=Math.min(finite(s.dust,p.dust),30);}
- x.algorithm=2;x.subjectMode=['auto','all','manual'].includes(x.subjectMode)?x.subjectMode:'auto';
+ if(s&&s.algorithm!==3){
+  // Reset the defective spatial-mask defaults, including persisted settings.
+  const p=presets.find(p=>p.id===s.type)||presets[0];
+  Object.assign(x,p,{type:p.id,subjectMode:'all',enabled:!!s.enabled});
+ }
+ x.algorithm=3;x.subjectMode=['ai','all','manual'].includes(x.subjectMode)?x.subjectMode:'all';
  x.type=presets.some(p=>p.id===x.type)?x.type:'direct';
  x.position=positions.includes(x.position)?x.position:'center';
  for(const k of keys)x[k]=clamp(finite(x[k],d[k]),k==='warmth'?-100:0,100);
@@ -111,9 +115,14 @@ function apply(p,w,h,settings,opts={}){
  if(!active(settings)||!p||p.length!==w*h*4)return p;
  const s=resolve(settings,opts.seed,opts.batch),power=s.intensity/100,soft=s.softness/100;
  const profile=profiles[s.actualType],warm=s.warmth/100,contrast=s.contrast/100,clip=s.overexposure/100,shine=s.highlights/100;
- const subject=power>0&&s.subjectMode!=='all'?estimate(p,w,h,s,opts):null;
+ const manualReady=s.subjectMode==='manual'&&!opts.batch&&opts.subjects?.some(p=>p.kind==='fg')&&opts.subjects?.some(p=>p.kind==='bg');
+ // The old automatic centre-seeded mask is NEVER used. A real semantic
+ // person mask is optional; missing/uncertain masks fall back to a global curve.
+ const ai=s.subjectMode==='ai'&&opts.subjectMask;
+ const subject=power>0?(ai|| (manualReady?estimate(p,w,h,s,opts):null)):null;
  const gw=subject?.gw||1,gh=subject?.gh||1,mask=subject?.mask,rgb=subject?.rgb;
- const fgGain=2**(profile.ev*power),ambient=2**(-3.1*power*s.background/100);
+ const fgGain=2**(profile.ev*power),ambient=2**(-1.35*power*s.background/100);
+ const shadow=power*s.background/100, saturation=1+(profile.sat-1)*power;
  const eyes=s.redEye&&!opts.batch?(opts.eyes||[]).filter(e=>Number.isFinite(e.x)&&Number.isFinite(e.y)):[];
  const eyeRadius=.0025+clamp(finite(opts.eyeSize,6),3,50)/1000,aspectX=w/Math.min(w,h),aspectY=h/Math.min(w,h);
  const gx=new Float32Array(w);for(let x=0;x<w;x++)gx[x]=clamp((x+.5)/w*gw-.5,0,gw-1);
@@ -127,30 +136,45 @@ function apply(p,w,h,settings,opts={}){
     let near=1;
     if(subject){
      const x0=Math.floor(gx[x]),x1=Math.min(gw-1,x0+1),fx=gx[x]-x0;
-     // Joint bilateral interpolation: protect hair, clothing and object outlines.
      const i0=y0*gw+x0,i1=y0*gw+x1,i2=y1*gw+x0,i3=y1*gw+x1;
      const rr=sr/255,gg=sg/255,bb=sb/255;
-     const a0=(1-fx)*(1-fy)*colorWeight(rgb,i0,rr,gg,bb),a1=fx*(1-fy)*colorWeight(rgb,i1,rr,gg,bb),a2=(1-fx)*fy*colorWeight(rgb,i2,rr,gg,bb),a3=fx*fy*colorWeight(rgb,i3,rr,gg,bb);
-     near=(a0*mask[i0]+a1*mask[i1]+a2*mask[i2]+a3*mask[i3])/Math.max(1e-8,a0+a1+a2+a3);
+     const a0=(1-fx)*(1-fy)*(rgb?colorWeight(rgb,i0,rr,gg,bb):1),a1=fx*(1-fy)*(rgb?colorWeight(rgb,i1,rr,gg,bb):1),a2=(1-fx)*fy*(rgb?colorWeight(rgb,i2,rr,gg,bb):1),a3=fx*fy*(rgb?colorWeight(rgb,i3,rr,gg,bb):1);
+     near=clamp((a0*mask[i0]+a1*mask[i1]+a2*mask[i2]+a3*mask[i3])/Math.max(1e-8,a0+a1+a2+a3),0,1);
+     // Keep the correction conservative at segmentation boundaries; even
+     // uncertain pixels retain some bounced light, not a cut-out silhouette.
+     near=.28+.72*near;
     }
-    // Light direction modulates the subject's exposure, never paints a spot.
+    // A broad flash is not a torch. Direct/soft/film/dirty presets have
+    // no position-dependent illumination at all. Only edge flash has a
+    // shallow directional gradient (at most ~0.3 EV); no hard circles.
     let direction=1;
-    if(s.actualType==='edge'||s.position!=='center'){const dx=((x+.5)/w-s.center[0]),dy=((y+.5)/h-s.center[1]);direction=1-.30*clamp((dx*dx+dy*dy)*1.6,0,1);}
-    if(s.actualType==='double')direction=.90+.10*Math.abs(Math.sin((x+.5)/w*Math.PI));
-    const fill=ambient+(fgGain-ambient)*near*direction;
-    // Black pixels stay black. Existing highlights receive specular gain;
-    // a luminance-based shoulder prevents chalk-white skin and colour clipping.
-    const texture=1+power*near*contrast*.14*(l-.18);
-    const reflect=1+power*near*shine*.50*l*l;
-    const gain=fill*texture*reflect;
-    const peak=Math.max(r,g,b)*gain;
-    const knee=.59+clip*.33;
-    const shoulder=peak>knee?(knee+(1-knee)*(peak-knee)/(peak-knee+1-knee))/Math.max(peak,1e-8):1;
-    const bloom=1+power*near*s.halo/100*.14*l*l;
-    const light=near*power;
-    p[i]=encode(r*gain*shoulder*bloom*(1+warm*.19*light));
-    p[i+1]=encode(g*gain*shoulder*bloom*(1+warm*.025*light));
-    p[i+2]=encode(b*gain*shoulder*bloom*(1-warm*.22*light));
+    if(s.actualType==='edge'){
+     const xnorm=(x+.5)/w,ynorm=(y+.5)/h;
+     const d=s.position==='top'?ynorm:s.position==='bottom'?1-ynorm:s.position==='right'?1-xnorm:xnorm;
+     direction=1-(.10+.12*(1-soft))*d*(1-s.size/200);
+    }
+    // Camera-style contrast curve: deep blacks remain anchored, midtones
+    // lift, bright skin/clothing retain texture. Shadow control is tonal
+    // unless a real subject mask is available. All processing is linear light.
+    const toe=.025+(.085+shadow*.17)*(1-soft*.55);
+    const response=l/(l+toe);
+    const darkProtect=1-shadow*(1-response)*.75;
+    const gain=(1+(fgGain-1)*response*direction*(subject?near:1))*darkProtect*(subject?ambient+(1-ambient)*near:1);
+    const reflect=1+power*shine*(.04+.22*l)*response;
+    const exposure=gain*reflect;
+    let rr=(l+(r-l)*saturation)*exposure*(1+warm*.14*power);
+    let gg=(l+(g-l)*saturation)*exposure*(1+warm*.02*power);
+    let bb=(l+(b-l)*saturation)*exposure*(1-warm*.16*power);
+    const peak=Math.max(rr,gg,bb);
+    const knee=.63+clip*.27;
+    const t=Math.max(0,peak-knee),roll=peak>knee?(knee+(1-knee)*t/(t+1-knee))/Math.max(peak,1e-8):1;
+    // The highlight slider modifies the shoulder, not an additive white layer.
+    const detail=1+power*contrast*.11*(l-.28);
+    const halo=1+power*s.halo/100*.055*response*l;
+    const strength=power;
+    p[i]=Math.round(sr*(1-strength)+encode(rr*roll*detail*halo)*strength);
+    p[i+1]=Math.round(sg*(1-strength)+encode(gg*roll*detail*halo)*strength);
+    p[i+2]=Math.round(sb*(1-strength)+encode(bb*roll*detail*halo)*strength);
    }
    for(const e of eyes){
     const dx=((x+.5)/w-e.x)*aspectX/eyeRadius,ey=((y+.5)/h-e.y)*aspectY/eyeRadius,d2=dx*dx+ey*ey;
@@ -162,7 +186,7 @@ function apply(p,w,h,settings,opts={}){
  }
  // Optical dirt is reserved for its own slider, and only the dirty preset
  // defaults to clearly visible blemishes. It is not the lighting effect.
- if(s.dust>0&&power>0){
+ if(s.actualType==='dirty'&&s.dust>0&&power>0){
   for(const spot of s.spots){
    const sx=spot.x*w,sy=spot.y*h,rad=spot.radius*Math.min(w,h),rad2=rad*rad;
    for(let y=Math.max(0,Math.floor(sy-rad));y<Math.min(h,Math.ceil(sy+rad));y++)for(let x=Math.max(0,Math.floor(sx-rad));x<Math.min(w,Math.ceil(sx+rad));x++){

@@ -40,7 +40,7 @@
   if(!Array.isArray(state.favoriteFilms))state.favoriteFilms=[];
   state.extras=window.VHSPhotoExtras.hydrate(state.extras);
   state.flash=window.VHSPhotoFlash.hydrate(state.flash);
-  let flashEyes=[],flashEyeSize=6,flashUndo=null,flashSubjects=[],flashFaces=[],flashFaceSource=null;
+  let flashEyes=[],flashEyeSize=6,flashUndo=null,flashSubjects=[],flashFaces=[],flashFaceSource=null,flashSubjectMask=null;
   // 1.2.0 persisted an 'effects bypass' which blocked all future presets.
   // No bypass exists in 1.3: restore normal processing on every launch.
   state.allFxOff=false;
@@ -466,7 +466,7 @@
     }
     if(extras.colorCopy?.enabled&&extras.colorCopy.target)
       X.colorMatch(p,w,h,extras.colorCopy.target,extras.colorCopy.strength);
-    window.VHSPhotoFlash.apply(p,w,h,state.flash,{seed,batch:!!opts.batch,eyes:opts.cameraLive||opts.cameraCapture?[]:flashEyes,eyeSize:flashEyeSize,subjects:opts.batch||opts.cameraLive||opts.cameraCapture?[]:flashSubjects,faces:!opts.batch&&!opts.cameraLive&&!opts.cameraCapture&&flashFaceSource===original?flashFaces:[]});
+    window.VHSPhotoFlash.apply(p,w,h,state.flash,{seed,batch:!!opts.batch,eyes:opts.cameraLive||opts.cameraCapture?[]:flashEyes,eyeSize:flashEyeSize,subjects:opts.batch||opts.cameraLive||opts.cameraCapture?[]:flashSubjects,subjectMask:!opts.batch&&!opts.cameraLive&&!opts.cameraCapture&&flashFaceSource===original?flashSubjectMask:null});
     const filmSeed=opts.filmSeed??seed; // Keep FILM grain separate from per-photo VHS rerolls.
     if(state.filmEnabled){const s=clamp(state.film.strength/100,0,1);
       if(activeLook&&activeLook.fields)filmXMP(p,activeLook,s);
@@ -555,7 +555,7 @@
   function getSampleImage(){if(original){const c=newCanvas(90,90),cx=c.getContext('2d');const sw=original.naturalWidth||original.width,sh=original.naturalHeight||original.height;const side=Math.min(sw,sh),x=(sw-side)/2,y=(sh-side)/2;cx.drawImage(original,x,y,side,side,0,0,90,90);return c;}
     const c=newCanvas(90,90),cx=c.getContext('2d');let grd=cx.createLinearGradient(0,0,90,90);grd.addColorStop(0,'#cf896d');grd.addColorStop(.35,'#6c9c8d');grd.addColorStop(.75,'#455e79');grd.addColorStop(1,'#a8b97f');cx.fillStyle=grd;cx.fillRect(0,0,90,90);cx.fillStyle='rgba(245,214,178,.74)';cx.beginPath();cx.arc(44,32,14,0,Math.PI*2);cx.fill();cx.fillStyle='rgba(42,46,40,.62)';cx.fillRect(14,52,61,27);return c;
   }
-  const flashLabels=[['intensity','Интенсивность','Сила света'],['size','Охват объекта','Размер области поиска переднего плана'],['softness','Мягкость','Плавность перехода в тень'],['warmth','Теплота','Минус — холодный, плюс — тёплый свет'],['overexposure','Пересвет','Яркость самых светлых участков'],['contrast','Контраст','Контраст отражённого света'],['background','Затемнение фона','Уменьшает окружающий свет независимо от яркости объекта'],['halo','Ореол','Рассеивание света вокруг вспышки'],['dust','Пыль / грязь','Блики на загрязнённой оптике'],['highlights','Блики','Усиление уже существующих светлых деталей'],['redEyeStrength','Сила красных глаз','Окрашивание отмеченных зрачков']];
+  const flashLabels=[['intensity','Интенсивность','Сила света'],['size','Охват света','Ширина направленной вспышки или ручной области'],['softness','Мягкость','Плавность перехода в тень'],['warmth','Теплота','Минус — холодный, плюс — тёплый свет'],['overexposure','Пересвет','Яркость самых светлых участков'],['contrast','Контраст','Контраст отражённого света'],['background','Глубина теней / фон','Затемняет тени; в режиме человека — также фон'],['halo','Ореол','Рассеивание света вокруг вспышки'],['dust','Пыль / грязь','Блики на загрязнённой оптике'],['highlights','Блики','Усиление уже существующих светлых деталей'],['redEyeStrength','Сила красных глаз','Окрашивание отмеченных зрачков']];
   function renderFlashCards(){
     const grid=$('flashGrid');if(!grid)return;grid.replaceChildren();
     const F=window.VHSPhotoFlash;let sample=getSampleImage();if(original){const [sw,sh]=renderSize(original.naturalWidth||original.width,original.naturalHeight||original.height,120);sample=newCanvas(sw,sh);sample.getContext('2d').drawImage(original,0,0,sw,sh);}
@@ -563,7 +563,7 @@
       const btn=document.createElement('button');btn.type='button';btn.className='filmcard flashCard';btn.setAttribute('aria-pressed',String(state.flash.type===preset.id&&state.flash.enabled));
       btn.classList.toggle('selected',state.flash.type===preset.id&&state.flash.enabled);
       const canvas=newCanvas(sample.width,sample.height);canvas.className='thumb';const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(sample,0,0);const im=ctx.getImageData(0,0,canvas.width,canvas.height);
-      F.apply(im.data,canvas.width,canvas.height,{...F.choose(state.flash,preset.id),redEye:false},{subjects:flashSubjects,faces:flashFaceSource===original?flashFaces:[]});ctx.putImageData(im,0,0);
+      F.apply(im.data,canvas.width,canvas.height,{...F.choose(state.flash,preset.id),redEye:false},{subjects:flashSubjects,subjectMask:flashFaceSource===original?flashSubjectMask:null});ctx.putImageData(im,0,0);
       const label=document.createElement('span');label.textContent=preset.name;btn.append(canvas,label);
       btn.onclick=()=>{if(busy)return;flashUndo=clone(state.flash);state.flash=F.choose(state.flash,preset.id);refreshFlashUI(true);flashChanged();};
       grid.append(btn);
@@ -607,10 +607,10 @@
       const btn=document.createElement('button');btn.type='button';btn.className='photoHelpMark';btn.textContent='?';btn.setAttribute('aria-label','Что делает '+label+'?');btn.onclick=()=>notify(hint,true);
       input.closest('.control').querySelector('.r').append(btn);
     }
-    $('flashSubjectMode').onchange=e=>{state.flash.subjectMode=e.target.value;refreshFlashUI(true);flashChanged();};
+    $('flashSubjectMode').onchange=e=>{state.flash.subjectMode=e.target.value;refreshFlashUI(true);flashChanged();if(state.flash.subjectMode==='ai'&&(!flashSubjectMask||flashFaceSource!==original))$('flashFindFaces').click();};
     $('flashSubjectCanvas').onclick=e=>{if(!original||busy)return;const b=e.currentTarget.getBoundingClientRect();const x=clamp((e.clientX-b.left)/b.width,0,1),y=clamp((e.clientY-b.top)/b.height,0,1);const near=flashSubjects.findIndex(p=>Math.hypot(p.x-x,p.y-y)<.018);if(near>=0)flashSubjects.splice(near,1);else if(flashSubjects.length<32)flashSubjects.push({x,y,kind:$('flashSubjectMark').value});drawFlashSubject();renderFlashCards();flashChanged();};
     $('flashSubjectClear').onclick=()=>{flashSubjects=[];drawFlashSubject();renderFlashCards();flashChanged();};
-    $('flashFindFaces').onclick=async()=>{if(!original||busy)return;const source=original,btn=$('flashFindFaces');btn.disabled=true;const label=$('flashFaceStatus');try{const result=await window.VHSPhotoFaceDetect.detect(source,msg=>{label.textContent=msg;});if(original!==source)return;flashFaceSource=source;flashFaces=result.faces||[];label.textContent=flashFaces.length?'Найдено лиц: '+flashFaces.length+' · уточнён передний план.':'Лица не найдены. Можно указать объект вручную.';state.flash.subjectMode='auto';refreshFlashUI(true);flashChanged();}catch(e){label.textContent='Не удалось найти лица: '+e.message;}finally{btn.disabled=false;}};
+    $('flashFindFaces').onclick=async()=>{if(!original||busy)return;const source=original,btn=$('flashFindFaces'),label=$('flashFaceStatus');btn.disabled=true;try{const mask=await window.VHSPhotoFlashSubject.segment(source,msg=>{label.textContent=msg;});if(original!==source)return;flashFaceSource=source;flashSubjectMask=mask;state.flash.subjectMode='ai';label.textContent='Человек отделён от фона. Маска рассчитана локально.';refreshFlashUI(true);flashChanged();}catch(e){if(original!==source)return;flashSubjectMask=null;state.flash.subjectMode='all';label.textContent=e.message+' · Общая вспышка без маски.';refreshFlashUI(true);flashChanged();}finally{btn.disabled=false;}};
     $('flashEnabled').onchange=e=>{state.flash.enabled=e.target.checked;refreshFlashUI(true);flashChanged();};
     $('flashPosition').onchange=e=>{state.flash.position=e.target.value;flashChanged();};
     $('flashBatchRandom').onchange=e=>{state.flash.batchRandom=e.target.checked;flashChanged();};
@@ -781,7 +781,7 @@
       state.extras.masks.strokes=[];state.extras.masks.faces=[];
       state.extras.masks.originalId=id;
     }
-    state.seed=randomSeed();flashEyes=[];flashSubjects=[];flashFaces=[];flashFaceSource=null;$('flashFaceStatus').textContent='';refreshFlashUI(true);mainSeedHistory=[];updateMainUndoButtons();renderFilmPage();renderFavoritesPage();schedulePreview();$('fileSingle').value='';
+    state.seed=randomSeed();flashEyes=[];flashSubjects=[];flashFaces=[];flashFaceSource=null;flashSubjectMask=null;$('flashFaceStatus').textContent='';refreshFlashUI(true);mainSeedHistory=[];updateMainUndoButtons();renderFilmPage();renderFavoritesPage();schedulePreview();$('fileSingle').value='';
     photoExtrasUI?.refresh();photoPolaroidUI?.refresh();}
 
   // Main-photo viewer uses its own dialog; it must not interfere with the batch viewer.
@@ -1097,8 +1097,8 @@
       // Trigger an update check on every online launch, not just Safari's periodic check.
       if(navigator.onLine)reg.update().catch(e=>console.warn('Service worker update check',e));
       await navigator.serviceWorker.ready;
-      const cache=await caches.open('vhs-mobile-v1.8.25');
-      const files=['./index.html','./styles.css','./app.js','./photo-flash.js','./camera-capture-controls.js','./photo-camera.js','./ntsc-photo.js','./looks.json','./assets/emulsion-451.json','./jszip.min.js',
+      const cache=await caches.open('vhs-mobile-v1.8.26');
+      const files=['./index.html','./styles.css','./app.js','./photo-flash.js','./photo-flash-subject.js','./camera-capture-controls.js','./photo-camera.js','./ntsc-photo.js','./looks.json','./assets/emulsion-451.json','./jszip.min.js',
        './photo-extras-core.js','./photo-extras-ui.js','./photo-polaroid.js',
        './photo-polaroid-ui.js','./photo-face-ai.js','./photo-face-detect.js',
        './assets/face/vision_bundle.mjs','./assets/face/blaze_face_short_range.tflite',
@@ -1314,7 +1314,7 @@
       String(stamp.getHours()).padStart(2,'0')+
       String(stamp.getMinutes()).padStart(2,'0')+
       String(stamp.getSeconds()).padStart(2,'0');
-    original=raw;photoName=filename;state.seed=seed;flashEyes=[];flashSubjects=[];flashFaces=[];flashFaceSource=null;$('flashFaceStatus').textContent='';refreshFlashUI(true);
+    original=raw;photoName=filename;state.seed=seed;flashEyes=[];flashSubjects=[];flashFaces=[];flashFaceSource=null;flashSubjectMask=null;$('flashFaceStatus').textContent='';refreshFlashUI(true);
     const id='camera:'+filename;
     masks.faces=selectedMasks?.faces||[];
     masks.strokes=[];
