@@ -61,7 +61,7 @@ function apply(p,w,h,settings,opts={}){
  const xs=new Float32Array(w),xs2=new Float32Array(w);
  for(let x=0;x<w;x++){xs[x]=((x+.5)/w-cx)*aspectX/radius;xs2[x]=((x+.5)/w-secondX)*aspectX/radius;}
  const eyes=s.redEye&&!opts.batch?(opts.eyes||[]).filter(e=>Number.isFinite(e.x)&&Number.isFinite(e.y)):[];
- const eyeRadius=.0025+clamp(finite(opts.eyeSize,18),3,50)/1000;
+ const eyeRadius=.0025+clamp(finite(opts.eyeSize,6),3,50)/1000;
  for(let y=0;y<h;y++){
   const dy=((y+.5)/h-cy)*aspectY/radius,dy2=((y+.5)/h-secondY)*aspectY/radius;
   for(let x=0;x<w;x++){
@@ -79,10 +79,9 @@ function apply(p,w,h,settings,opts={}){
    const gain=ambient*(1+lit*(1.10+clip*1.5));
    const lift=lit*(.032+soft*.075),spec=power*beam*shine*Math.pow(l,3)*.42;
    const bloom=power*halo*(.033*Math.exp(-d*.65)+Math.pow(l,5)*beam*.12);
-   const v=[r,g,b];
    for(let c=0;c<3;c++){
     const tint=c===0?1+warm*.19:c===2?1-warm*.24:1+warm*.025;
-    let q=v[c]*gain+lift+spec+bloom;
+    let q=(c===0?r:c===1?g:b)*gain+lift+spec+bloom;
     q+=(q-.5)*contrast*power*.12;
     p[i+c]=clamp(q*tint*255,0,255);
    }

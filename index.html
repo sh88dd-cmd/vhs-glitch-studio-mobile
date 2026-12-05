@@ -3,11 +3,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="PHOTO VHS">
 <meta name="description" content="Офлайн редактор фотографий: VHS, FILM, REC, X50 до 50 изображений">
-<link rel="manifest" href="./manifest.webmanifest?v=1.8.9"><link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=1.8.9"><link rel="icon" type="image/png" href="./icons/icon-192.png?v=1.8.9"><link rel="stylesheet" href="./styles.css?v=1.8.19">
+<link rel="manifest" href="./manifest.webmanifest?v=1.8.9"><link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png?v=1.8.9"><link rel="icon" type="image/png" href="./icons/icon-192.png?v=1.8.9"><link rel="stylesheet" href="./styles.css?v=1.8.24">
 <title>PHOTO VHS</title>
 <style>dialog:not([open]){display:none!important}</style>
 </head><body>
-<header class="top"><div class="brand"><span class="mark">▥</span><div>PHOTO <b>VHS</b><small>PHOTO VHS · 1.8.23</small></div></div><span class="status" id="onlineState">ПРОВЕРКА…</span></header>
+<header class="top"><div class="brand"><span class="mark">▥</span><div>PHOTO <b>VHS</b><small>PHOTO VHS · 1.8.24</small></div></div><span class="status" id="onlineState">ПРОВЕРКА…</span></header>
 <aside id="floatingPreview" class="floatingPreview" aria-label="Закреплённый предпросмотр фотографии" hidden>
   <div class="floatingPreviewBar">
     <span class="floatingPreviewTitle">▣ КАДР ПРИ НАСТРОЙКЕ</span>
@@ -25,8 +25,8 @@
 <div class="row slim"><button class="btn mini" id="allPhotoFxToggle" type="button">✕ СБРОСИТЬ ВСЁ</button><button class="btn mini" id="undoPhotoFxReset" type="button" disabled>↶ Отменить сброс</button><button class="btn mini" id="compare">◩ До / После</button><button class="btn mini" id="openMainPreview">⛶ Открыть крупно</button><button class="btn mini" id="dockEnable" aria-pressed="true">▣ Превью: вкл</button><span id="renderStatus" class="muted">Локальная обработка · фото не загружаются на сервер</span><span id="renderTime" class="muted"></span></div></section>
 <details id="favoritesStrip" class="favoriteStrip"><summary><span>★ ИЗБРАННЫЕ ПЛЁНКИ</span><span id="favoritesCount" class="muted" role="status">Пока пусто</span></summary><p class="hint">Нажми ☆ у понравившейся плёнки в разделе FILM. Коснись карточки здесь, чтобы сразу применить её к фото.</p><div id="favoritesGrid" class="filmGrid"></div><div class="row"><button class="btn mini" id="prevFavoritesPage">← Назад</button><span id="favoritesPageLabel" class="muted"></span><button class="btn mini" id="nextFavoritesPage">Вперёд →</button></div></details>
 
-<div class="photoSectionGridHeading" aria-hidden="true"><strong>РАЗДЕЛЫ</strong><span>11 инструментов · по 4 в ряд</span></div>
-<nav class="tabs" aria-label="Разделы обработки, по четыре в строке"><button data-tab="vhs" class="active">VHS</button><button data-tab="film">FILM</button><button data-tab="glitch">GLITCH</button><button data-tab="cassettes">КАССЕТЫ</button><button data-tab="masks">МАСКИ</button><button data-tab="correction">КОРРЕКЦИЯ</button><button data-tab="polaroid">POLAROID</button><button data-tab="shoot">СЪЁМКА</button><button data-tab="photobooth">🎞 ФОТОБУДКА</button><button data-tab="batch">X50</button><button data-tab="camera">КАМЕРА</button></nav>
+<div class="photoSectionGridHeading" aria-hidden="true"><strong>РАЗДЕЛЫ</strong><span>12 инструментов · по 4 в ряд</span></div>
+<nav class="tabs" aria-label="Разделы обработки, по четыре в строке"><button data-tab="vhs" class="active">VHS</button><button data-tab="film">FILM</button><button data-tab="glitch">GLITCH</button><button data-tab="cassettes">КАССЕТЫ</button><button data-tab="masks">МАСКИ</button><button data-tab="correction">КОРРЕКЦИЯ</button><button data-tab="polaroid">POLAROID</button><button data-tab="shoot">СЪЁМКА</button><button data-tab="photobooth">🎞 ФОТОБУДКА</button><button data-tab="batch">X50</button><button data-tab="camera">КАМЕРА</button><button data-tab="flash">⚡ ВСПЫШКА</button></nav>
 <section class="panel active" id="panel-vhs"><h2>VHS / ANALOG TAPE</h2><div class="row switch"><span>Включить VHS</span><input id="vhsEnabled" type="checkbox" checked></div>
 <label>Стиль записи<select id="vhsPreset"><option>VHS 90s</option><option>Camcorder 90s</option><option>VHS — мягкий</option><option>VHS — повреждённая кассета</option><option>Dirty VHS Extreme</option><option>Tracking Error</option><option>Аналоговый шум</option><option>Цветные помехи</option><option>RGB Split</option></select></label>
 <div id="masterControl"></div><p class="hint">Аналоговая обработка фотографии по принципам ntsc-rs (самостоятельная офлайн-реализация). Все параметры сохраняются.</p>
@@ -80,11 +80,24 @@
 <label>Размер файлов для пакетного экспорта<select id="batchSize"><option value="2000">Оптимальный — до 2000 px</option><option value="3200">Высокий — до 3200 px</option><option value="full">Исходный размер (может не хватить памяти)</option></select></label>
 <button class="btn primary full" id="exportBatch">↓ Сохранить все в ZIP</button><div id="progressText" class="hint" role="status"></div>
 <p class="hint">Для 50 больших фото iPhone может не хватить оперативной памяти. Если браузер закрывается, сохраняй меньшими сериями или выбирай оптимальный размер.</p></section>
+<section class="panel" id="panel-flash">
+<h2>⚡ ВСПЫШКА / FLASH</h2>
+<div class="row switch"><span>Включить вспышку</span><input id="flashEnabled" type="checkbox"></div>
+<p class="hint">Свет, блики и оптические артефакты на исходных пикселях. Восемь типов, без перерисовки лица.</p>
+<div id="flashGrid" class="filmGrid flashGrid"></div>
+<div class="row flashActions"><button type="button" class="btn" id="flashReroll">↻ Random</button><button type="button" class="btn" id="flashUndo" disabled>↶ Назад</button><button type="button" class="btn" id="flashReset">✕ Сброс</button></div>
+<label>Положение света<select id="flashPosition"><option value="center">Центр</option><option value="top">Сверху</option><option value="bottom">Снизу</option><option value="left">Слева</option><option value="right">Справа</option><option value="random">Случайно</option></select></label>
+<div id="flashControls"></div>
+<div class="row switch"><span>Красные глаза · вручную</span><input id="flashRedEye" type="checkbox"></div>
+<div id="flashEyeEditor" hidden><p class="hint" id="flashEyeHint"></p><canvas id="flashEyeCanvas" aria-label="Отметить зрачки"></canvas><label>Размер зрачка<input type="range" id="flashEyeSize" min="3" max="25" value="6"></label><button class="btn full" type="button" id="flashEyeClear">Убрать отметки</button><p class="hint">Метки только для открытого фото, не переносятся на чужие снимки X50 или камеру.</p></div>
+<div class="row switch"><span>Разная вспышка для каждого фото X50</span><input id="flashBatchRandom" type="checkbox"></div>
+<p class="hint">Без этого переключателя настройки и случайная вариация одинаковы для серии. Random меняет только вспышку, остальные эффекты не затрагиваются.</p>
+</section>
 <section class="panel" id="panel-camera"><h2>CAMCORDER / ЭЛЕМЕНТЫ КАМЕРЫ</h2><p class="hint">Дата, REC, PLAY и батарейка независимы. У каждого отдельные переключатель, угол и размер. Эти параметры применяются и к FILM, и к VHS, и к X50.</p><div id="cameraControls"></div></section>
 <section class="panel" id="panel-settings"><h2>НАСТРОЙКИ И РЕЗЕРВНАЯ КОПИЯ</h2><p class="hint">Для надёжного восстановления сохрани файл резервной копии в «Файлы» на iPhone или на компьютере. Он содержит твои настройки и импортированные XMP/LUT, но не личные фотографии.</p>
 <button class="btn primary full" id="backupExport">↓ Скачать резервную копию настроек и плёнок</button><label class="btn full">↑ Восстановить из резервной копии<input type="file" id="backupImport" accept=".json,application/json" hidden></label>
 <label>Формат отдельной фотографии<select id="exportFormat"><option value="image/jpeg">JPEG — меньший размер</option><option value="image/png">PNG — без JPEG-сжатия</option></select></label><label>Размер экспорта отдельной фотографии<select id="singleSize"><option value="3200">До 3200 px (рекомендуется)</option><option value="full">Исходный размер (больше памяти)</option><option value="2000">До 2000 px</option></select></label>
-<div class="row"><span>Версия приложения</span><span class="muted">PHOTO VHS · 1.8.23</span></div><p class="hint" id="offlineDetail">Проверка офлайн-ресурсов…</p>
+<div class="row"><span>Версия приложения</span><span class="muted">PHOTO VHS · 1.8.24</span></div><p class="hint" id="offlineDetail">Проверка офлайн-ресурсов…</p>
 <button class="btn primary full" id="checkForUpdates" type="button">↻ Обновить приложение без удаления данных</button>
 <button class="btn mini full" id="protectStorage">Попробовать защитить данные от очистки iOS</button><button class="btn mini full" id="installHelp">Как установить через Safari?</button></section>
 <p class="hint" id="extrasStatus" role="status" aria-live="polite">Новые функции сохраняются вместе с настройками. Исходная фотография не изменяется.</p><footer class="footer"><button type="button" id="photoHelpToggle" class="btn mini">? Показать объяснения</button><p id="notice">Все фотографии обрабатываются на устройстве без отправки на сервер.</p><button class="btn mini" id="openSettings">Резервная копия · Настройки</button><button class="btn primary full photoFooterUpdate" id="photoFooterUpdate" type="button">↻ ОБНОВИТЬ ПРИЛОЖЕНИЕ</button></footer>
@@ -172,8 +185,8 @@
 <script src="./photo-face-ai.js?v=1.4.0" defer></script>
 <script src="./photo-face-detect.js?v=1.4.0" defer></script>
 <script src="./photo-extras-core.js?v=1.3.0" defer></script>
-<script src="./photo-extras-ui.js?v=1.3.0" defer></script>
+<script src="./photo-extras-ui.js?v=1.8.24" defer></script>
 <script src="./photo-polaroid-ui.js?v=1.4.0" defer></script>
 <script src="./camera-capture-controls.js?v=2.0.0" defer></script>
-<script src="./photo-camera.js?v=1.8.8" defer></script>
-<script src="./stats-owner.js?v=2.0.0" defer></script><script src="./usage-stats.js?v=2.1.0" defer></script><script src="./app.js?v=1.8.21" defer></script></body></html>
+<script src="./photo-camera.js?v=1.8.24" defer></script>
+<script src="./stats-owner.js?v=2.0.0" defer></script><script src="./usage-stats.js?v=2.1.0" defer></script><script src="./photo-flash.js?v=1.8.24" defer></script><script src="./app.js?v=1.8.24" defer></script></body></html>

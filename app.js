@@ -16,6 +16,7 @@
     edgeBurn:{"enabled":false,"side":"random","strength":90,"width":35,"roughness":75,"scratches":38,"seed":238711811},
     camera:{date:{on:false,text:'PM 10:28 | JUN 16 1995',position:'right-bottom',size:125},rec:{on:false,position:'left-top',size:125},play:{on:false,position:'left-top',size:125},battery:{on:false,position:'right-top',size:125,level:'LOW'}},
     singleSize:'3200',batchSize:'2000',exportFormat:'image/jpeg',favoriteFilms:[],previewDock:{enabled:true,collapsed:false},
+    flash:window.VHSPhotoFlash.defaults(),
     extras:window.VHSPhotoExtras.defaults(),
     extraCamera:{counter:false,modeInfo:false,focus:false,frame:false,
       positions:{counter:'center-bottom',modeInfo:'center-top',focus:'right-top'},
@@ -38,6 +39,8 @@
   }catch(e){console.warn('Frame settings migration unavailable',e);}
   if(!Array.isArray(state.favoriteFilms))state.favoriteFilms=[];
   state.extras=window.VHSPhotoExtras.hydrate(state.extras);
+  state.flash=window.VHSPhotoFlash.hydrate(state.flash);
+  let flashEyes=[],flashEyeSize=6,flashUndo=null;
   // 1.2.0 persisted an 'effects bypass' which blocked all future presets.
   // No bypass exists in 1.3: restore normal processing on every launch.
   state.allFxOff=false;
@@ -93,6 +96,7 @@
      masks:!!(state.extras?.masks?.faces?.length||state.extras?.masks?.strokes?.length),
      correction:window.VHSPhotoExtras.activeAdjustment(state.extras?.correction),
      polaroid:!!state.extras?.polaroid?.enabled,
+     flash:window.VHSPhotoFlash.active(state.flash),
      cassettes:!!(state.extras?.selectedCassetteId||state.extras?.glitch?.aging>0),
      camera:!!(Object.values(state.camera||{}).some(x=>x?.on)||
        ['counter','modeInfo','focus','frame'].some(x=>state.extraCamera?.[x]))
@@ -462,6 +466,7 @@
     }
     if(extras.colorCopy?.enabled&&extras.colorCopy.target)
       X.colorMatch(p,w,h,extras.colorCopy.target,extras.colorCopy.strength);
+    window.VHSPhotoFlash.apply(p,w,h,state.flash,{seed,batch:!!opts.batch,eyes:opts.cameraLive||opts.cameraCapture?[]:flashEyes,eyeSize:flashEyeSize});
     const filmSeed=opts.filmSeed??seed; // Keep FILM grain separate from per-photo VHS rerolls.
     if(state.filmEnabled){const s=clamp(state.film.strength/100,0,1);
       if(activeLook&&activeLook.fields)filmXMP(p,activeLook,s);
@@ -549,6 +554,62 @@
   function refreshCategories(){const old=$('filmCategory').value;const arr=[...new Set(catalog().map(p=>p.category))].sort((a,b)=>a.localeCompare(b));$('filmCategory').replaceChildren();let opt=new Option('Все категории','Все');$('filmCategory').add(opt);for(const x of arr)$('filmCategory').add(new Option(x,x));$('filmCategory').value=arr.includes(old)?old:'Все';}
   function getSampleImage(){if(original){const c=newCanvas(90,90),cx=c.getContext('2d');const sw=original.naturalWidth||original.width,sh=original.naturalHeight||original.height;const side=Math.min(sw,sh),x=(sw-side)/2,y=(sh-side)/2;cx.drawImage(original,x,y,side,side,0,0,90,90);return c;}
     const c=newCanvas(90,90),cx=c.getContext('2d');let grd=cx.createLinearGradient(0,0,90,90);grd.addColorStop(0,'#cf896d');grd.addColorStop(.35,'#6c9c8d');grd.addColorStop(.75,'#455e79');grd.addColorStop(1,'#a8b97f');cx.fillStyle=grd;cx.fillRect(0,0,90,90);cx.fillStyle='rgba(245,214,178,.74)';cx.beginPath();cx.arc(44,32,14,0,Math.PI*2);cx.fill();cx.fillStyle='rgba(42,46,40,.62)';cx.fillRect(14,52,61,27);return c;
+  }
+  const flashLabels=[['intensity','Интенсивность','Сила света'],['size','Размер пятна','Ширина освещённой области'],['softness','Мягкость','Плавность перехода в тень'],['warmth','Теплота','Минус — холодный, плюс — тёплый свет'],['overexposure','Пересвет','Яркость самых светлых участков'],['contrast','Контраст','Затемнение окружения и контраст света'],['halo','Ореол','Рассеивание света вокруг вспышки'],['dust','Пыль / грязь','Блики на загрязнённой оптике'],['highlights','Блики','Усиление уже существующих светлых деталей'],['redEyeStrength','Сила красных глаз','Окрашивание отмеченных зрачков']];
+  function renderFlashCards(){
+    const grid=$('flashGrid');if(!grid)return;grid.replaceChildren();
+    const sample=getSampleImage(),F=window.VHSPhotoFlash;
+    for(const preset of F.presets){
+      const btn=document.createElement('button');btn.type='button';btn.className='filmcard flashCard';btn.setAttribute('aria-pressed',String(state.flash.type===preset.id&&state.flash.enabled));
+      btn.classList.toggle('selected',state.flash.type===preset.id&&state.flash.enabled);
+      const canvas=newCanvas(90,90);canvas.className='thumb';const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(sample,0,0,90,90);const im=ctx.getImageData(0,0,90,90);
+      F.apply(im.data,90,90,{...F.choose(state.flash,preset.id),redEye:false});ctx.putImageData(im,0,0);
+      const label=document.createElement('span');label.textContent=preset.name;btn.append(canvas,label);
+      btn.onclick=()=>{if(busy)return;flashUndo=clone(state.flash);state.flash=F.choose(state.flash,preset.id);refreshFlashUI(true);flashChanged();};
+      grid.append(btn);
+    }
+  }
+  function flashChanged(){
+    schedulePreview();
+    if($('panel-batch').classList.contains('active')&&batchFiles.length&&!busy)renderBatchPage().catch(e=>notify(e.message,true));
+  }
+  function drawFlashEyes(){
+    const canvas=$('flashEyeCanvas'),box=$('flashEyeEditor');
+    box.hidden=!state.flash.redEye;canvas.hidden=!original;
+    $('flashEyeHint').textContent=original?'Нажми на каждый зрачок. Отмечено: '+flashEyes.length+' (до 8).':'Сначала открой фото.';
+    if(!original||!state.flash.redEye)return;
+    const [w,h]=renderSize(original.naturalWidth||original.width,original.naturalHeight||original.height,480);
+    canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');ctx.drawImage(original,0,0,w,h);
+    ctx.strokeStyle='#ffae35';ctx.lineWidth=1.5;
+    for(const e of flashEyes){ctx.beginPath();ctx.arc(e.x*w,e.y*h,(.0025+flashEyeSize/1000)*Math.min(w,h),0,Math.PI*2);ctx.stroke();}
+  }
+  function refreshFlashUI(cards=false){
+    const s=state.flash;$('flashEnabled').checked=s.enabled;$('flashPosition').value=s.position;$('flashBatchRandom').checked=s.batchRandom;$('flashRedEye').checked=s.redEye;
+    $('flashUndo').disabled=!flashUndo;
+    for(const [key] of flashLabels){const input=$('flash-'+key);if(input){input.value=s[key];input.closest('.control').querySelector('em').textContent=s[key]+'%';}}
+    $('flashEyeSize').value=flashEyeSize;drawFlashEyes();
+    if(cards)renderFlashCards();
+  }
+  function mountFlash(){
+    const F=window.VHSPhotoFlash;
+    for(const [key,label,hint] of flashLabels){
+      const input=addControl($('flashControls'),label,state.flash[key],value=>{state.flash[key]=value;},key==='warmth'?-100:0,100);
+      input.id='flash-'+key;input.setAttribute('aria-label',label);
+      const btn=document.createElement('button');btn.type='button';btn.className='photoHelpMark';btn.textContent='?';btn.setAttribute('aria-label','Что делает '+label+'?');btn.onclick=()=>notify(hint,true);
+      input.closest('.control').querySelector('.r').append(btn);
+    }
+    $('flashEnabled').onchange=e=>{state.flash.enabled=e.target.checked;refreshFlashUI(true);flashChanged();};
+    $('flashPosition').onchange=e=>{state.flash.position=e.target.value;flashChanged();};
+    $('flashBatchRandom').onchange=e=>{state.flash.batchRandom=e.target.checked;flashChanged();};
+    $('flashRedEye').onchange=e=>{state.flash.redEye=e.target.checked;drawFlashEyes();flashChanged();};
+    $('flashReroll').onclick=()=>{if(busy)return;flashUndo=clone(state.flash);state.flash=F.choose(state.flash,'random');state.flash.seed=randomSeed();refreshFlashUI(true);flashChanged();};
+    $('flashUndo').onclick=()=>{if(!flashUndo)return;state.flash=flashUndo;flashUndo=null;refreshFlashUI(true);flashChanged();};
+    $('flashReset').onclick=()=>{flashUndo=clone(state.flash);state.flash=F.defaults();refreshFlashUI(true);flashChanged();};
+    $('flashEyeCanvas').onclick=e=>{if(!original||!state.flash.redEye||busy)return;const b=e.currentTarget.getBoundingClientRect();const x=clamp((e.clientX-b.left)/b.width,0,1),y=clamp((e.clientY-b.top)/b.height,0,1);
+      const near=flashEyes.findIndex(p=>Math.hypot(p.x-x,p.y-y)<.018);if(near>=0)flashEyes.splice(near,1);else if(flashEyes.length<8)flashEyes.push({x,y});drawFlashEyes();flashChanged();};
+    $('flashEyeClear').onclick=()=>{flashEyes=[];drawFlashEyes();flashChanged();};
+    $('flashEyeSize').oninput=e=>{flashEyeSize=Number(e.target.value);drawFlashEyes();flashChanged();};
+    refreshFlashUI(true);
   }
   function paintFilmThumb(canvas,item,sample){const ctx=canvas.getContext('2d',{willReadFrequently:true});canvas.width=90;canvas.height=90;ctx.drawImage(sample,0,0,90,90);const img=ctx.getImageData(0,0,90,90);
     if(item.type==='builtin')filmBuiltin(img.data,looks[item.name],.95);
@@ -707,7 +768,7 @@
       state.extras.masks.strokes=[];state.extras.masks.faces=[];
       state.extras.masks.originalId=id;
     }
-    state.seed=randomSeed();mainSeedHistory=[];updateMainUndoButtons();renderFilmPage();renderFavoritesPage();schedulePreview();$('fileSingle').value='';
+    state.seed=randomSeed();flashEyes=[];refreshFlashUI(true);mainSeedHistory=[];updateMainUndoButtons();renderFilmPage();renderFavoritesPage();schedulePreview();$('fileSingle').value='';
     photoExtrasUI?.refresh();photoPolaroidUI?.refresh();}
 
   // Main-photo viewer uses its own dialog; it must not interfere with the batch viewer.
@@ -844,7 +905,7 @@
   }
   async function openBatch(files){if(!files||!files.length)return;if(files.length>50){notify('Можно выбрать не больше 50 фотографий.',true);return;}
     batchFiles=Array.from(files).map((file,index)=>({file,index,seed:randomSeed(),filmSeed:randomSeed(),previewRequest:0,seedHistory:[]}));batchPage=0;showTab('batch');$('batchStatus').textContent=`Выбрано ${batchFiles.length} фото`;
-    $('batchFiles').value='';await renderBatchPage();}
+    $('batchFiles').value='';}
   // Recalculate just one thumbnail without changing other cards' buffers or seeds.
   async function renderBatchThumbnail(item,canvas,label,reroll,token){
     const request=++item.previewRequest,seed=item.seed;
@@ -1003,6 +1064,8 @@
   function showTab(id){if(id==='settings'){$('panel-settings').classList.add('active');document.querySelectorAll('.panel').forEach(p=>{if(p.id!=='panel-settings')p.classList.remove('active');});document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));}
     else{document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));}
     if(id==='film')renderFilmPage();
+    if(id==='flash')refreshFlashUI(true);
+    if(id==='batch'&&batchFiles.length&&!busy)renderBatchPage().catch(e=>notify(e.message,true));
     if(id==='masks')photoExtrasUI?.drawMaskEditor();
     if(id==='polaroid')photoPolaroidUI?.renderStyles();
     const destination=document.getElementById('panel-'+id);if(destination)destination.scrollIntoView({block:'start',behavior:'smooth'});
@@ -1021,8 +1084,8 @@
       // Trigger an update check on every online launch, not just Safari's periodic check.
       if(navigator.onLine)reg.update().catch(e=>console.warn('Service worker update check',e));
       await navigator.serviceWorker.ready;
-      const cache=await caches.open('vhs-mobile-v1.8.21');
-      const files=['./index.html','./styles.css','./app.js','./camera-capture-controls.js','./photo-camera.js','./ntsc-photo.js','./looks.json','./assets/emulsion-451.json','./jszip.min.js',
+      const cache=await caches.open('vhs-mobile-v1.8.24');
+      const files=['./index.html','./styles.css','./app.js','./photo-flash.js','./camera-capture-controls.js','./photo-camera.js','./ntsc-photo.js','./looks.json','./assets/emulsion-451.json','./jszip.min.js',
        './photo-extras-core.js','./photo-extras-ui.js','./photo-polaroid.js',
        './photo-polaroid-ui.js','./photo-face-ai.js','./photo-face-detect.js',
        './assets/face/vision_bundle.mjs','./assets/face/blaze_face_short_range.tflite',
@@ -1143,6 +1206,7 @@
        else state[key]=clone(copy[key]);
       }
     if(copy.edgeBurn)Object.assign(state.edgeBurn,copy.edgeBurn);
+    state.flash=window.VHSPhotoFlash.hydrate(copy.flash);flashUndo=null;refreshFlashUI(true);
     const polaroid=state.extras.polaroid;
     const oldMasks=state.extras.masks;
     const library=state.extras.cassettes;
@@ -1166,6 +1230,7 @@
     const neutral=clone(defaults);
     neutral.vhsEnabled=false;neutral.filmEnabled=false;neutral.master=0;
     neutral.legacyVhs=false;neutral.allFxOff=false;
+    neutral.flash={...window.VHSPhotoFlash.defaults(),intensity:0,redEyeStrength:0};
     neutral.extras=window.VHSPhotoExtras.defaults();
     applySessionSettings(neutral);
     state.extras.selectedCassetteId=null;
@@ -1195,6 +1260,7 @@
     if(e.glitch?.enabled)active.push('GLITCH');
     if(window.VHSPhotoExtras.activeAdjustment(e.correction))active.push('КОРРЕКЦИЯ');
     if(e.polaroid?.enabled)active.push('POLAROID');
+    if(window.VHSPhotoFlash.active(state.flash))active.push('ВСПЫШКА');
     if(Object.values(state.camera||{}).some(x=>x?.on))active.push('КАМЕРА OSD');
     if(e.damage?.enabled||state.edgeBurn?.enabled)active.push('FILM FX');
     const selected=e.cassettes?.find(x=>x.id===e.selectedCassetteId);
@@ -1235,7 +1301,7 @@
       String(stamp.getHours()).padStart(2,'0')+
       String(stamp.getMinutes()).padStart(2,'0')+
       String(stamp.getSeconds()).padStart(2,'0');
-    original=raw;photoName=filename;state.seed=seed;
+    original=raw;photoName=filename;state.seed=seed;flashEyes=[];refreshFlashUI(true);
     const id='camera:'+filename;
     masks.faces=selectedMasks?.faces||[];
     masks.strokes=[];
@@ -1283,7 +1349,7 @@
      'Снимок '+name+' сохранён в Safari / Файлы.');
   }
   async function init(){
-    mountControls();bindEvents();initMainViewerEvents();mountEdgeBurnControls();initDockPreview();updateMainUndoButtons();
+    mountControls();bindEvents();initMainViewerEvents();mountEdgeBurnControls();mountFlash();initDockPreview();updateMainUndoButtons();
     $('allPhotoFxToggle').addEventListener('click',resetAllPhotoEffects);
     $('undoPhotoFxReset').addEventListener('click',undoAllPhotoReset);
     $('allPhotoFxToggle').textContent='✕ СБРОСИТЬ ВСЁ';
@@ -1303,6 +1369,7 @@
         JSON.parse(JSON.stringify(snapshot[key])));
        else state[key]=JSON.parse(JSON.stringify(snapshot[key]));
       }
+      state.flash=window.VHSPhotoFlash.hydrate(snapshot.flash);flashUndo=null;refreshFlashUI(true);
       delete state.extraCamera.zoom;
       if(snapshot.extras)for(const key of ['correction','glitch','damage','colorCopy','polaroid'])
        if(key in snapshot.extras){
@@ -1330,7 +1397,7 @@
        signal:state.signal,filmEnabled:state.filmEnabled,film:state.film,
        correction:state.extras.correction,glitch:state.extras.glitch,
        polaroid:state.extras.polaroid,damage:state.extras.damage,
-       colorCopy:state.extras.colorCopy,edgeBurn:state.edgeBurn,
+       colorCopy:state.extras.colorCopy,edgeBurn:state.edgeBurn,flash:state.flash,
        camera:state.camera,extraCamera:state.extraCamera
       }),
       onPreview:(source,seed,filmSeed,size)=>processImage(source,seed,

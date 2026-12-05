@@ -1093,3 +1093,12 @@ a{color:#f4f4f4}
  #liveCameraDialog .captureSettings{flex-basis:76px!important;width:76px!important}
  #liveCameraDialog .captureAspectSelect{font-size:9px!important}
 }
+
+/* Separate PHOTO flash effect; match existing photo editor cards. */
+.flashGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.flashCard{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:7px!important;font-size:12px!important}
+.flashCard .thumb{width:100%!important;height:auto!important;aspect-ratio:1;object-fit:cover;border-radius:6px}
+.flashActions{display:flex;gap:6px}.flashActions .btn{flex:1;min-width:0;padding:9px 5px}
+#flashEyeCanvas{display:block;width:100%;height:auto;max-height:none;touch-action:manipulation;border:1px solid #777;border-radius:8px;margin:8px 0}
+#flashEyeCanvas[hidden],#flashEyeEditor[hidden]{display:none!important}
+#flashControls .photoHelpMark{flex:none}

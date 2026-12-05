@@ -104,7 +104,7 @@ function mount(opts){
   const copy=JSON.parse(JSON.stringify(state));
   return {vhsEnabled:copy.vhsEnabled,filmEnabled:copy.filmEnabled,
    master:copy.master,preset:copy.preset,fx:copy.fx,signal:copy.signal,
-   film:copy.film,camera:copy.camera,edgeBurn:copy.edgeBurn,
+   film:copy.film,camera:copy.camera,edgeBurn:copy.edgeBurn,flash:copy.flash,
    extraCamera:copy.extraCamera,
    extras:{correction:copy.extras.correction,glitch:copy.extras.glitch,
     damage:copy.extras.damage,colorCopy:copy.extras.colorCopy,

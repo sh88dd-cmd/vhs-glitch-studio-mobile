@@ -254,7 +254,7 @@ function mount({onCaptured,onSave,onEdit,onPreview,getSeed,getProfile,getVisualS
  }
  function hasSelectedEffects(v){
   return !!((v.vhsEnabled&&Number(v.master)>0)||v.filmEnabled||
-   v.glitch?.enabled||v.damage?.enabled||v.edgeBurn?.enabled||
+   v.glitch?.enabled||v.damage?.enabled||v.edgeBurn?.enabled||root.VHSPhotoFlash?.active(v.flash)||
    v.polaroid?.enabled||(v.colorCopy?.enabled&&v.colorCopy?.target)||
    v.film?.whiteBorder||v.film?.blackBorder||v.film?.caption||
    Object.values(v.camera||{}).some(x=>x?.on)||
