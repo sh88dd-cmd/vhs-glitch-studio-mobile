@@ -661,7 +661,7 @@ function create(opts){
    ev.duration=Math.min(30,duration);
    opts.onLive(ev);
    document.querySelectorAll('[data-live-effect]').forEach(b=>b.classList.remove('is-pressed'));
-   $('liveStatus').textContent='Записано: '+ev.effect+' · '+ev.duration.toFixed(2)+' c. Можно редактировать в разделе «СЦЕНЫ».';
+   $('liveStatus').textContent='Добавлено поверх выбранного стиля: '+ev.duration.toFixed(2)+' с. Можно редактировать в разделе «СЦЕНЫ».';
   };
   for(const b of document.querySelectorAll('[data-live-effect]')){
    const begin=e=>{

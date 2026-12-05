@@ -30,6 +30,18 @@ function eventsAt(time,clip,events){
  }
  return values;
 }
+const isLive=e=>String(e?.id||'').startsWith('live-');
+function baseEvents(events){return (events||[]).filter(e=>!isLive(e));}
+function liveEvents(events){return (events||[]).filter(isLive);}
+function liveAt(time,clip,events,active){
+ const values=eventsAt(time,clip,liveEvents(events));
+ // While the button is down the live layer is immediately active, including
+ // a paused playhead. The stored event uses its own duration envelope.
+ if(active&&active.clip===clip&&time>=active.time&&valid.has(active.effect)){
+  values[active.effect]=Math.max(values[active.effect]||0,clamp(Number(active.strength)||0,0,100)/100);
+ }
+ return values;
+}
 function musicAt(levels,settings,prior,dt=.08){
  const l=levels||{bass:0,mid:0,high:0,rms:0};
  const bass=clamp(Number(l.bass)||0,0,1),high=clamp(Number(l.high)||0,0,1);
@@ -51,5 +63,5 @@ function musicAt(levels,settings,prior,dt=.08){
  if(now.high>.015)values[highFx]=Math.max(values[highFx]||0,now.high*weight);
  return{values,levels:now,raw:{bass,high,mid:clamp(Number(l.mid)||0,0,1)}};
 }
-root.VHSVideoSpecialModes=Object.freeze({EFFECT_IDS:labelIds,LABELS:labels,cleanEvent,eventsAt,musicAt});
+root.VHSVideoSpecialModes=Object.freeze({EFFECT_IDS:labelIds,LABELS:labels,cleanEvent,eventsAt,baseEvents,liveEvents,liveAt,isLive,musicAt});
 })(window);

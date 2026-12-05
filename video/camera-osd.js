@@ -96,6 +96,15 @@ function layout(ctx,w,h,c={},speed='SP',elapsed=0){
  }
  return {items,safe,frame,frameRect,base};
 }
+function batteryAppearance(level,elapsed=0){
+ const levels={FULL:[4,100],'75%':[3,75],'50%':[2,50],'25%':[1,25],LOW:[1,10],EMPTY:[0,0]};
+ const value=levels[level]||levels.LOW;
+ const [count,percent]=value;
+ const color=percent>=75?'#58e576':percent>=50?'#f4d94c':percent>=25?'#ff9b37':'#ff343c';
+ const period=percent===0?.55:percent<=10?.9:0;
+ const t=Math.max(0,Number(elapsed)||0),visible=!period||(t%period)<period*.56;
+ return {count,percent,color,alpha:visible?1:.13};
+}
 function draw(ctx,w,h,c={},speed='SP',elapsed=0){
  const scene=layout(ctx,w,h,c,speed,elapsed),{items,base}=scene;
  ctx.save();
@@ -106,11 +115,12 @@ function draw(ctx,w,h,c={},speed='SP',elapsed=0){
   const {key,rect,size,lines,type}=item;
   if(type==='battery'){
    const x=rect.x,y=rect.y,ww=size*2.20,hh=size*.75;
-   ctx.strokeStyle='#f5f5f5';ctx.lineWidth=Math.max(1,size*.07);ctx.strokeRect(x,y,ww,hh);
-   ctx.fillStyle='#f5f5f5';ctx.fillRect(x+ww,y+hh*.3,size*.15,hh*.4);
-   const count={FULL:4,'75%':3,'50%':2,'25%':1,LOW:1,EMPTY:0}[c.batteryLevel]??1;
-   for(let i=0;i<count;i++)ctx.fillRect(x+size*.12+i*ww*.225,y+size*.12,ww*.17,Math.max(1,hh-size*.24));
-   continue;
+   const b=batteryAppearance(c.batteryLevel,elapsed);
+   ctx.save();ctx.globalAlpha*=b.alpha;
+   ctx.strokeStyle=b.color;ctx.lineWidth=Math.max(1,size*.07);ctx.strokeRect(x,y,ww,hh);
+   ctx.fillStyle=b.color;ctx.fillRect(x+ww,y+hh*.3,size*.15,hh*.4);
+   for(let i=0;i<b.count;i++)ctx.fillRect(x+size*.12+i*ww*.225,y+size*.12,ww*.17,Math.max(1,hh-size*.24));
+   ctx.restore();continue;
   }
   ctx.font='700 '+size+'px ui-monospace, Menlo, Courier New, monospace';
   const color=key==='rec'?'#ef5555':key==='focus'?'#d8e9d8':'#f5f5f5';
@@ -140,5 +150,5 @@ function draw(ctx,w,h,c={},speed='SP',elapsed=0){
  ctx.restore();
  return scene;
 }
-root.VHSVideoCameraOSD=Object.freeze({draw,layout,timestamp,POSITIONS});
+root.VHSVideoCameraOSD=Object.freeze({draw,layout,timestamp,batteryAppearance,POSITIONS});
 })(window);

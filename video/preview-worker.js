@@ -4,11 +4,11 @@
 self.window=self;
 importScripts('../ntsc-photo.js','./film-core.js','./glitch-engine.js','./film-damage.js','./creative-engine.js');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const glitch=VHSVideoGlitchFX.createProcessor(),hold=VHSVideoGlitchFX.createProcessor();
+const glitch=VHSVideoGlitchFX.createProcessor(),hold=VHSVideoGlitchFX.createProcessor(),live=VHSVideoGlitchFX.createProcessor();
 let generation=-1;
 self.onmessage=({data:d})=>{
  try{
-  if(generation!==d.generation){generation=d.generation;glitch.reset();hold.reset();}
+  if(generation!==d.generation){generation=d.generation;glitch.reset();hold.reset();live.reset();}
   const p=new Uint8ClampedArray(d.buffer),w=d.w,h=d.h,s=d.state,f=d.film;
   if(s.creative?.look?.enabled&&s.creative.look.target&&s.creative.look.strength>0)
    VHSVideoCreative.transfer(p,w,h,s.creative.look.target,s.creative.look.strength);
@@ -27,6 +27,8 @@ self.onmessage=({data:d})=>{
    glitch.apply(p,w,h,{time:d.time,seed:d.clipSeed,mode:s.fxMode==='classic'?s.mode:'vhs',modeStrength:s.modeStrength,
     splicePulse:s.fxMode==='classic'?d.splicePulse:0,tape:s.tape,density:s.eventDensity,manualEffects:s.fxMode==='classic'?null:d.special,
     strength:s.fxMode==='classic'?(running?s.glitchStrength/100:0):1,effects:s.fxMode==='classic'&&running?s.glitches:{}});
+  if(!s.masterBypass&&d.liveValues&&Object.keys(d.liveValues).length)live.apply(p,w,h,{time:d.time,seed:d.clipSeed^0x4c495645,mode:'vhs',tape:s.tape,strength:1,density:0,manualEffects:d.liveValues,effects:{}});
+  else live.reset();
   if(!s.masterBypass&&d.intensity>0){const i=d.intensity;hold.apply(p,w,h,{time:d.time,seed:d.clipSeed,mode:'vhs',tape:s.tape,strength:1,density:0,
    manualEffects:{tapeChew:i,vhold:i*.77,dropouts:i*.85,colorBurst:i*.77,rf:i*.8,headClog:i*.45}});}
   const age=VHSVideoCreative.agingAt(s.creative?.aging,d.time,d.duration);
