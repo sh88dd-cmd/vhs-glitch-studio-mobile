@@ -555,7 +555,7 @@
   function getSampleImage(){if(original){const c=newCanvas(90,90),cx=c.getContext('2d');const sw=original.naturalWidth||original.width,sh=original.naturalHeight||original.height;const side=Math.min(sw,sh),x=(sw-side)/2,y=(sh-side)/2;cx.drawImage(original,x,y,side,side,0,0,90,90);return c;}
     const c=newCanvas(90,90),cx=c.getContext('2d');let grd=cx.createLinearGradient(0,0,90,90);grd.addColorStop(0,'#cf896d');grd.addColorStop(.35,'#6c9c8d');grd.addColorStop(.75,'#455e79');grd.addColorStop(1,'#a8b97f');cx.fillStyle=grd;cx.fillRect(0,0,90,90);cx.fillStyle='rgba(245,214,178,.74)';cx.beginPath();cx.arc(44,32,14,0,Math.PI*2);cx.fill();cx.fillStyle='rgba(42,46,40,.62)';cx.fillRect(14,52,61,27);return c;
   }
-  const flashLabels=[['intensity','Интенсивность','Сила света'],['size','Охват света','Ширина направленной вспышки или ручной области'],['softness','Мягкость','Плавность перехода в тень'],['warmth','Теплота','Минус — холодный, плюс — тёплый свет'],['overexposure','Пересвет','Яркость самых светлых участков'],['contrast','Контраст','Контраст отражённого света'],['background','Глубина теней / фон','Затемняет тени; в режиме человека — также фон'],['halo','Рассеивание света','В плёночной и грязной вспышке — рассеивание существующих светлых участков'],['dust','Пыль / грязь','В грязной вспышке — потеря контраста от загрязнённой оптики'],['highlights','Блики','Усиление уже существующих светлых деталей'],['redEyeStrength','Сила красных глаз','Окрашивание отмеченных зрачков']];
+  const flashLabels=[['intensity','Интенсивность','Сила света'],['size','Охват света','Ширина направленной вспышки или ручной области'],['softness','Мягкость','Плавность перехода в тень'],['warmth','Теплота','Минус — холодный, плюс — тёплый свет'],['overexposure','Пересвет','Яркость самых светлых участков'],['contrast','Контраст','Контраст отражённого света'],['background','Глубина теней / фон','Затемняет тени; в режиме человека — также фон'],['halo','Рассеивание света','Общая оптическая дымка без локальных пятен'],['dust','Пыль / грязь','В грязной вспышке — потеря контраста от загрязнённой оптики'],['highlights','Блики','Усиление уже существующих светлых деталей'],['redEyeStrength','Сила красных глаз','Окрашивание отмеченных зрачков']];
   function renderFlashCards(){
     const grid=$('flashGrid');if(!grid)return;grid.replaceChildren();
     const F=window.VHSPhotoFlash;let sample=getSampleImage();if(original){const [sw,sh]=renderSize(original.naturalWidth||original.width,original.naturalHeight||original.height,120);sample=newCanvas(sw,sh);sample.getContext('2d').drawImage(original,0,0,sw,sh);}
@@ -1097,7 +1097,7 @@
       // Trigger an update check on every online launch, not just Safari's periodic check.
       if(navigator.onLine)reg.update().catch(e=>console.warn('Service worker update check',e));
       await navigator.serviceWorker.ready;
-      const cache=await caches.open('vhs-mobile-v1.8.28');
+      const cache=await caches.open('vhs-mobile-v1.8.29');
       const files=['./index.html','./styles.css','./app.js','./photo-flash.js','./photo-flash-subject.js','./camera-capture-controls.js','./photo-camera.js','./ntsc-photo.js','./looks.json','./assets/emulsion-451.json','./jszip.min.js',
        './photo-extras-core.js','./photo-extras-ui.js','./photo-polaroid.js',
        './photo-polaroid-ui.js','./photo-face-ai.js','./photo-face-detect.js',
