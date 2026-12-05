@@ -70,8 +70,12 @@ function track(t,id,offset,movieDuration){
 }
 function muxParts(video,audio){
  if(!video.config?.length||!video.samples.length||!video.samples[0].key)throw Error('Кодировщик не вернул полноценную дорожку H.264.');
- const tracks=[video,...(audio?.samples?.length?[audio]:[])];
+ if(audio&&(!audio.config?.length||!audio.samples.length))throw Error('AAC: отсутствует полноценная звуковая дорожка.');
+ const tracks=[video,...(audio?[audio]:[])];
  const movieDuration=Math.round(video.samples.reduce((a,s)=>a+s.duration,0)*movieScale/video.scale);
+ return packTracks(tracks,movieDuration);
+}
+function packTracks(tracks,movieDuration){
  const mvhd=full('mvhd',0,z(8),u32(movieScale),u32(movieDuration),u32(65536),u16(256),z(10),matrix,z(24),u32(tracks.length+1));
  const bytes=t=>t.samples.reduce((n,s)=>n+s.data.length,0);
  const payload=tracks.reduce((n,t)=>n+bytes(t),0);
@@ -125,14 +129,60 @@ async function encodeVideo(opts){
   return track;
  }finally{if(enc.state!=='closed')enc.close();}
 }
+// Safari 26/27 sometimes returns an ES descriptor (magic cookie), not an
+// AudioSpecificConfig. Putting the whole descriptor inside esds creates a
+// formally present but undecodable audio track (WebKit bug 302253).
+function aacConfig(description){
+ const expected=U(0x11,0x90); // AAC-LC, frequency index 3 (48 kHz), stereo
+ if(!description)return expected;
+ const b=copy(description);
+ function valid(x){return x.length>=2&&(x[0]>>3)===2&&(((x[0]&7)<<1)|(x[1]>>7))===3&&((x[1]>>3)&15)===2&&(x[1]&7)===0;}
+ if(valid(b))return b.slice(0,2);
+ // Find the DecoderSpecificInfo descriptor inside the legacy ES descriptor.
+ // Accept both short lengths and the four-byte expandable length WebKit emits.
+ for(let i=0;i<b.length-2;i++){
+  if(b[i]!==5)continue;
+  let p=i+1,n=0,ended=false;
+  for(let k=0;k<4&&p<b.length;k++){const v=b[p++];n=n*128+(v&127);if(!(v&128)){ended=true;break;}}
+  if(ended&&n>=2&&n<=16&&p+n<=b.length&&valid(b.subarray(p,p+n)))return b.slice(p,p+2);
+ }
+ throw Error('AAC: Safari вернул неподходящую конфигурацию звука ('+Array.from(b.slice(0,12)).join(',')+').');
+}
+function audioLevel(buffer,start=0,end=buffer.duration){
+ let peak=0,sum=0,n=0;
+ for(let c=0;c<buffer.numberOfChannels;c++){
+  const data=buffer.getChannelData(c),lo=Math.max(0,Math.floor(start*buffer.sampleRate)),hi=Math.min(data.length,Math.ceil(end*buffer.sampleRate));
+  for(let i=lo;i<hi;i++){const v=Math.abs(data[i]);if(!Number.isFinite(v))throw Error('Звук содержит некорректные отсчёты.');peak=Math.max(peak,v);sum+=v*v;n++;}
+ }
+ return {peak,rms:Math.sqrt(sum/Math.max(1,n))};
+}
+function rawAAC(chunk){
+ const data=getChunk(chunk);
+ // Normally raw AAC is returned. Some implementations may supply ADTS;
+ // strip a valid single-frame header, never strip arbitrary AAC bytes.
+ if(data.length>=7&&data[0]===255&&(data[1]&0xf6)===0xf0){
+  const n=((data[3]&3)<<11)|(data[4]<<3)|(data[5]>>5),header=(data[1]&1)?7:9;
+  if(n===data.length&&((data[2]>>2)&15)===3&&(((data[2]&1)<<2)|(data[3]>>6))===2&&(data[6]&3)===0&&n>header)return data.slice(header);
+ }
+ return data;
+}
 async function encodeAudio(buffer,check){
  if(!buffer)return null;
  if(typeof root.AudioEncoder!=='function'||typeof root.AudioData!=='function')throw Error('Для MP4 со звуком требуется Safari 26 или новее.');
- const cfg={codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:192000};
+ const cfg={codec:'mp4a.40.2',sampleRate:48000,numberOfChannels:2,bitrate:192000,aac:{format:'aac'}};
  const support=await root.AudioEncoder.isConfigSupported(cfg);
  if(!support.supported)throw Error('Кодировщик AAC недоступен.');
- const track={kind:'audio',scale:48000,samples:[],config:null};let failed=null;
- const enc=new root.AudioEncoder({output(c,meta){if(meta?.decoderConfig?.description)track.config=copy(meta.decoderConfig.description);track.samples.push({data:getChunk(c),duration:1024});},error(e){failed=e;}});
+ const track={kind:'audio',scale:48000,samples:[],config:aacConfig(null)};let failed=null;
+ const enc=new root.AudioEncoder({output(c,meta){
+  try{
+   const desc=meta?.decoderConfig;
+   if(desc?.sampleRate&&desc.sampleRate!==48000)throw Error('AAC: частота кодировщика не 48 кГц.');
+   if(desc?.numberOfChannels&&desc.numberOfChannels!==2)throw Error('AAC: кодировщик не вернул стерео.');
+   if(desc?.description)track.config=aacConfig(desc.description);
+   const data=rawAAC(c);if(!data.length)throw Error('AAC: пустой аудиокадр.');
+   track.samples.push({data,duration:1024,timestamp:c.timestamp});
+  }catch(e){failed=e;}
+ },error(e){failed=e;}});
  try{
   enc.configure(cfg);
   for(let at=0;at<buffer.length;at+=1024){
@@ -141,14 +191,35 @@ async function encodeAudio(buffer,check){
    for(let ch=0;ch<2;ch++)pcm.set(buffer.getChannelData(ch).subarray(at,at+n),1024*ch);
    const a=new root.AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:1024,numberOfChannels:2,timestamp:Math.round(at*1e6/48000),data:pcm});
    try{enc.encode(a);}finally{a.close();}
-   if(at%(1024*24)===1024*23)await timeout(enc.flush(),20000,'AAC: кодировщик перестал отвечать.');
+   // Never reset the AAC encoder in the middle of continuous audio.
+   if(Number(enc.encodeQueueSize)>48){
+    const until=Date.now()+20000;
+    while(Number(enc.encodeQueueSize)>24){check();if(failed)throw failed;if(Date.now()>until)throw Error('AAC: очередь кодировщика не освобождается.');await new Promise(r=>setTimeout(r,10));}
+   }
   }
   await timeout(enc.flush(),20000,'AAC: кодировщик перестал отвечать.');
   if(failed)throw failed;
-  if(!track.config)track.config=U(0x11,0x90); // AAC-LC, 48 kHz, stereo
-  if(track.samples.length<Math.floor(buffer.length/1024))throw Error('Не все звуковые кадры получены.');
+  if(track.samples.length<Math.ceil(buffer.length/1024))throw Error('AAC: получено '+track.samples.length+' аудиокадров, требуется минимум '+Math.ceil(buffer.length/1024)+'.');
+  track.inputLevel=audioLevel(buffer);
   return track;
  }finally{if(enc.state!=='closed')enc.close();}
+}
+// Decode the same AAC sample table and description that will be written into
+// the final MP4. This catches a silent track even if AudioEncoder reports success.
+async function verifyAudio(track,duration,check){
+ if(!track?.samples?.length)throw Error('Звуковая дорожка не создана.');
+ const Context=root.OfflineAudioContext||root.webkitOfflineAudioContext;
+ const ctx=new Context(2,1,48000);
+ const bytes=await new Blob(packTracks([track],Math.round(duration*movieScale)),{type:'audio/mp4'}).arrayBuffer();
+ check();
+ let decoded;
+ try{decoded=await timeout(ctx.decodeAudioData(bytes),30000,'AAC: проверка звука не завершилась.');}
+ catch(e){throw Error('AAC: созданная звуковая дорожка не декодируется ('+e.message+').');}
+ check();
+ const level=audioLevel(decoded);
+ if(decoded.duration<duration-.12)throw Error('AAC: декодированная звуковая дорожка короче видео.');
+ if(track.inputLevel?.peak>.002&&(level.peak<.0002||level.rms<track.inputLevel.rms*.01))throw Error('AAC: кодировщик вернул тишину вместо исходного звука.');
+ return {seconds:decoded.duration,...level};
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 async function mixAudio(opts){
@@ -171,11 +242,13 @@ async function mixAudio(opts){
   for(let t=0;t<duration;t+=.04){clock=t;const cfg=effectAt(t);tape.update(cfg.settings,cfg.time,true);const curve=tape.saturator.curve;if(curve&&Math.abs(curve[192])>maxDrive){maxDrive=Math.abs(curve[192]);maxCurve=curve;}}
   tape.saturator.curve=maxCurve;
  }else bus.connect(ctx.destination);
+ let expectedSignal=false;
  function schedule(buffer,at,start,end,loop,volume,fadeIn=0,fadeOut=0){
   if(!buffer||volume<=0||at>=duration)return;
   start=clamp(start||0,0,Math.max(0,buffer.duration-.001));end=end>0?clamp(end,start+.001,buffer.duration):buffer.duration;
   const span=end-start;if(span<=0)return;
   at=Math.max(0,at||0);const length=Math.min(duration-at,loop?duration-at:span);if(length<=0)return;
+  if(volume>0&&audioLevel(buffer,start,Math.min(end,start+length)).peak*volume>.002)expectedSignal=true;
   const n=ctx.createBufferSource(),g=ctx.createGain();n.buffer=buffer;n.loop=!!loop;
   if(loop){n.loopStart=start;n.loopEnd=end;}
   n.connect(g);g.connect(bus);g.gain.value=volume;
@@ -203,7 +276,9 @@ async function mixAudio(opts){
  if(main&&mix.musicEnabled!==false)schedule(main,mix.musicStart,mix.musicOffset,mix.musicTrimEnd,mix.musicLoop,mix.musicVolume/100,mix.fadeIn,mix.fadeOut);
  for(const t of extra||[])if(t.enabled!==false)schedule(t.buffer,t.at,t.trimStart,t.trimEnd,t.loop,t.volume/100,t.fadeIn,t.fadeOut);
  check();
- return await ctx.startRendering();
+ const rendered=await ctx.startRendering();check();
+ if(expectedSignal&&audioLevel(rendered).peak<.0002)throw Error('При сведении дорожек потерян исходный звук. Файл не создан.');
+ return rendered;
 }
 function levels(buffer,time){
  if(!buffer)return{bass:0,mid:0,high:0,rms:0,available:false};
@@ -214,5 +289,5 @@ function levels(buffer,time){
  function band(lo,hi){const from=Math.ceil(lo*n/buffer.sampleRate),to=Math.max(from+1,Math.ceil(hi*n/buffer.sampleRate));let sum=0;for(let i=from;i<to;i++){const db=20*Math.log10(Math.hypot(real[i],imag[i])/n+1e-12);sum+=clamp((db+100)/70,0,1);}return sum/(to-from);}
  const bass=band(45,200),mid=band(200,2200),high=band(2200,9000);return{bass,mid,high,rms:(bass+mid+high)/3,available:true};
 }
-root.VHSPreciseExport=Object.freeze({encodeVideo,encodeAudio,mixAudio,levels,muxParts,chooseVideo,timeout,normalizeFrames});
+root.VHSPreciseExport=Object.freeze({encodeVideo,encodeAudio,mixAudio,levels,muxParts,chooseVideo,timeout,normalizeFrames,aacConfig,verifyAudio,audioLevel,packTracks});
 })(globalThis);

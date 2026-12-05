@@ -2311,7 +2311,13 @@
      const hasMusic=(audioEngine.musicBuffer&&mix.musicEnabled!==false&&mix.musicVolume>0)||audioEngine.extraAudio.some(t=>t.enabled!==false&&t.volume>0);
      preciseAudio=await engine.mixAudio({...options,mix:hasMusic?{...mix,videoEnabled:false}:mix,effectAt:null});check();
     }
-    if(state.keepAudio){const buffer=await engine.mixAudio(options);check();sound=await engine.encodeAudio(buffer,check);}
+    if(state.keepAudio){
+     const buffer=await engine.mixAudio(options);check();
+     status('Кодирование оригинального звука, музыки и помех…',2);
+     sound=await engine.encodeAudio(buffer,check);check();
+     status('Проверка AAC: декодирую готовую звуковую дорожку…',3);
+     sound.verified=await engine.verifyAudio(sound,count/fps,check);check();
+    }
    }
    status('Покадровый экспорт: 0 / '+count+' · '+width+' × '+height+' · '+fps+' FPS',4);
    const video=await engine.encodeVideo({width,height,fps,bitrate,count,check,
@@ -2325,6 +2331,7 @@
     progress:(done,all)=>status('Покадровый экспорт: '+done+' / '+all+' · '+Math.floor(done/all*100)+'% · '+fps+' FPS',4+94*done/all)
    });
    check();status('Сборка MP4 · проверено '+video.samples.length+' кадров…',99);
+   if(state.keepAudio&&!sound?.verified)throw Error('Не пройдена проверка звука. Файл не сохранён.');
    successParts=engine.muxParts(video,sound);savedResult=true;
   }catch(e){console.error(e);exportStatus((job.cancelled?'Экспорт отменён.':'Покадровый экспорт: '+e.message)+' Исходное видео не изменено.');}
   finally{
@@ -2334,7 +2341,7 @@
    $('cancel').hidden=true;$('progress').hidden=true;$('export').disabled=false;
    for(const id of ['exportMethod','outputSize','fps','exportScope','keepAudio','play','seek','regenerate'])$(id).disabled=false;
    $('undoGlitch').disabled=!seedHistory.length;updateClipNav();videoUI?.sync();syncHoldControls();syncFrameTools();syncCompareButtons();syncSectionLights();resetFrameHistory();renderCurrentFrame();
-   if(savedResult&&!job.cancelled)finishExport(successParts,'video/mp4',0,count+' кадров · '+fps+' FPS · покадровый экспорт');
+   if(savedResult&&!job.cancelled)finishExport(successParts,'video/mp4',0,count+' кадров · '+fps+' FPS · покадровый экспорт'+(state.keepAudio?' · AAC: звук декодирован и проверен':' · без звука по настройке'));
   }
  }
  async function beginExport(){
@@ -2703,7 +2710,7 @@
    }catch(e){console.warn('Update reload:',e);}
    // A cache-busting navigation must be served by the freshly active worker,
    // not the previous version's cache-first navigation.
-   location.replace(location.pathname+'?version=0.9.39&updated='+Date.now());
+   location.replace(location.pathname+'?version=0.9.40&updated='+Date.now());
   };
  }
  async function init(){
