@@ -82,7 +82,7 @@ function drawGPU(target,look){
  gl.viewport(0,0,w,h);gl.useProgram(prog);gl.bindTexture(gl.TEXTURE_2D,tex);
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,target);
  if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL texture upload failed');
- const s=P.resolve(look,0,false),power=s.intensity/100,asp=Math.min(w,h),cx=s.center[0],cy=s.center[1];
+ const s=look,power=s.intensity/100,asp=Math.min(w,h),cx=s.center[0],cy=s.center[1];
  gl.uniform1i(loc.tex,0);gl.uniform2f(loc.aspect,w/asp,h/asp);gl.uniform2f(loc.center,cx,cy);gl.uniform2f(loc.second,cx<.5?cx+.40:cx-.35,C(cy+.16,.1,.9));
  for(const [k,v] of Object.entries({radius:.20+s.size/100*.95,power,soft:s.softness/100,warm:s.warmth/100,contrast:s.contrast/100,clip:s.overexposure/100,halo:s.halo/100,shine:s.highlights/100,dust:s.dust/100}))gl.uniform1f(loc[k],v);
  gl.uniform1i(loc.kind,['direct','soft','hard','film','dirty','edge','double'].indexOf(s.actualType));gl.uniform1i(loc.classic,s.classic?1:0);
@@ -101,7 +101,7 @@ function apply(canvas,s,amount){
  if(s.look.type==='random'){look.position=s.look.position;look.seed=s.look.seed;}
  if(!disabled){try{drawGPU(canvas,look);return;}catch(e){disabled=true;console.warn('Flash GPU fallback',e);}}
  const ctx=canvas.getContext('2d'),img=ctx.getImageData(0,0,canvas.width,canvas.height);
- P.apply(img.data,canvas.width,canvas.height,look);ctx.putImageData(img,0,0);
+ P.apply(img.data,canvas.width,canvas.height,look,{resolved:look});ctx.putImageData(img,0,0);
 }
 root.VHSVideoFlash=Object.freeze({defaults,hydrate,active,music,envelope,apply,pixels:P,shader:F});
 })(globalThis);

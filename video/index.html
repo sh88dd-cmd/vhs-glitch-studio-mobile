@@ -15,7 +15,7 @@
 </head>
 <body>
 <header class="top">
-  <div class="logo"><span class="mark">▥</span><div>VHS <b>VIDEO</b> LAB<small>ВЕРСИЯ 0.9.40 · ЭКСПОРТ СО ЗВУКОМ</small></div></div>
+  <div class="logo"><span class="mark">▥</span><div>VHS <b>VIDEO</b> LAB<small>ВЕРСИЯ 0.9.41 · ВСПЫШКА</small></div></div>
   <a class="photoLink" href="../" title="Открыть фоторедактор">ФОТО <span aria-hidden="true">↗</span></a>
 </header>
 <main>
@@ -107,6 +107,7 @@
   <button data-tab="film">FILM</button>
   <button data-tab="correction">КОРРЕКЦИЯ</button>
   <button data-tab="filmDamage">ПЛЁНКА FX</button>
+  <button data-tab="flash">⚡ ВСПЫШКА</button>
   <button data-tab="audio">♫ АУДИО</button>
   <button data-tab="camera">КАМЕРА</button>
   <button data-tab="shoot">📹 СЪЁМКА</button>
@@ -357,6 +358,22 @@
     <p id="filmImportStatus" class="hint"></p>
   </details>
 </section>
+<section id="panel-flash" class="panel">
+<h2>⚡ ВСПЫШКА / FLASH</h2>
+<label class="row switch"><span>Включить вспышку</span><input id="videoFlashEnabled" type="checkbox"></label>
+<label>Тип света<select id="videoFlashType"></select></label>
+<label class="row switch"><span>Оригинал фото 1.8.24</span><input id="videoFlashClassic" type="checkbox"></label>
+<label>Режим<select id="videoFlashMode"><option value="steady">Постоянная</option><option value="pulse">Импульсная</option><option value="random">Случайные импульсы</option><option value="music">По музыке / звуку</option></select></label>
+<div id="videoFlashTiming" hidden><label>Интервал (сек.)<input id="videoFlashInterval" type="number" min=".8" max="12" step=".1" value="2"></label><label>Длительность (сек.)<input id="videoFlashDuration" type="number" min=".08" max=".65" step=".01" value=".18"></label></div>
+<div id="videoFlashMusic" hidden><p class="hint">Реагирует на басы и высокие частоты. Включи звук и запусти видео.</p></div>
+<label>Положение<select id="videoFlashPosition"><option value="center">Центр</option><option value="top">Сверху</option><option value="bottom">Снизу</option><option value="left">Слева</option><option value="right">Справа</option><option value="random">Случайно</option></select></label>
+<div id="videoFlashControls"></div>
+<div class="row"><button id="videoFlashRandom" type="button" class="btn">↻ Random</button><button id="videoFlashReset" type="button" class="btn">✕ Сброс вспышки</button></div>
+<label class="row switch"><span>Тень за человеком · эксперимент</span><input id="videoFlashShadow" type="checkbox"></label>
+<div id="videoFlashShadowControls" hidden><label>Направление тени (°)<input id="videoFlashAngle" type="number" min="0" max="359" value="45"></label><p class="hint">Модель силуэта человека, проекция на условно плоский фон. Не является точной 3D-тенью. При первой загрузке нужен интернет. Для сохранения выбери покадровый MP4.</p></div>
+<p class="hint" id="videoFlashStatus" role="status">Вспышка действует независимо от VHS, FILM и «Зажми».</p>
+<p class="hint">Импульсы могут вызывать дискомфорт у светочувствительных людей.</p>
+</section>
 <section id="panel-filmDamage" class="panel">
   <h2>АНИМИРОВАННЫЕ ПОВРЕЖДЕНИЯ КИНОПЛЁНКИ</h2>
   <div class="switch"><span>Включить FILM DAMAGE</span><input id="filmDamageEnabled" type="checkbox"></div>
@@ -521,7 +538,7 @@
  <button id="exportBannerClose" type="button" aria-label="Скрыть состояние экспорта">✕</button>
 </div>
 <footer class="videoFooter">
-  <span>VHS Video Lab · 0.9.40</span>
+  <span>VHS Video Lab · 0.9.41</span>
   <button id="videoForceUpdate" class="button mini" type="button">↻ Обновить приложение</button>
   <button id="toggleHelpIcons" class="helpVisibilityToggle" type="button"
     aria-pressed="false" aria-label="Показать подсказки для всех функций">
@@ -665,8 +682,8 @@
 <script src="./film-damage.js?v=0.7.0" defer></script>
 <script src="./special-modes.js?v=0.4.0" defer></script>
 <script src="./player-ui.js?v=0.9.33" defer></script>
-<script src="./effects-reset.js?v=0.9.33" defer></script>
-<script src="./clean-path.js?v=0.9.33" defer></script>
+<script src="./effects-reset.js?v=0.9.41" defer></script>
+<script src="./clean-path.js?v=0.9.41" defer></script>
 <script src="./camera-osd.js?v=0.7.6" defer></script>
 <script src="./keyframes.js?v=0.7.7" defer></script>
 <script src="./help-content.js?v=0.9.32" defer></script>
@@ -687,7 +704,10 @@
 <script src="./photo-video.js?v=0.9.30" defer></script>
 <script src="./correction.js?v=0.9.33" defer></script>
 <script src="./precise-export.js?v=0.9.40" defer></script>
-<script src="./app.js?v=0.9.40" defer></script>
+<script src="./flash-pixels.js?v=0.9.41" defer></script>
+<script src="./flash.js?v=0.9.41" defer></script>
+<script src="./flash-shadow.js?v=0.9.41" defer></script>
+<script src="./app.js?v=0.9.41" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
  const button=document.getElementById('export');

@@ -9,7 +9,8 @@
  const glitchMeta=window.VHSVideoGlitchFX.EFFECTS;
  const glitchDefaults=Object.fromEntries(glitchMeta.map(d=>[d.id,d.default]));
  const correction=window.VHSVideoCorrection;
- const defaults={correction:correction.defaults(),masterBypass:false,vhsEnabled:true,filmEnabled:false,glitchEnabled:true,preset:'classic',master:65,
+ const flash=window.VHSVideoFlash,flashShadow=window.VHSVideoFlashShadow;
+ const defaults={flash:flash.defaults(),correction:correction.defaults(),masterBypass:false,vhsEnabled:true,filmEnabled:false,glitchEnabled:true,preset:'classic',master:65,
   mode:'vhs',modeStrength:75,tape:'used',signalWidth:'auto',eventDensity:48,glitchStrength:85,
   fxMode:'classic',music:{bassEffect:'vhold',highEffect:'dropouts',sensitivity:60,threshold:25,strength:85,release:35},timelineEvents:[],timelineStrength:85,
   mix:{videoEnabled:true,musicEnabled:true,videoVolume:100,musicVolume:75,musicStart:0,musicOffset:0,musicTrimEnd:0,musicLoop:true,fadeIn:0,fadeOut:0},
@@ -32,6 +33,7 @@
  state.fps=[15,24,30].includes(Number(state.fps))?Number(state.fps):30;
  state.exportFpsV2=true;
  state.correction=correction.normalize(saved?.correction);
+ state.flash=flash.hydrate(saved?.flash);
  // Remove the obsolete persistent bypass: new effects must remain usable.
  state.masterBypass=false;
  const LAST_FX_KEY='vhs.video.last-effects.v1';
@@ -158,6 +160,7 @@
   }catch(e){workerDisabled=true;return null;}
  }
  function queuePreviewWorker(image,w,h,frameState,holdVideo,atTime){
+  if(flash.active(state.flash))return false;
   const target=getPreviewWorker();if(!target)return false;
   if(workerBusy){workerNeedsRefresh=true;return true;}
   const film=frameState.filmEnabled?selectedFilm():null,c=frameState.creative||{};
@@ -222,7 +225,7 @@
   const active={
    vhs:actualVhs||actualMode,glitch:actualGlitch,
    audio:(engaged&&(hasTracks||actualTape||actualBeat)),timeline:actualTimeline,
-   film:actualFilm,filmDamage:actualDamage,camera:actualCamera,correction:correctedActive()||clips.some((_,i)=>clipIsTrimmed(i)),
+   flash:engaged&&flash.active(state.flash),film:actualFilm,filmDamage:actualDamage,camera:actualCamera,correction:correctedActive()||clips.some((_,i)=>clipIsTrimmed(i)),
    cassettes:engaged&&(!!state.selectedCassetteId||state.creative.aging.enabled),keyframes:actualKeyframes,frameTools:false,
    touch:engaged&&!!(state.creative.touch.enabled||state.creative.touch.facesEnabled),
    speed:engaged&&state.creative.speed.enabled,live:engaged&&state.timelineEvents.some(e=>String(e.id).startsWith('live-'))
@@ -332,7 +335,7 @@
   selectedTimelineId='';
   $('addTimelineEvent').textContent='＋ Добавить повреждение';
   syncCassetteUI(); // Refreshes VHS, GLITCH, FILM, CAMERA, FILM DAMAGE and AUDIO.
-  state.correction=correction.normalize(state.correction);syncCorrectionUI();
+  state.correction=correction.normalize(state.correction);syncCorrectionUI();state.flash=flash.hydrate(state.flash);syncFlashUI();
   setControlByTitle($('timelineControls'),'Сила выбранного события',state.timelineStrength);
   setControlByTitle($('videoMixerControls'),'Громкость оригинального звука видео',state.mix.videoVolume);
   $('musicTrackEnabled').checked=state.mix.musicEnabled!==false;$('videoTrackEnabled').checked=state.mix.videoEnabled!==false;
@@ -401,6 +404,7 @@
   if(key==='keyframes')renderKeyframes();
   if(key==='frameTools')syncFrameTools();
   if(key==='film')filmGallery?.refresh();
+  if(key==='flash')syncFlashUI();
   if(['touch','speed','live','cassettes'].includes(key))creativeUI?.refresh();
   // Safari may clamp scrollY after switching to a shorter tab without emitting
   // a scroll event. Re-evaluate the dock once the new layout has settled.
@@ -444,6 +448,32 @@
   const input=document.createElement('input');input.type='range';input.min='0';input.max='100';input.step='1';input.value=value;
   input.addEventListener('input',()=>{count.textContent=input.value+'%';onInput(Number(input.value));persist();renderCurrentFrame();});
   wrap.append(head,input);parent.append(wrap);return input;}
+ const flashControls=[['intensity','Интенсивность'],['size','Размер'],['softness','Мягкость'],['warmth','Теплота'],['overexposure','Пересвет'],['contrast','Контраст'],['halo','Ореол'],['dust','Пыль / грязь'],['highlights','Блики']];
+ const shadowControls=[['shadowOffset','Смещение тени'],['shadowSoftness','Мягкость тени'],['shadowOpacity','Плотность тени']];
+ function syncFlashUI(){
+  if(!$('videoFlashEnabled'))return;const s=state.flash;
+  $('videoFlashEnabled').checked=s.look.enabled;$('videoFlashMode').value=s.mode;$('videoFlashType').value=s.look.type;$('videoFlashClassic').checked=s.look.classic;$('videoFlashPosition').value=s.look.position;
+  $('videoFlashInterval').value=s.interval;$('videoFlashDuration').value=s.duration;$('videoFlashShadow').checked=s.shadow;$('videoFlashAngle').value=s.shadowAngle;
+  $('videoFlashTiming').hidden=!['pulse','random'].includes(s.mode);$('videoFlashMusic').hidden=s.mode!=='music';$('videoFlashShadowControls').hidden=!s.shadow;
+  for(const [key,label] of flashControls)setControlByTitle($('videoFlashControls'),label,s.look[key]);for(const [key,label] of shadowControls)setControlByTitle($('videoFlashShadowControls'),label,s[key]);setControlByTitle($('videoFlashMusic'),'Чувствительность к музыке',s.sensitivity);
+ }
+ function flashChange(){persist();renderCurrentFrame();}
+ async function prepareFlashShadow(){if(!state.flash.shadow)return;try{await flashShadow.prepare(msg=>{$('videoFlashStatus').textContent=msg;});renderCurrentFrame();}catch(e){$('videoFlashStatus').textContent='Тень недоступна: '+e.message;throw e;}}
+ function mountFlash(){
+  const type=$('videoFlashType');for(const p of flash.pixels.presets)type.add(new Option(p.name,p.id));
+  for(const [key,label] of flashControls){const input=control($('videoFlashControls'),label,state.flash.look[key],v=>{if(!recording)state.flash.look[key]=v;});if(key==='warmth'){input.min=-100;input.value=state.flash.look[key];}}
+  for(const [key,label] of shadowControls)control($('videoFlashShadowControls'),label,state.flash[key],v=>{if(!recording)state.flash[key]=v;});
+  control($('videoFlashMusic'),'Чувствительность к музыке',state.flash.sensitivity,v=>{if(!recording)state.flash.sensitivity=v;});
+  const bind=(id,fn)=>{$(id).onchange=e=>{if(recording){syncFlashUI();return;}fn(e.target);syncFlashUI();flashChange();};};
+  bind('videoFlashEnabled',x=>{state.flash.look.enabled=x.checked;});bind('videoFlashType',x=>{state.flash.look=flash.pixels.choose(state.flash.look,x.value);});
+  bind('videoFlashClassic',x=>{const on=state.flash.look.enabled;state.flash.look=flash.pixels.choose({...state.flash.look,classic:x.checked},state.flash.look.type);state.flash.look.enabled=on;});
+  bind('videoFlashPosition',x=>state.flash.look.position=x.value);bind('videoFlashMode',x=>{state.flash.mode=x.value;if(x.value==='music')audioEngine.start(true).then(()=>syncAudio(!source.paused)).catch(e=>textStatus('Включи звук: '+e.message));});
+  bind('videoFlashInterval',x=>state.flash.interval=clamp(Number(x.value)||2,.8,12));bind('videoFlashDuration',x=>state.flash.duration=clamp(Number(x.value)||.18,.08,.65));bind('videoFlashAngle',x=>state.flash.shadowAngle=clamp(Number(x.value)||0,0,359));
+  bind('videoFlashShadow',x=>{state.flash.shadow=x.checked;if(x.checked)prepareFlashShadow().catch(()=>{});});
+  $('videoFlashRandom').onclick=()=>{if(recording)return;state.flash.look=flash.pixels.choose({...state.flash.look,seed:randomSeed()},'random');syncFlashUI();flashChange();};
+  $('videoFlashReset').onclick=()=>{if(recording)return;state.flash=flash.defaults();syncFlashUI();flashChange();};
+  syncFlashUI();if(state.flash.shadow)prepareFlashShadow().catch(()=>{});
+ }
  function CFinite(x,a,b){return Number.isFinite(x)?clamp(x,a,b):b;}
  function resetFrameHistory(){invalidateWorker();lastRenderedMediaTime=-1;creativeUI?.resetTracking();previewProcessor.reset();exportProcessor.reset();holdPreviewProcessor.reset();holdExportProcessor.reset();lastMusicState={bass:0,high:0};lastMusicTime=0;}
  function clipSeed(){return (state.seed^Math.imul(clipIndex+1,0x6c8e9cf5))>>>0;}
@@ -1708,6 +1738,18 @@
  }
  function drawFrame(canvas,forExport=false){
   drawFrameCore(canvas,forExport);
+  if(file&&source.readyState>=2&&flash.active(state.flash)&&!state.masterBypass&&!(canvas===preview&&comparisonHeld)){
+   const t=globalVideoTime(),levels=flash.music(state.flash)?(preciseJob?window.VHSPreciseExport.levels(preciseAudio,t):audioEngine.getLevels()):null;
+   const amount=flash.envelope(state.flash,t,levels);
+   if(amount>.0001){
+    let mask=null;
+    if(state.flash.shadow&&flashShadow.ready()){
+     try{mask=flashShadow.mask(canvas);}catch(e){if(forExport)throw Error('Тень: '+e.message);$('videoFlashStatus').textContent='Тень: '+e.message;}
+    }
+    flash.apply(canvas,state.flash,amount);
+    if(mask)flashShadow.paint(canvas,mask,state.flash,amount);
+   }
+  }
   if(!(canvas===preview&&workerBusy))applyClipTransition(canvas,source.currentTime||0);
  }
  function drawFrameCore(canvas,forExport=false){
@@ -1721,25 +1763,27 @@
   const holdVideo=holdStrengthsAt(atTime,clipIndex).video;
   const comparing=comparisonHeld&&canvas===preview;
   const correct=!comparing&&correctedActive();
-  const clean=comparing||!window.VHSVideoCleanPath.hasVisualEffects(frameState,holdVideo);
+  const flashOn=!comparing&&!state.masterBypass&&flash.active(state.flash);
+  const coreState={...frameState,flash:null};
+  const clean=comparing||!window.VHSVideoCleanPath.hasVisualEffects(coreState,holdVideo);
   const touch=frameState.creative?.touch;
   const hasLocalEdits=!!(touch&&((touch.enabled&&touch.strokes?.length)||
    (touch.facesEnabled&&(touch.manualFaces?.length||touch.faceAutodetect))));
   // Face/brush effects must not route the *entire* picture through a 240px
   // VHS buffer when no global visual filter is enabled.
-  const withoutLocal={...frameState,creative:{...frameState.creative,
+  const withoutLocal={...coreState,creative:{...frameState.creative,
    touch:{...touch,enabled:false,facesEnabled:false}}};
   const localOnly=hasLocalEdits&&!window.VHSVideoCleanPath.hasVisualEffects(withoutLocal,holdVideo);
   if(canvas===preview){
    // Full original quality is provided by the native video element, not a
    // continuously redrawn 1080p canvas (too costly for mobile Safari).
    // Keep native playback visible until a processed frame is ready.
-   if(clean&&!correct&&(!activeClipTransition(atTime)||comparisonHeld))$('videoStage').querySelector('.stageCanvas').classList.add('native-clean');
+   if(clean&&!correct&&!flashOn&&(!activeClipTransition(atTime)||comparisonHeld))$('videoStage').querySelector('.stageCanvas').classList.add('native-clean');
    const [width,height]=videoDimensions(PREVIEW_LONG_SIDE,comparing);
    if(canvas.width!==width)canvas.width=width;
    if(canvas.height!==height)canvas.height=height;
   }
-  if(clean&&!correct&&canvas===preview&&(!activeClipTransition(atTime)||comparisonHeld)){return;}
+  if(clean&&!correct&&!flashOn&&canvas===preview&&(!activeClipTransition(atTime)||comparisonHeld)){return;}
   const media=correct?correctionRenderer.render(source,canvas.width,canvas.height,state.correction):source;
   if(clean||localOnly){
    if(canvas===preview)$('videoStage').querySelector('.stageCanvas').classList.remove('native-clean');
@@ -1748,7 +1792,7 @@
    return;
   }
   const osdActive=Object.keys(frameState.camera||{}).some(k=>frameState.camera[k]===true&&['rec','play','battery','date','counter','zoom','modeInfo','focus','frame'].includes(k));
-  const withoutFilmAndOsd={...frameState,filmEnabled:false,camera:{}};
+  const withoutFilmAndOsd={...coreState,filmEnabled:false,camera:{}};
   const onlyFilmOrOsd=!window.VHSVideoCleanPath.hasVisualEffects(withoutFilmAndOsd,holdVideo);
   if(onlyFilmOrOsd){
    const f=frameState.filmEnabled&&frameState.filmStrength>0?selectedFilm():null;
@@ -2292,11 +2336,12 @@
    await seekPrecise(items[0].start,check);
    const [width,height]=videoDimensions(limit),bitrate=limit>=1920?14000000:limit>=1280?10000000:limit>=720?8000000:limit>=480?5000000:3000000;
    await engine.chooseVideo(width,height,fps,bitrate);check();
+   if(flash.active(state.flash)&&state.flash.shadow){status('Подготовка модели тени…',1);await flashShadow.prepare(msg=>status(msg,1));check();}
    recordCanvas.width=width;recordCanvas.height=height;markExportCanvas(true);resetFrameHistory();
    let index=0;
    function locate(t){let j=0;while(j+1<items.length&&t>=items[j+1].at)j++;return items[j];}
    let sound=null;
-   if(state.keepAudio||state.fxMode==='music'){
+   if(state.keepAudio||state.fxMode==='music'||flash.music(state.flash)){
     status('Подготовка звука отдельно от видеокадров…',1);
     const mix=state.masterBypass?{...state.mix,videoEnabled:true,musicEnabled:false,videoVolume:100,musicVolume:0}:state.mix;
     const needsTape=!state.masterBypass&&(state.audio.enabled||state.creative.aging.enabled||state.holdEvents.some(e=>e.blend>0)||['camcorder','walkman','radio','phone','cctv','broken'].includes(state.creative.audioDevice));
@@ -2307,7 +2352,7 @@
      return{time:local,settings:{...state.audio,enabled:state.audio.enabled||age>.005,strength:Math.max(Number(state.audio.strength)||0,age*88),hiss:Math.max(Number(state.audio.hiss)||0,age*80),drop:Math.max(Number(state.audio.drop)||0,age*65),device:state.creative.audioDevice,holdGlitch:held.audio,seed:(state.seed^Math.imul(c.index+1,0x6c8e9cf5))>>>0}};
     }:null;
     const options={duration:count/fps,clips:items,mix,main:audioEngine.musicBuffer,extra:state.masterBypass?[]:audioEngine.extraAudio,check,effectAt};
-    if(state.fxMode==='music'){
+    if(state.fxMode==='music'||flash.music(state.flash)){
      const hasMusic=(audioEngine.musicBuffer&&mix.musicEnabled!==false&&mix.musicVolume>0)||audioEngine.extraAudio.some(t=>t.enabled!==false&&t.volume>0);
      preciseAudio=await engine.mixAudio({...options,mix:hasMusic?{...mix,videoEnabled:false}:mix,effectAt:null});check();
     }
@@ -2387,10 +2432,11 @@
    exportStatus('Не удалось определить длительность всех клипов. Проверь форматы каждого видео или попробуй по одному.');return;
   }
   if($('exportMethod').value!=='compat'){await beginPreciseExport();return;}
+  if(flash.active(state.flash)&&state.flash.shadow){exportStatus('Для тени выбери покадровый MP4: сегментация каждого кадра требует дополнительной обработки.');return;}
   if(!recordCanvas.captureStream){exportStatus('Safari не поддерживает экспорт обработанного видео через Canvas. Исходный файл не затронут.');return;}
   const mime=chooseMime();
   if(!mime){exportStatus('Этот браузер не поддерживает доступный видеокодек.');return;}
-  const audioUnlock=(state.keepAudio||state.fxMode==='music')?audioEngine.start(true).then(()=>null,err=>err):Promise.resolve(null);
+  const audioUnlock=(state.keepAudio||state.fxMode==='music'||flash.music(state.flash))?audioEngine.start(true).then(()=>null,err=>err):Promise.resolve(null);
   source.loop=false;
   let playbackUnlock=null;
   if(clipIndex===0&&source.paused){
@@ -2418,7 +2464,7 @@
    source.loop=false; // selectClip/onLoaded may have restored preview looping.
    let stream=recordCanvas.captureStream(Number(state.fps));
    recordStream=stream;
-   if(state.keepAudio||state.fxMode==='music'){
+   if(state.keepAudio||state.fxMode==='music'||flash.music(state.flash)){
     try{
      const initialAudioError=await audioUnlock;
      if(initialAudioError&&audioEngine.ctx?.state!=='running')throw initialAudioError;
@@ -2496,7 +2542,7 @@
    let lastMediaTime=Number(source.currentTime)||0,lastAdvancedAt=performance.now();
    exportWatchdog=setInterval(()=>{
     if(!recording||recording.state==='inactive')return;
-    if((state.keepAudio||state.fxMode==='music')&&audioEngine.ctx?.state!=='running'){exportFailedReason='iPhone прервал звук во время экспорта. Файл не сохранён. Повтори после включения звука.';stopExport();return;}
+    if((state.keepAudio||state.fxMode==='music'||flash.music(state.flash))&&audioEngine.ctx?.state!=='running'){exportFailedReason='iPhone прервал звук во время экспорта. Файл не сохранён. Повтори после включения звука.';stopExport();return;}
     const t=Number(source.currentTime)||0;
     if(t>lastMediaTime+.04||t<lastMediaTime-.3){
      lastMediaTime=t;lastAdvancedAt=performance.now();
@@ -2710,11 +2756,11 @@
    }catch(e){console.warn('Update reload:',e);}
    // A cache-busting navigation must be served by the freshly active worker,
    // not the previous version's cache-first navigation.
-   location.replace(location.pathname+'?version=0.9.40&updated='+Date.now());
+   location.replace(location.pathname+'?version=0.9.41&updated='+Date.now());
   };
  }
  async function init(){
-  mountControls();mountKeyframes();initEvents();mountVideoCapture();mountCorrection();
+  mountControls();mountKeyframes();initEvents();mountVideoCapture();mountCorrection();mountFlash();
   if(transitions){transitions.options($('clipTransitionType'));$('clipTransitionApply').onclick=()=>{if(recording)return;const t=transitions.spec($('clipTransitionType').value,$('clipTransitionSeconds').value);clips.forEach(clip=>clip.transition={...t});if(t.type!=='none'){state.exportScope='full';$('exportScope').value='full';}refreshClipTransitions();persist();renderCurrentFrame();};}
   if(window.VHSPhotoVideo)window.VHSPhotoVideo.mount({
    canOpen:()=>!recording&&!videoImportBusy,

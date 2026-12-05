@@ -60,7 +60,7 @@ function resolve(settings,photoSeed,batch){
 function active(s){return !!(s?.enabled&&(Number(s.intensity)>0||s.redEye&&Number(s.redEyeStrength)>0));}
 function apply(p,w,h,settings,opts={}){
  if(!active(settings)||!p||p.length!==w*h*4)return p;
- const s=resolve(settings,opts.seed,opts.batch),power=s.intensity/100,soft=s.softness/100;
+ const s=opts.resolved||resolve(settings,opts.seed,opts.batch),power=s.intensity/100,soft=s.softness/100;
  const radius=.20+s.size/100*.95,aspectX=w/Math.min(w,h),aspectY=h/Math.min(w,h);
  const cx=s.center[0],cy=s.center[1],secondX=cx<.5?cx+.40:cx-.35,secondY=clamp(cy+.16,.1,.9);
  const warm=s.warmth/100,contrast=s.contrast/100,clip=s.overexposure/100,halo=s.halo/100,shine=s.highlights/100;

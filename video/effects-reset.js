@@ -9,7 +9,7 @@ const FIELDS=[
  'modeStrength','eventDensity','glitchStrength','fxMode',
  'music','timelineEvents','timelineStrength','holdEvents','holdBalance',
  'filmStrength','signal','glitches','audio','camera','filmDamage','keyframesEnabled','keyframes','creative',
- 'selectedCassetteId','mix','correction'
+ 'selectedCassetteId','mix','correction','flash'
 ];
 const CAMERA_FLAGS=['rec','play','battery','date','counter','zoom','modeInfo','focus','frame'];
 const deep=value=>JSON.parse(JSON.stringify(value));
@@ -19,6 +19,7 @@ function snapshot(state){
  return result;
 }
 function zero(state){
+ if(state.flash){state.flash=root.VHSVideoFlash?.defaults?.()||{...state.flash,look:{...state.flash.look,enabled:false,intensity:0},shadow:false};}
  state.masterBypass=false; // migrate old persistent hard-bypass to usable controls
  state.vhsEnabled=false;state.filmEnabled=false;state.glitchEnabled=false;
  state.master=0;state.preset='classic';state.mode='vhs';state.modeStrength=0;

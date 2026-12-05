@@ -8,6 +8,7 @@ const num=value=>Number.isFinite(Number(value))?Number(value):0;
 function hasVisualEffects(settings,holdVideo=0){
  const s=settings||{};
  if(num(holdVideo)>0)return true;
+ if(s.flash?.look?.enabled&&num(s.flash.look.intensity)>0)return true;
  const c=s.creative;
  if(c?.touch?.enabled&&c.touch.strokes?.length)return true;
  if(c?.touch?.facesEnabled&&(c.touch.manualFaces?.length||c.touch.faceAutodetect))return true;
