@@ -15,7 +15,7 @@
 </head>
 <body>
 <header class="top">
-  <div class="logo"><span class="mark">▥</span><div>VHS <b>VIDEO</b> LAB<small>ВЕРСИЯ 0.9.36 · КАМЕРА И МОНТАЖ</small></div></div>
+  <div class="logo"><span class="mark">▥</span><div>VHS <b>VIDEO</b> LAB<small>ВЕРСИЯ 0.9.37 · ПЛАВНОСТЬ ЭКСПОРТА</small></div></div>
   <a class="photoLink" href="../" title="Открыть фоторедактор">ФОТО <span aria-hidden="true">↗</span></a>
 </header>
 <main>
@@ -500,7 +500,7 @@
 <section id="panel-export" class="panel">
   <h2>СОХРАНЕНИЕ ВИДЕО</h2>
   <label>Размер видео<select id="outputSize"><option value="360">360p — быстрее на iPhone</option><option value="480">480p — баланс качества</option><option value="720">720 px по длинной стороне</option><option value="1280">1280 px · HD</option><option value="1920">1920 px · Full HD</option></select></label>
-  <label>Частота кадров<select id="fps"><option value="15">15 кадров/с — быстрее</option><option value="24">24 кадра/с — плавнее</option><option value="30">30 кадров/с</option></select></label>
+  <label>Частота кадров<select id="fps"><option value="15">15 кадров/с — быстрее</option><option value="24">24 кадра/с — плавнее</option><option value="30" selected>30 кадров/с — стандарт</option></select></label>
   <label>Длительность экспорта<select id="exportScope"><option value="30">Первые 30 секунд / короткий тест</option><option value="full">Весь ролик / все выбранные клипы</option></select></label>
   <div class="switch"><span>Сохранить звук (видео, музыка и эффекты)</span><input id="keepAudio" type="checkbox" checked></div>
   <button class="button primary full" id="export" type="button">↓ 1. СОЗДАТЬ ВИДЕО С ЭФФЕКТАМИ</button>
@@ -520,7 +520,7 @@
  <button id="exportBannerClose" type="button" aria-label="Скрыть состояние экспорта">✕</button>
 </div>
 <footer class="videoFooter">
-  <span>VHS Video Lab · 0.9.36</span>
+  <span>VHS Video Lab · 0.9.37</span>
   <button id="videoForceUpdate" class="button mini" type="button">↻ Обновить приложение</button>
   <button id="toggleHelpIcons" class="helpVisibilityToggle" type="button"
     aria-pressed="false" aria-label="Показать подсказки для всех функций">
@@ -685,7 +685,7 @@
 <script src="./transitions.js?v=0.9.30" defer></script>
 <script src="./photo-video.js?v=0.9.30" defer></script>
 <script src="./correction.js?v=0.9.33" defer></script>
-<script src="./app.js?v=0.9.35" defer></script>
+<script src="./app.js?v=0.9.37" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
  const button=document.getElementById('export');

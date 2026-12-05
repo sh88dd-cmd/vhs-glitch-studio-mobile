@@ -23,10 +23,14 @@
    text:'PM 10:28 | JUN 16 1995',clockStart:'1995-06-16T22:28:00',zoomValue:3,
    positions:{rec:'left-top',play:'left-top',battery:'right-top',date:'right-bottom',counter:'left-bottom',zoom:'right-bottom',modeInfo:'right-top',focus:'left-bottom'},
    sizes:{rec:125,play:125,battery:125,date:125,counter:105,zoom:105,modeInfo:105,focus:105},batteryLevel:'LOW'},
-  size:'480',fps:15,exportScope:'30',keepAudio:true,seed:91823710};
+  size:'480',fps:30,exportFpsV2:true,exportScope:'30',keepAudio:true,seed:91823710};
  let saved=null;
  try{saved=JSON.parse(localStorage.getItem('vhs.video.settings')||'null')}catch{}
  const state={...defaults,...(saved||{}),signal:{...defaults.signal,...(saved?.signal||{})},glitches:{...glitchDefaults,...(saved?.glitches||{})},music:{...defaults.music,...(saved?.music||{})},mix:{...defaults.mix,...(saved?.mix||{})},selectedTrack:saved?.selectedTrack||null,holdEvents:(Array.isArray(saved?.holdEvents)?saved.holdEvents.slice(0,150):[]).filter(e=>e&&Number.isFinite(e.start)&&Number.isFinite(e.end)&&Number.isInteger(e.clip)).map(e=>({...e,blend:Number.isFinite(Number(e.blend))?clamp(Number(e.blend),0,100):0})),holdBalance:clamp(Number(saved?.holdBalance??50)||0,0,100),keyframesEnabled:saved?.keyframesEnabled!==false,keyframes:window.VHSVideoKeyframes.normalizeAll(saved?.keyframes),creative:window.VHSVideoCreative.hydrate(saved?.creative),cassettes:(Array.isArray(saved?.cassettes)?saved.cassettes.slice(0,80):[]),filmDamage:{...defaults.filmDamage,...(saved?.filmDamage||{})},timelineEvents:(Array.isArray(saved?.timelineEvents)?saved.timelineEvents.slice(0,150):[]).map(e=>window.VHSVideoSpecialModes.cleanEvent(e)).filter(Boolean),audio:{...defaults.audio,...(saved?.audio||{})},camera:{...defaults.camera,...(saved?.camera||{}),positions:{...defaults.camera.positions,...(saved?.camera?.positions||{})},sizes:{...defaults.camera.sizes,...(saved?.camera?.sizes||{})}}};
+ // Upgrade the old 15-fps default once; explicit future selections are preserved.
+ if(!saved?.exportFpsV2&&Number(state.fps)===15)state.fps=30;
+ state.fps=[15,24,30].includes(Number(state.fps))?Number(state.fps):30;
+ state.exportFpsV2=true;
  state.correction=correction.normalize(saved?.correction);
  // Remove the obsolete persistent bypass: new effects must remain usable.
  state.masterBypass=false;
@@ -47,6 +51,7 @@
  let sourceUrl='',file=null,clips=[],clipIndex=0,builtin={},bundledXMP=[],sharedXMP=[],importedXMP=[],profiles=[],favoriteIds=[],filmGallery=null;
  let importedDB=null,recording=null,recordStream=null,exportBlob=null,exportMime='',exportOriginalFile=false;
  let downloadUrl='',exportStopRequested=false,audioContext=null,audioSource=null,audioMonitor=null;
+ let lastExportUi=0,lastExportFrameAt=0,exportSlowFrames=0;
  let lastDraw=0,framePending=false,loopId=0,renderBusy=false,seedHistory=[],audioErrorShown=false,videoUI=null;
  const source=$('source'),preview=$('preview'),recordCanvas=$('recordCanvas'),stage=preview.getContext('2d',{alpha:false});
  const previewProcessor=window.VHSVideoGlitchFX.createProcessor();
@@ -1862,6 +1867,7 @@
    try{source.playbackRate=1;}catch{}
   }
   if(!file||(source.paused&&!creativeUI?.isReverse())||source.ended||advancingClip)return;
+  if(recording&&recording.state==='inactive')return; // do not render while starting the encoder
   if(clipIsTrimmed()&&!creativeUI?.isReverse()&&source.currentTime>=clipBounds().end-.015){void handleClipEnd();return;}
   if(!recording&&now-lastAudioSync>=100){lastAudioSync=now;try{syncAudio(true);}catch(err){console.warn('Audio sync',err);}}
   if(!recording&&(framePending||renderBusy||workerBusy))return;
@@ -1872,18 +1878,31 @@
   if(!recording&&mediaTime===lastRenderedMediaTime)return;
   lastDraw=now;lastRenderedMediaTime=mediaTime;
   try{
-   if(recording||now-lastAudioSync>=100){lastAudioSync=now;syncAudio(true);}
+   if(now-lastAudioSync>=(recording?50:100)){lastAudioSync=now;syncAudio(true);}
    if(recording){
+    // Prioritize capture. The actual recordCanvas is visible; the full-size
+    // preview/dock copy and DOM updates are not part of the encoded video.
+    if(lastExportFrameAt&&now-lastExportFrameAt>Math.max(120,2500/fps))exportSlowFrames++;
+    lastExportFrameAt=now;
     drawFrame(recordCanvas,true);
-    stage.drawImage(recordCanvas,0,0,preview.width,preview.height);
     const max=state.exportScope==='full'?(clipTotalTime()||source.duration||30):Math.min(30,clipTotalTime()||source.duration||30);
     const elapsed=globalVideoTime();
-    $('progress').value=clamp(elapsed/max*100,0,100);
-    exportStatus('Запись: '+timeString(elapsed)+' / '+timeString(max)+' · клип '+(clipIndex+1)+'/'+clips.length);
+    if(now-lastExportUi>=125){
+     lastExportUi=now;
+     if(!$('monitorDock').hidden||$('videoViewer').open){
+      stage.drawImage(recordCanvas,0,0,preview.width,preview.height);
+      if(!workerBusy)videoUI?.render();
+     }
+     $('progress').value=clamp(elapsed/max*100,0,100);
+     exportStatus('Запись: '+timeString(elapsed)+' / '+timeString(max)+' · клип '+(clipIndex+1)+'/'+clips.length);
+     creativeUI?.syncButtons();
+    }
     if(elapsed>=max-.04||(!clipHasNext()&&source.ended))stopExport();
-   }else{drawFrame(preview);}
-   if(recording||now-lastAudioSync<20)creativeUI?.syncButtons();
-   if(!workerBusy)videoUI?.render();
+   }else{
+    drawFrame(preview);
+    if(now-lastAudioSync<20)creativeUI?.syncButtons();
+    if(!workerBusy)videoUI?.render();
+   }
 
   }catch(e){
    console.error(e);if(recording){exportStatus('Ошибка обработки видео: '+e.message);stopExport();}
@@ -2156,7 +2175,7 @@
   await audioEngine.start();syncAudio(true);
   return {stream:{getAudioTracks:()=>audioEngine.getTracks()}};
  }
- function finishExport(chunks,mime){
+ function finishExport(chunks,mime,slowFrames=0){
   exportOriginalFile=false;
   const blob=new Blob(chunks,{type:mime});
   if(!blob.size){
@@ -2172,7 +2191,8 @@
   link.download=(clips[0]?.file?.name||'clip').replace(/\.[^.]+$/,'').slice(0,80)+'_VHS_VIDEO.'+ext;
   readyExportUi();
   exportStatus('Файл создан: '+(blob.size/1048576).toFixed(1)+' МБ · '+ext.toUpperCase()+
-   '. Попытка скачивания запущена. Если Safari не открыл загрузку, нажми «Сохранить в Фото / Файлы».');
+   '. Попытка скачивания запущена. Если Safari не открыл загрузку, нажми «Сохранить в Фото / Файлы».'+
+   (slowFrames?' Внимание: при обработке были задержки кадров; плавность результата может отличаться от оригинала.':''));
   // The browser may download directly without requiring a second tap.
   // iPhone Safari may block asynchronous downloads; the visible Share/File
   // controls remain the reliable user-gesture fallback.
@@ -2323,6 +2343,7 @@
    if(!rec)throw Error('Кодировщик Safari отклонил MP4/WebM: '+
      (codecError?.message||'отсутствует поддерживаемый формат'));
    recording=rec;exportStopRequested=false;
+   lastExportUi=0;lastExportFrameAt=0;exportSlowFrames=0;lastDraw=0;
    $('exportResult').hidden=true;$('export').disabled=true;$('cancel').hidden=false;$('progress').hidden=false;$('progress').value=0;
    $('play').disabled=true;$('seek').disabled=true;$('regenerate').disabled=true;$('undoGlitch').disabled=true;updateClipNav();videoUI?.sync();syncHoldControls();syncFrameTools();syncCompareButtons();syncSectionLights();
    rec.ondataavailable=e=>{if(e.data?.size)blobs.push(e.data)};
@@ -2341,19 +2362,24 @@
     $('cancel').hidden=true;$('progress').hidden=true;$('export').disabled=false;
     $('play').disabled=false;$('seek').disabled=false;$('regenerate').disabled=false;$('undoGlitch').disabled=!seedHistory.length;updateClipNav();videoUI?.sync();syncHoldControls();syncFrameTools();syncCompareButtons();syncSectionLights();
     if(exportFailedReason)exportStatus(exportFailedReason+' · Файл не сохранён.');
-    else finishExport(blobs,contentType);
+    else finishExport(blobs,contentType,exportSlowFrames);
     renderCurrentFrame();
    };
-   try{rec.start(1000);}
-   catch(e){if(rec.state==='inactive')rec.start();else throw e;}
+   // Starting MediaRecorder before playback is ready writes the frozen
+   // first canvas frame for the entire Safari startup delay. Start only
+   // once play() confirms playback, with the current processed frame ready.
    try{
     await Promise.race([source.play(),
      new Promise((_,reject)=>setTimeout(()=>reject(Error('Safari не начал экспортное воспроизведение за 8 секунд')),8000))
     ]);
+    if(source.paused||source.ended||source.readyState<2)throw Error('Исходное видео ещё не воспроизводится');
+    drawFrame(recordCanvas,true);
+    try{rec.start(1000);}
+    catch(e){if(rec.state==='inactive')rec.start();else throw e;}
+    lastDraw=0;
    }catch(err){
-    exportFailedReason='Safari заблокировал воспроизведение для экспорта: '+err.message+
+    exportFailedReason='Не удалось синхронно начать экспорт: '+err.message+
      '. Нажми ▶ Просмотр и попробуй ещё раз.';
-    stopExport();
     throw Error(exportFailedReason);
    }
    exportStatus('Запись началась: '+w+' × '+h+' · '+state.fps+' кадр/с. Не блокируй экран. Сначала создаётся файл, затем сохраняется в «Фото».');
@@ -2372,7 +2398,10 @@
    },1200);
   }catch(e){
    if(exportWatchdog!==null){clearInterval(exportWatchdog);exportWatchdog=null;}
-   if(!recording||recording.state==='inactive')markExportCanvas(false);
+   exportFailedReason=exportFailedReason||e.message;
+   source.pause();
+   if(recording?.state==='inactive')recording=null;
+   if(!recording)markExportCanvas(false);
    exportStatus('Экспорт не запустился: '+e.message);
    if(recording&&recording.state!=='inactive')try{recording.stop();}catch{}
    if(!recording){
