@@ -15,7 +15,7 @@ const presets=[
 ];
 // Exposure presets: direct/compact cameras expose the subject and let
 // ambient light fall off. Soft/bounced flash retains more room light.
-const profiles={direct:{ev:1.28,bg:42,sat:.90},soft:{ev:.68,bg:12,sat:.99},hard:{ev:1.80,bg:72,sat:.83},film:{ev:1.12,bg:38,sat:1.04},dirty:{ev:1.04,bg:34,sat:.88},edge:{ev:1.16,bg:40,sat:.94},double:{ev:1.48,bg:27,sat:.95},random:{ev:1.28,bg:42,sat:.90}};
+const profiles={direct:{ev:1.65,bg:42,sat:.90},soft:{ev:.78,bg:12,sat:.99},hard:{ev:2.20,bg:72,sat:.83},film:{ev:1.48,bg:38,sat:1.04},dirty:{ev:1.30,bg:34,sat:.88},edge:{ev:1.55,bg:40,sat:.94},double:{ev:1.90,bg:27,sat:.95},random:{ev:1.65,bg:42,sat:.90}};
 for(const p of presets){p.background=profiles[p.id].bg;p.overexposure=Math.min(p.overexposure,28);p.halo=Math.round(p.halo*.20);p.dust=p.id==='dirty'?22:0;if(p.id==='direct')p.warmth=-12;if(p.id==='hard')p.warmth=-20;}
 const keys=['intensity','size','softness','warmth','overexposure','contrast','halo','dust','highlights','background'];
 const positions=['center','top','bottom','left','right','random'];
@@ -156,9 +156,9 @@ function apply(p,w,h,settings,opts={}){
     // Camera-style contrast curve: deep blacks remain anchored, midtones
     // lift, bright skin/clothing retain texture. Shadow control is tonal
     // unless a real subject mask is available. All processing is linear light.
-    const toe=.025+(.085+shadow*.17)*(1-soft*.55);
+    const toe=.014+(.035+shadow*.065)*(1-soft*.55);
     const response=l/(l+toe);
-    const darkProtect=1-shadow*(1-response)*.75;
+    const darkProtect=1-shadow*(1-response)*.65;
     const gain=(1+(fgGain-1)*response*direction*(subject?near:1))*darkProtect*(subject?ambient+(1-ambient)*near:1);
     const reflect=1+power*shine*(.04+.22*l)*response;
     const exposure=gain*reflect;
@@ -171,7 +171,7 @@ function apply(p,w,h,settings,opts={}){
     // The highlight slider modifies the shoulder, not an additive white layer.
     const detail=1+power*contrast*.11*(l-.28);
     const halo=1+power*s.halo/100*.055*response*l;
-    const strength=power;
+    const strength=Math.min(1,power*2.8);
     p[i]=Math.round(sr*(1-strength)+encode(rr*roll*detail*halo)*strength);
     p[i+1]=Math.round(sg*(1-strength)+encode(gg*roll*detail*halo)*strength);
     p[i+2]=Math.round(sb*(1-strength)+encode(bb*roll*detail*halo)*strength);
