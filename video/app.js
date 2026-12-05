@@ -2703,7 +2703,7 @@
    }catch(e){console.warn('Update reload:',e);}
    // A cache-busting navigation must be served by the freshly active worker,
    // not the previous version's cache-first navigation.
-   location.replace(location.pathname+'?version=0.9.38&updated='+Date.now());
+   location.replace(location.pathname+'?version=0.9.39&updated='+Date.now());
   };
  }
  async function init(){

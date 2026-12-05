@@ -21,6 +21,33 @@ function timing(samples){
  const runs=[];for(const s of samples){const last=runs[runs.length-1];if(last&&last[1]===s.duration)last[0]++;else runs.push([1,s.duration]);}
  return full('stts',0,u32(runs.length),...runs.map(x=>cat(u32(x[0]),u32(x[1]))));
 }
+// Match timestamps to their unique submitted frame, allowing WebKit time rounding.
+// Keep encoder callback order (decode order); never sort compressed H.264 frames.
+function normalizeFrames(samples,count,fps){
+ const tolerance=Math.min(5000,Math.floor(1e6/fps/4)),seen=new Uint8Array(count);
+ let duplicates=0,invalid=0,maxDelta=0,reordered=0;
+ for(let i=0;i<samples.length;i++){
+  const s=samples[i],index=Math.round(s.timestamp*fps/1e6),expected=Math.round(index*1e6/fps);
+  const delta=Math.abs(s.timestamp-expected);maxDelta=Math.max(maxDelta,delta||0);
+  if(!Number.isFinite(s.timestamp)||index<0||index>=count||delta>tolerance){invalid++;continue;}
+  if(seen[index]){duplicates++;continue;}seen[index]=1;
+  s.presentation=index;s.timestamp=expected;
+  if(index!==i)reordered++;
+ }
+ const missing=count-seen.reduce((a,b)=>a+b,0);
+ if(missing||duplicates||invalid||samples.length!==count)throw Error('H.264: получено '+samples.length+' из '+count+'; пропущено '+missing+', повторов '+duplicates+', неверных меток '+invalid+'. Файл не создан.');
+ return {maxDelta,reordered};
+}
+function composition(samples){
+ if(!samples.some((s,i)=>s.presentation!==undefined&&s.presentation!==i))return z(0);
+ const runs=[];
+ for(let i=0;i<samples.length;i++){
+  const delta=((samples[i].presentation??i)-i)*1000,last=runs[runs.length-1];
+  if(last&&last[1]===delta)last[0]++;else runs.push([1,delta]);
+ }
+ // Version 1 allows signed composition offsets. Decode order is unchanged.
+ return full('ctts',0x01000000,u32(runs.length),...runs.map(r=>cat(u32(r[0]),u32(r[1]))));
+}
 function track(t,id,offset,movieDuration){
  const video=t.kind==='video',samples=t.samples,n=samples.length,mediaDuration=samples.reduce((a,s)=>a+s.duration,0);
  const tkhd=full('tkhd',7,z(8),u32(id),z(4),u32(movieDuration),z(8),u16(0),u16(0),u16(video?0:256),z(2),matrix,u32(video?t.width*65536:0),u32(video?t.height*65536:0));
@@ -35,7 +62,7 @@ function track(t,id,offset,movieDuration){
  const stco=full('stco',0,u32(1),u32(offset));
  const keys=video?samples.map((s,i)=>s.key?i+1:0).filter(Boolean):[];
  const sync=video?full('stss',0,u32(keys.length),...keys.map(u32)):z(0);
- const stbl=box('stbl',stsd,timing(samples),stsc,stsz,stco,sync);
+ const stbl=box('stbl',stsd,timing(samples),video?composition(samples):z(0),stsc,stsz,stco,sync);
  const mdia=box('mdia',mdhd,hdlr,box('minf',mediaHeader,dinf,stbl));
  // AAC may have a final padded packet. Restrict its presentation to video duration.
  const edit=video?z(0):box('edts',full('elst',0,u32(1),u32(movieDuration),u32(0),u16(1),u16(0)));
@@ -83,12 +110,18 @@ async function encodeVideo(opts){
    const timestamp=Math.round(i*1e6/fps),duration=Math.round((i+1)*1e6/fps)-timestamp;
    const f=new root.VideoFrame(canvas,{timestamp,duration});
    try{enc.encode(f,{keyFrame:i%Math.max(1,Math.round(fps*2))===0});}finally{f.close();}
-   // Small batches prevent iOS encoder queue deadlocks and memory spikes.
-   if((i+1)%4===0||i===count-1)await timeout(enc.flush(),20000,'H.264: кодировщик перестал отвечать.');
+   // Backpressure without repeatedly flushing the GOP. Some WebKit builds
+   // lose buffered frames during small flushes. Drain once at end of input.
+   if(Number(enc.encodeQueueSize)>8){
+    const until=Date.now()+20000;
+    while(Number(enc.encodeQueueSize)>4){check();if(failed)throw failed;if(Date.now()>until)throw Error('H.264: очередь кодировщика не освобождается.');await new Promise(r=>setTimeout(r,10));}
+   }
    if(failed)throw failed;
    if(i%4===0||i===count-1)progress(i+1,count);
   }
-  if(track.samples.length!==count||track.samples.some((s,i)=>s.timestamp!==Math.round(i*1e6/fps)))throw Error('Кодировщик пропустил или переставил кадры. Неполный файл не сохранён.');
+  await timeout(enc.flush(),30000,'H.264: кодировщик не завершил обработку.');
+  if(failed)throw failed;
+  track.diagnostics=normalizeFrames(track.samples,count,fps);
   return track;
  }finally{if(enc.state!=='closed')enc.close();}
 }
@@ -181,5 +214,5 @@ function levels(buffer,time){
  function band(lo,hi){const from=Math.ceil(lo*n/buffer.sampleRate),to=Math.max(from+1,Math.ceil(hi*n/buffer.sampleRate));let sum=0;for(let i=from;i<to;i++){const db=20*Math.log10(Math.hypot(real[i],imag[i])/n+1e-12);sum+=clamp((db+100)/70,0,1);}return sum/(to-from);}
  const bass=band(45,200),mid=band(200,2200),high=band(2200,9000);return{bass,mid,high,rms:(bass+mid+high)/3,available:true};
 }
-root.VHSPreciseExport=Object.freeze({encodeVideo,encodeAudio,mixAudio,levels,muxParts,chooseVideo,timeout});
+root.VHSPreciseExport=Object.freeze({encodeVideo,encodeAudio,mixAudio,levels,muxParts,chooseVideo,timeout,normalizeFrames});
 })(globalThis);
