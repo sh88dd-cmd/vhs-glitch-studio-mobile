@@ -80,7 +80,7 @@ function apply(p,w,h,settings,opts={}){
    const lift=lit*(.032+soft*.075),spec=power*beam*shine*Math.pow(l,3)*.42;
    const bloom=power*halo*(.033*Math.exp(-d*.65)+Math.pow(l,5)*beam*.12);
    for(let c=0;c<3;c++){
-    const tint=c===0?1+warm*.19:c===2?1-warm*.24:1+warm*.025;
+    const tint=c===0?1+warm*power*beam*.19:c===2?1-warm*power*beam*.24:1+warm*power*beam*.025;
     let q=(c===0?r:c===1?g:b)*gain+lift+spec+bloom;
     q+=(q-.5)*contrast*power*.12;
     p[i+c]=clamp(q*tint*255,0,255);
