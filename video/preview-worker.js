@@ -2,7 +2,7 @@
  * a time. All processing is local; no network or uploads of source media. */
 'use strict';
 self.window=self;
-importScripts('../ntsc-photo.js','./film-core.js','./glitch-engine.js','./film-damage.js?v=0.9.43','./creative-engine.js');
+importScripts('../ntsc-photo.js','./film-core.js','./glitch-engine.js','./film-damage.js?v=0.9.44','./creative-engine.js');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const glitch=VHSVideoGlitchFX.createProcessor(),hold=VHSVideoGlitchFX.createProcessor(),live=VHSVideoGlitchFX.createProcessor();
 let generation=-1;

@@ -138,7 +138,7 @@
   if(workerDisabled||typeof Worker!=='function')return null;
   if(worker)return worker;
   try{
-   worker=new Worker('./preview-worker.js?v=0.9.43');
+   worker=new Worker('./preview-worker.js?v=0.9.44');
    worker.onerror=disableWorker;
    worker.onmessage=({data:d})=>{
     clearTimeout(workerTimeout);workerBusy=false;
@@ -1801,14 +1801,6 @@
   if(onlyFilmOrOsd){
    const damage=!state.masterBypass&&frameState.filmDamage.enabled;
    const damageConfig={...frameState.filmDamage,time:globalVideoTime(),seed:clipSeed()};
-   // With sparse dust/scratches use the optimized worker for preview, so
-   // the UI thread does not process a full-HD pixel buffer every frame.
-   const sparse=damage&&(Number(damageConfig.dust)>0||Number(damageConfig.scratches)>0);
-   if(sparse&&canvas===preview&&!forExport&&!recording&&!osdActive&&!flashOn){
-    const ctx=canvas.getContext('2d');window.VHSVideoCleanPath.drawClean(media,canvas);
-    const img=ctx.getImageData(0,0,canvas.width,canvas.height);
-    if(queuePreviewWorker(img,canvas.width,canvas.height,frameState,holdVideo,atTime,liveValues))return;
-   }
    const f=frameState.filmEnabled&&frameState.filmStrength>0?selectedFilm():null;
    const profile=f?.type==='builtin'?{...f,recipe:builtin[f.name]}:f;
    if(!f){window.VHSVideoCleanPath.drawClean(media,canvas);}
@@ -2780,7 +2772,7 @@
    }catch(e){console.warn('Update reload:',e);}
    // A cache-busting navigation must be served by the freshly active worker,
    // not the previous version's cache-first navigation.
-   location.replace(location.pathname+'?version=0.9.43&updated='+Date.now());
+   location.replace(location.pathname+'?version=0.9.44&updated='+Date.now());
   };
  }
  async function init(){

@@ -34,6 +34,7 @@ function create(){
  const glitch=root.VHSVideoGlitchFX.createProcessor();
  const holdFX=root.VHSVideoGlitchFX.createProcessor();
  const filmGPU=root.VideoFilmCore?.createGPU?.();
+ const damageGPU=root.VHSVideoFilmDamage?.createGPU?.();
  let width=0,height=0,renderCount=0,previousSeed=null;
  function reset(){
   glitch.reset();holdFX.reset();previousSeed=null;
@@ -69,7 +70,7 @@ function create(){
   if(previousSeed!==seed){glitch.reset();holdFX.reset();previousSeed=seed;}
   const filmProfile=options.filmProfile||null;
   const aging=active&&state.creative?.aging?.enabled&&Number(state.creative.aging.amount)>0;
-  const simple=!vhs&&!damaged&&!extra&&!transferred&&!hold&&!aging;
+  const simple=!vhs&&!extra&&!transferred&&!hold&&!aging;
   const ctx=target.getContext('2d',{alpha:false});
   if(simple){
    ctx.save();if(options.mirrored){ctx.translate(outW,0);ctx.scale(-1,1);}
@@ -86,6 +87,7 @@ function create(){
     }
    }
    ctx.restore();
+   if(damaged){const cfg={...state.filmDamage,time,seed:filmSeed};if(!damageGPU?.render(target,cfg)){const img=ctx.getImageData(0,0,outW,outH);root.VHSVideoFilmDamage.apply(img.data,outW,outH,cfg);ctx.putImageData(img,0,0);}}
    if(active&&root.VHSVideoCameraOSD?.draw&&state.camera)root.VHSVideoCameraOSD.draw(ctx,outW,outH,state.camera,state.speed||'SP',Number(options.elapsed)||0);
    renderCount++;return{duration:performance.now()-start,width:w,height:h,outputWidth:outW,outputHeight:outH,engine:'native/GPU FILM',renderCount,filmApplied:film&&!!filmProfile,vhsApplied:false,glitchApplied:false,holdApplied:false};
   }
