@@ -26,6 +26,9 @@ self.addEventListener('fetch',event=>{
   // Independent game PWA: do not put its navigations in the PHOTO VHS shell cache.
   if(['./ne-fotograf/','./ne-fotograf-next/','./private-story-ai/'].some(p=>url.pathname.startsWith(new URL(p,self.registration.scope).pathname)))return;
   if(req.method!=='GET'||url.origin!==location.origin||!url.pathname.startsWith(new URL('./',self.registration.scope).pathname))return;
+  const rootPath=new URL('./',self.registration.scope).pathname;
+  // Only the PHOTO entry page may use its shell fallback. Other applications must never receive it.
+  if(req.mode==='navigate'&&url.pathname!==rootPath&&url.pathname!==rootPath+'index.html')return;
   const networkFirst=req.mode==='navigate'||/\.(?:js|css|json|webmanifest)$/.test(url.pathname);
   event.respondWith((async()=>{
     const cached=async()=>{
