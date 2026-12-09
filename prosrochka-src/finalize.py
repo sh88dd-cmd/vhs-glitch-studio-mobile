@@ -1,0 +1,61 @@
+from pathlib import Path
+import json, hashlib, re
+from PIL import Image, ImageDraw, ImageFont
+p=Path('prosrochka')
+z=p/'engines/zrno/index.html'
+s=z.read_text()
+# Keep every original engine and control. Add a phone-photo bridge to the existing RGBA loader.
+assert "function loadChart()" in s and "let loadSeq" in s and "type: 'load-rgba'" in s
+s=s.replace('</head>','<style>:root{--bg:#111;--panel:#1b1b1b;--accent:#ffe100;--accent-ink:#111;--warn:#ff369d}footer{display:none!important}@media(max-width:700px){html,body{height:auto;min-height:100%}.app{display:flex;flex-direction:column;height:auto}.app main{order:-1;min-height:320px;max-height:52vh}aside{overflow:visible;border-right:0;padding:10px}.viewer{min-height:220px}.seg button{min-height:36px}}</style></head>',1)
+bridge="""
+window.prosLoad = async function(c) {
+  const end = Date.now()+30000;
+  while(!ready && Date.now()<end) await new Promise(r=>setTimeout(r,100));
+  if(!ready) throw Error('Оригинальный движок не запустился');
+  if(!c.width||!c.height) throw Error('Пустое фото');
+  current=-1; shots=[]; source={kind:'photo',name:'iPhone',date:null,wb:null,ms:0};
+  const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+  const seq=++loadSeq;
+  worker.postMessage({type:'load-rgba',buffer:data.buffer,width:c.width,height:c.height,kind:'photo',seq},[data.buffer]);
+  const deadline=Date.now()+90000;
+  while(shownSeq!==seq && Date.now()<deadline) await new Promise(r=>setTimeout(r,100));
+  if(shownSeq!==seq) throw Error('Фото не обработано');
+};
+window.prosSave=function(callback) { if(shownSeq!==loadedSeq) throw Error('Дождись обработки'); canvas.toBlob(callback,'image/jpeg',0.95); };
+"""
+assert '</script>\n</body>' in s
+s=s.replace('</script>\n</body>',bridge+'</script>\n</body>',1)
+z.write_text(s)
+# Preserve upstream licensing, no footer in phone interface.
+for size in (192,512):
+ im=Image.new('RGB',(size,size),'#111111');d=ImageDraw.Draw(im);q=size/512
+ d.rounded_rectangle((36*q,36*q,476*q,476*q),radius=int(92*q),fill='#ffe100')
+ d.rounded_rectangle((94*q,152*q,418*q,370*q),radius=int(28*q),fill='#111111')
+ d.ellipse((181*q,179*q,331*q,329*q),fill='#ff369d')
+ d.ellipse((219*q,217*q,293*q,291*q),fill='#111111')
+ d.rounded_rectangle((145*q,116*q,255*q,163*q),radius=int(9*q),fill='#111111')
+ im.save(p/f'icon-{size}.png')
+manifest={'name':'ПРОСРОЧКА','short_name':'ПРОСРОЧКА','id':'./','start_url':'./','scope':'./','display':'standalone','background_color':'#111111','theme_color':'#111111','icons':[{'src':f'icon-{size}.png','sizes':f'{size}x{size}','type':'image/png','purpose':'any'} for size in (192,512)]}
+(p/'manifest.webmanifest').write_text(json.dumps(manifest,ensure_ascii=False))
+required=['engines/zrno/zrno.wasm','engines/zrno/luts.json','engines/mfilm/fos/mfilm.wasm','engines/mfilm/fos/mkcr2.wasm','engines/mfilm/fos/FOSFONT.BIN','engines/mfilm/fos/FOSFILMS.BIN']
+for name in required:
+ f=p/name
+ assert f.is_file() and f.stat().st_size>0, name
+ if f.suffix=='.wasm': assert f.open('rb').read(4)==b'\\x00asm'
+# Verify all film tables exist, not substitute look tables.
+assert len(list((p/'engines/mfilm/fos/tables').glob('*.LUT')))>=68
+assert len(json.loads((p/'engines/zrno/luts.json').read_text()))>=16
+files=sorted(f for f in p.rglob('*') if f.is_file() and f.name!='sw.js' and 'licenses' not in f.relative_to(p).parts)
+h=hashlib.sha256()
+for f in files:
+ h.update(str(f.relative_to(p)).encode());h.update(hashlib.sha256(f.read_bytes()).digest())
+cache='prosrochka-'+h.hexdigest()[:16]
+assets=['./'+f.relative_to(p).as_posix() for f in files]
+sw='const CACHE='+json.dumps(cache)+';const ASSETS='+json.dumps(assets)+';\n'+"""
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);try{for(let i=0;i<ASSETS.length;i+=6)await c.addAll(ASSETS.slice(i,i+6).map(x=>new Request(new URL(x,self.registration.scope),{cache:'reload'})))}catch(err){await caches.delete(CACHE);throw err}})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('prosrochka-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url),scope=new URL(self.registration.scope);if(r.method!=='GET'||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;e.respondWith((async()=>{const c=await caches.open(CACHE);const hit=await c.match(r,{ignoreSearch:true});if(hit)return hit;if(r.mode==='navigate'&&u.pathname===scope.pathname){const shell=await c.match(new URL('index.html',scope));if(shell)return shell}return fetch(r)})())});
+"""
+(p/'sw.js').write_text(sw)
+print('Validated local assets:',len(files),sum(f.stat().st_size for f in files))
