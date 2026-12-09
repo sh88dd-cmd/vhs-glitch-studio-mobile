@@ -1,0 +1,702 @@
+[
+ {
+  "shelf": "Colour negative",
+  "films": [
+   {
+    "key": "portra400",
+    "name": "Kodak Portra 400",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Soft warm skin, gentle highlights",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "ektar100",
+    "name": "Kodak Ektar 100",
+    "iso": "100",
+    "process": "C-41",
+    "desc": "Punchy colour, ultra fine grain",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "gold200",
+    "name": "Kodak Gold 200",
+    "iso": "200",
+    "process": "C-41",
+    "desc": "Golden hour, all day long",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "superia400",
+    "name": "Fujicolor Superia 400",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Green shadows, everyday snaps",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "portra160",
+    "name": "Kodak Portra 160",
+    "iso": "160",
+    "process": "C-41",
+    "desc": "Fine grain, natural skin tones",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "portra800",
+    "name": "Kodak Portra 800",
+    "iso": "800",
+    "process": "C-41",
+    "desc": "Low light portraits, warm grain",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "portra160nc",
+    "name": "Kodak Portra 160NC",
+    "iso": "160",
+    "process": "C-41",
+    "desc": "Natural colour, soft contrast",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "portra160vc",
+    "name": "Kodak Portra 160VC",
+    "iso": "160",
+    "process": "C-41",
+    "desc": "Vivid colour for portraits",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "portra400nc",
+    "name": "Kodak Portra 400NC",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Neutral skin, quiet colour",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "portra400vc",
+    "name": "Kodak Portra 400VC",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "More colour, same skin tones",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "portra400uc",
+    "name": "Kodak Portra 400UC",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Ultra colour, punchy everyday",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "elite200",
+    "name": "Kodak Elite Color 200",
+    "iso": "200",
+    "process": "C-41",
+    "desc": "Bright consumer colour",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "elite400",
+    "name": "Kodak Elite Color 400",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Everyday colour, more speed",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "pro160c",
+    "name": "Fujifilm Pro 160C",
+    "iso": "160",
+    "process": "C-41",
+    "desc": "Crisp colour, cool and clean",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "pro400h",
+    "name": "Fujifilm Pro 400H",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Airy pastels, fourth colour layer",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "pro800z",
+    "name": "Fujifilm Pro 800Z",
+    "iso": "800",
+    "process": "C-41",
+    "desc": "Night portraits, soft palette",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "reala100",
+    "name": "Fujifilm Reala 100",
+    "iso": "100",
+    "process": "C-41",
+    "desc": "Natural colour, fine grain",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "superia100",
+    "name": "Fujifilm Superia 100",
+    "iso": "100",
+    "process": "C-41",
+    "desc": "Clean daylight colour",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "superia200",
+    "name": "Fujifilm Superia 200",
+    "iso": "200",
+    "process": "C-41",
+    "desc": "Fuji greens, everyday snaps",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "superia800",
+    "name": "Fujifilm Superia 800",
+    "iso": "800",
+    "process": "C-41",
+    "desc": "Indoor speed, Fuji colour",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "superia1600",
+    "name": "Fujifilm Superia 1600",
+    "iso": "1600",
+    "process": "C-41",
+    "desc": "Night snaps, bold grain",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "xtra800",
+    "name": "Fujifilm X-TRA 800",
+    "iso": "800",
+    "process": "C-41",
+    "desc": "Fast all-rounder, cool shadows",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "vista200",
+    "name": "Agfa Vista 200",
+    "iso": "200",
+    "process": "C-41",
+    "desc": "Warm reds, holiday colour",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "ultra100",
+    "name": "Agfa Ultra 100",
+    "iso": "100",
+    "process": "C-41",
+    "desc": "Saturated, punchy Agfa colour",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "redscale100",
+    "name": "Lomography Redscale 100",
+    "iso": "100",
+    "process": "C-41",
+    "desc": "Shot through the back: red-orange",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   }
+  ]
+ },
+ {
+  "shelf": "Slide and cross-processed",
+  "films": [
+   {
+    "key": "velvia50",
+    "name": "Fujichrome Velvia 50",
+    "iso": "50",
+    "process": "E-6",
+    "desc": "Vivid slide film, hard contrast",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "velvia100",
+    "name": "Fujifilm Velvia 100",
+    "iso": "100",
+    "process": "E-6",
+    "desc": "Rich colour, softer than the 50",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "provia100f",
+    "name": "Fujifilm Provia 100F",
+    "iso": "100",
+    "process": "E-6",
+    "desc": "Neutral slide, balanced colour",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "provia400f",
+    "name": "Fujifilm Provia 400F",
+    "iso": "400",
+    "process": "E-6",
+    "desc": "Fast slide, clean colour",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "provia400x",
+    "name": "Fujifilm Provia 400X",
+    "iso": "400",
+    "process": "E-6",
+    "desc": "Fast slide, finer grain",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "astia100f",
+    "name": "Fujifilm Astia 100F",
+    "iso": "100",
+    "process": "E-6",
+    "desc": "Soft slide film for skin",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "sensia100",
+    "name": "Fujifilm Sensia 100",
+    "iso": "100",
+    "process": "E-6",
+    "desc": "Bright consumer slide",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "kodachrome25",
+    "name": "Kodak Kodachrome 25",
+    "iso": "25",
+    "process": "K-14",
+    "desc": "Legendary fine grain, deep reds",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "kodachrome64",
+    "name": "Kodak Kodachrome 64",
+    "iso": "64",
+    "process": "K-14",
+    "desc": "Magazine colour of the 70s",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "kodachrome200",
+    "name": "Kodak Kodachrome 200",
+    "iso": "200",
+    "process": "K-14",
+    "desc": "Faster Kodachrome, warm grain",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "e100gx",
+    "name": "Kodak Ektachrome E100GX",
+    "iso": "100",
+    "process": "E-6",
+    "desc": "Warm, gentle Ektachrome",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "e100vs",
+    "name": "Kodak Ektachrome E100VS",
+    "iso": "100",
+    "process": "E-6",
+    "desc": "Very saturated Ektachrome",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "elitechrome200",
+    "name": "Kodak Elite Chrome 200",
+    "iso": "200",
+    "process": "E-6",
+    "desc": "Everyday Kodak slide",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "elitechrome400",
+    "name": "Kodak Elite Chrome 400",
+    "iso": "400",
+    "process": "E-6",
+    "desc": "Fast Kodak slide, more grain",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "extracolor100",
+    "name": "Kodak ExtraColor 100",
+    "iso": "100",
+    "process": "E-6",
+    "desc": "Extra saturated Kodak slide",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "precisa100",
+    "name": "Agfa Precisa 100",
+    "iso": "100",
+    "process": "E-6",
+    "desc": "Cool, crisp Agfa slide",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "elite100xpro",
+    "name": "Kodak Elite 100 X-Pro",
+    "iso": "100",
+    "process": "X-PRO",
+    "desc": "Slide in C-41: wild contrast",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "superia200xpro",
+    "name": "Fujifilm Superia 200 X-Pro",
+    "iso": "200",
+    "process": "X-PRO",
+    "desc": "Cross-processed, yellow highlights",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "xproslide200",
+    "name": "Lomography X-Pro Slide 200",
+    "iso": "200",
+    "process": "X-PRO",
+    "desc": "Cross-process blues and yellows",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   }
+  ]
+ },
+ {
+  "shelf": "Black and white",
+  "films": [
+   {
+    "key": "hp5",
+    "name": "Ilford HP5 Plus 400",
+    "iso": "400",
+    "process": "B&W",
+    "desc": "Classic B&W, forgiving latitude",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "trix400",
+    "name": "Kodak Tri-X 400",
+    "iso": "400",
+    "process": "B&W",
+    "desc": "Gritty contrast, street classic",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "tmax100",
+    "name": "Kodak T-MAX 100",
+    "iso": "100",
+    "process": "B&W",
+    "desc": "Ultra fine grain, smooth tones",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "tmax400",
+    "name": "Kodak T-MAX 400",
+    "iso": "400",
+    "process": "B&W",
+    "desc": "Sharp, modern B&W",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "tmax3200",
+    "name": "Kodak T-MAX P3200",
+    "iso": "3200",
+    "process": "B&W",
+    "desc": "Push-ready, grainy nights",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "bw400cn",
+    "name": "Kodak BW400CN",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Chromogenic B&W, smooth grain",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "hie",
+    "name": "Kodak HIE Infrared",
+    "iso": "400",
+    "process": "B&W",
+    "desc": "Infrared impression, white leaves",
+    "state": "impression",
+    "state_en": "An impression of infrared film · not measured yet",
+    "state_th": "ภาพจำลองความรู้สึกของฟิล์มอินฟราเรด · ยังไม่ได้วัด"
+   },
+   {
+    "key": "delta100",
+    "name": "Ilford Delta 100",
+    "iso": "100",
+    "process": "B&W",
+    "desc": "Fine, sharp modern B&W",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "delta400",
+    "name": "Ilford Delta 400",
+    "iso": "400",
+    "process": "B&W",
+    "desc": "Smooth grain at 400",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "delta3200",
+    "name": "Ilford Delta 3200",
+    "iso": "3200",
+    "process": "B&W",
+    "desc": "Pushes into the dark",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "fp4",
+    "name": "Ilford FP4 Plus",
+    "iso": "125",
+    "process": "B&W",
+    "desc": "Classic medium speed B&W",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "panf50",
+    "name": "Ilford Pan F Plus",
+    "iso": "50",
+    "process": "B&W",
+    "desc": "Slow, super fine grain",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "hps800",
+    "name": "Ilford HPS 800",
+    "iso": "800",
+    "process": "B&W",
+    "desc": "Fast classic Ilford",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "xp2",
+    "name": "Ilford XP2 Super",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "C-41 B&W, smooth tones",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "acros100",
+    "name": "Fujifilm Acros 100",
+    "iso": "100",
+    "process": "B&W",
+    "desc": "Fine grain, deep blacks",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "neopan1600",
+    "name": "Fujifilm Neopan 1600",
+    "iso": "1600",
+    "process": "B&W",
+    "desc": "Fast and contrasty B&W",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "apx25",
+    "name": "Agfa APX 25",
+    "iso": "25",
+    "process": "B&W",
+    "desc": "Very fine, slow Agfa B&W",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "apx100",
+    "name": "Agfa APX 100",
+    "iso": "100",
+    "process": "B&W",
+    "desc": "Classic Agfa B&W",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "retro80s",
+    "name": "Rollei Retro 80S",
+    "iso": "80",
+    "process": "B&W",
+    "desc": "Extended red, dark skies",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "retro100",
+    "name": "Rollei Retro 100 Tonal",
+    "iso": "100",
+    "process": "B&W",
+    "desc": "Soft tonal B&W",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "ortho25",
+    "name": "Rollei Ortho 25",
+    "iso": "25",
+    "process": "B&W",
+    "desc": "Orthochromatic: reds go dark",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "ir400",
+    "name": "Rollei Infrared 400",
+    "iso": "400",
+    "process": "B&W",
+    "desc": "Infrared impression, bright leaves",
+    "state": "impression",
+    "state_en": "An impression of infrared film · not measured yet",
+    "state_th": "ภาพจำลองความรู้สึกของฟิล์มอินฟราเรด · ยังไม่ได้วัด"
+   }
+  ]
+ },
+ {
+  "shelf": "Cinema",
+  "films": [
+   {
+    "key": "cinestill800t",
+    "name": "CineStill 800T",
+    "iso": "800",
+    "process": "C-41",
+    "desc": "Tungsten cine film, night goes blue",
+    "state": "style",
+    "state_en": "In the style of the film · not measured yet",
+    "state_th": "ในสไตล์ของฟิล์มนี้ · ยังไม่ได้วัด"
+   },
+   {
+    "key": "cinestill400t",
+    "name": "CineStill 400T",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "M-Film's own cine look, cool shadows",
+    "state": "own",
+    "state_en": "M-Film's own · stands for no real film",
+    "state_th": "ลุคของ M-Film เอง · ไม่ได้แทนฟิล์มจริงตัวใด"
+   }
+  ]
+ }
+]
