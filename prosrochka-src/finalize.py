@@ -41,7 +41,7 @@ required=['engines/zrno/zrno.wasm','engines/zrno/luts.json','engines/mfilm/fos/m
 for name in required:
  f=p/name
  assert f.is_file() and f.stat().st_size>0, name
- if f.suffix=='.wasm': assert f.open('rb').read(4)==b'\\x00asm'
+ if f.suffix=='.wasm': assert f.open('rb').read(4)==bytes([0,97,115,109])
 # Verify all film tables exist, not substitute look tables.
 assert len(list((p/'engines/mfilm/fos/tables').glob('*.LUT')))>=68
 assert len(json.loads((p/'engines/zrno/luts.json').read_text()))>=16
