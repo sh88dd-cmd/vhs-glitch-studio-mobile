@@ -40,6 +40,16 @@ EXPORT("pros_load") int pros_load(int film, int exposures) {
     load_roll(film, exposures);
     return 1;
 }
+EXPORT("pros_restore_roll") int pros_restore_roll(int film, int exposures, int shot, int last_file) {
+    if(ui_running || film<0 || film>=fos_nfilms || exposures<1 || exposures>36 || shot<0 || shot>exposures || last_file<0) return 0;
+    if(roll.loaded) rewind_roll();
+    settings[FS_FILM]=film;
+    load_roll(film,exposures);
+    roll.shot=shot;
+    if(file_no<last_file) file_no=last_file;
+    end_due=0;
+    return 1;
+}
 EXPORT("pros_option") void pros_option(int what, int value) {
     if (what == 0) fos_port_set(FS_SIZE, fos_clamp(value,0,FOS_SIZES-1));
     if (what == 1) fos_port_set(FS_STAMP, !!value);

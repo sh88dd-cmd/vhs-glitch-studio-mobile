@@ -72,9 +72,15 @@ try {
  await page.waitForFunction(()=>document.getElementById('shelfSample').dataset.film==='lcpurple'&&document.getElementById('shelfSample').naturalWidth>0&&document.getElementById('shelfSample').style.visibility==='visible');
  if(!(await page.locator('#filmdesc').textContent()).includes('Художественная'))throw Error('Unmeasured stock status missing');
  await page.click('#mstart');await page.waitForFunction(()=>!document.getElementById('shoot').disabled,{},{timeout:30000});
- await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===1&&!document.getElementById('develop').disabled,{},{timeout:60000});await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===2&&!document.getElementById('develop').disabled,{},{timeout:60000});
+ const full=await page.locator('#mview').boundingBox();if(full.height<840||full.width<390)throw Error('Camera does not fill screen '+JSON.stringify(full));if(await page.locator('#cameraControls').isVisible())throw Error('Settings visible initially');await page.locator('#mCameraSettings').click();await page.locator('#cameraControls').waitFor({state:'visible'});await page.locator('#formats button[data-format="16:9"]').click();await page.locator('#formats button[data-format="4:3"]').click();await page.locator('#mCameraDone').click();if(await page.locator('#cameraControls').isVisible())throw Error('Settings did not close');
+ await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===1&&!document.getElementById('develop').disabled,{},{timeout:60000});
+ await page.click('#mend');await page.locator('#rollPause').click();await page.waitForFunction(()=>!window.prosCamera.roll&&document.getElementById('draftCount').textContent.includes('(1)'));
+ await page.reload();await page.click('#m');await page.waitForFunction(()=>!!window.prosCamera&&!document.getElementById('mstart').disabled,{},{timeout:60000});
+ await page.locator('#draftsOpen').click();await page.locator('.draftResume').click();await page.waitForFunction(()=>window.prosCamera.roll?.shot===1&&!document.getElementById('shoot').disabled,{},{timeout:60000});
+ await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===2&&!document.getElementById('develop').disabled,{},{timeout:60000});
+ console.log('Camera full-screen controls; paused roll persisted across reload and resumed at correct frame');
  
- page.once('dialog',d=>d.accept());await page.click('#mend');
+ await page.click('#mend');await page.locator('#rollDevelopNow').click();
  await page.waitForFunction(()=>document.getElementById('archiveBody').querySelectorAll('.archiveGrid img').length>0,{},{timeout:300000});
  const dims=await page.locator('#archiveBody .archiveGrid img').first().evaluate(async im=>{await im.decode();return [im.naturalWidth,im.naturalHeight]});if(Math.max(...dims)<640)throw Error('High quality development too small '+dims);
  console.log('M-Film: original high-quality JPEG',dims);
