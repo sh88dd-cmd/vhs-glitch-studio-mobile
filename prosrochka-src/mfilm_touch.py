@@ -28,6 +28,14 @@ EXPORT("pros_can_pixels") const uint8_t *pros_can_pixels(int left, int mid, int 
     return px;
 }
 EXPORT("pros_can_palette") const uint32_t *pros_can_palette(void) { return fos_pal; }
+/* Worker-only initialization: the normal web_main loop loads these before its first sleep.
+ * The preview worker must load the same catalog without starting a UI loop. */
+EXPORT("pros_preview_init") int pros_preview_init(void) {
+    fos_ui_init();
+    sim_fonts();
+    sim_films();
+    return fos_nfilms;
+}
 EXPORT("pros_film_count") int pros_film_count(void) { return fos_nfilms; }
 EXPORT("pros_film_key") const char *pros_film_key(int i) {
     return i >= 0 && i < fos_nfilms ? fos_films[i].key : "";
