@@ -527,7 +527,8 @@ stage.addEventListener('drop', async (e) => {
 function setStatus(text, bad) { $('status').textContent = text; $('status').classList.toggle('bad', !!bad); try{window.parent.prosZStatus?.(text,bad)}catch(e){} }
 function requestRender() {
   sync();
-  if (!ready) return;
+  if (!ready || loadedSeq!==loadSeq) return;
+  prosLastError='';prosNotice('processing');
   clearTimeout(renderTimer);
   renderTimer = setTimeout(() => {
     renderTimer = 0;
@@ -755,8 +756,6 @@ const RISO_STYLE_DEFAULTS = [[2, 2, 3], [0, 2, 0], [0, 0, 0], [1, 2, 1], [3, 0, 
 function buildEngines() {
   segmented($('engine'), ENGINES, 'engine', () => { s.view=0; requestRender(); });
   const n = names, g = $('panel-0'), b = $('panel-1'), p = $('panel-2'), r = $('panel-3'), o = $('panel-4'), t = $('panel-5');
-  selectControl(g, 'Sharpening', SHARP_NAMES, () => s.sharp, (v) => { s.sharp = v; });
-  segControl(g, 'Halation colour', HCOL_NAMES, () => s.hcol, (v) => { s.hcol = v; });
   // ZrnoBoy, in the camera menu's order.
   selectControl(b, 'Palette', n.palettes, () => s.gboy[0], (v) => { s.gboy[0] = v; });
   selectControl(b, 'Frame', n.frames, () => s.gboy[1], (v) => { s.gboy[1] = v; });
@@ -802,7 +801,6 @@ function buildEngines() {
   reset.className = 'btn small'; reset.textContent = 'Reset grade';
   reset.addEventListener('click', () => { s.grade = GRADE_NEUTRAL.slice(); requestRender(); });
   r.appendChild(reset);
-  selectControl(r, 'Sharpening', SHARP_NAMES, () => s.sharp, (v) => { s.sharp = v; });
   // Glitch: the mode, then its own rows, as on the camera.
   selectControl(o, 'Mode', n.glitch[0], () => s.glitch[0], (v) => { s.glitch[0] = v; });
   for (const [f, label, kind, mode] of GLITCH_ROWS) {
@@ -823,13 +821,14 @@ function syncEngine() {
   $('sec-fx').hidden = $('sec-stamp').hidden = s.engine !== 0;
   for (const c of controls) { c.row.hidden = c.when ? !c.when() : false; if (!c.row.hidden) c.update(); }
   $('engine-note').textContent = [
-    'Sharpening and Halation colour are the camera\'s: they are saved with a look but not shown here.',
+    '',
     'ZrnoBoy replaces the frame with its own picture. The Viewfinder frame prints the exposure from the camera JPEG.',
     'Print replaces the frame with its print. Each style has its own noise, register and flaws.',
     'Grade builds the colour table the camera installs, applied here as Canon\'s develop does. Grade shots on the camera make no backup, so here it grades backups from the other engines.',
     'Glitch breaks the photo in five ways: Sort smears it into sorted streaks, Drag stretches bands of it to the edge, Bitcrush cuts it to a few levels, Split slides the colour off the picture, and Blocks breaks it like a corrupt JPEG. Each mode has its own rows. Where things fall varies with the grain seed.',
     'VHS turns the photo into a frame of home video tape. The date is recorded into the tape, as a camcorder records it: the shot\'s own date and time, as the date stamp takes them. PLAY is the VCR\'s, added clean. The noise and the tape\'s faults vary with the grain seed.',
   ][s.engine];
+  $('engine-note').hidden=s.engine===0;
 }
 function engineSummary() {
   if (s.engine === 1) return `ZRNOBOY ${names.palettes[s.gboy[0]]} · ${names.frames[s.gboy[1]]}`;
@@ -1791,13 +1790,13 @@ worker.onmessage = (e) => {
   const m = e.data;
   if (m.type === 'ready') { names = m.names; buildEngines(); ready = true; sync(); loadChart(); }
   else if (m.type === 'fatal') setStatus('Could not start the engine: ' + m.message, true);
-  else if (m.type === 'error') { hideLoading(); setStatus(m.message, true); frameFailed(new Error(m.message)); }
+  else if (m.type === 'error') { if(m.seq!==undefined&&m.seq!==loadSeq)return;if(m.id!==undefined&&(m.id!==renderId||renderTimer))return;prosLastError=m.message;hideLoading();setStatus(m.message,true);prosNotice('failed',m.message);frameFailed(new Error(m.message)); }
   else if (m.type === 'loaded') {
     if (m.seq !== loadSeq) return; // another file was opened since
     if (m.rc !== 0) {
-      const why = m.rc === -1 ? `${source.name} isn't a Zrno backup (those are 15,634,944 bytes).` : 'Could not load (' + m.rc + ').';
+      const why = source.kind==='photo' ? 'Zrno не смог загрузить размеры фотографии ('+m.rc+').' : m.rc === -1 ? `${source.name} isn't a Zrno backup (those are 15,634,944 bytes).` : 'Could not load (' + m.rc + ').';
       hideLoading();
-      setStatus(why, true);
+      prosLastError=why;setStatus(why, true);prosNotice('failed',why);
       frameFailed(new Error(why));
       return;
     }
@@ -1807,14 +1806,14 @@ worker.onmessage = (e) => {
     showFacts(m);
     requestRender();
   } else if (m.type === 'rendered') {
-    if (m.id < shownId) return;
+    if (m.seq!==loadSeq || m.id < shownId || m.id!==renderId || renderTimer) return;
     shownId = m.id;
     if (canvas.width !== m.width || canvas.height !== m.height) { canvas.width = m.width; canvas.height = m.height; sizeCanvas(); }
     ctx.putImageData(new ImageData(new Uint8ClampedArray(m.pixels), m.width, m.height), 0, 0);
     const views = ['with effects', 'look only', 'developed'];
     const what = s.engine && s.view !== 2 ? `${ENGINES[s.engine]}` : `${label(s.look)}, ${views[s.view]}`;
     setStatus(`${what}: rendered ${m.width}×${m.height} in ${Math.round(m.ms)} ms`);
-    shownSeq = m.seq;
+    shownSeq = m.seq;prosLastError='';prosNotice('ready');
     if(m.seq===loadSeq&&m.id===renderId&&!renderTimer){try{window.parent.prosZThumb?.(canvas)}catch(e){}}
     if (loading && m.seq === loadSeq) hideLoading();
     if (source.kind === 'raw' && m.seq === loadSeq && shots[current]) ensureThumb(shots[current]);
@@ -1823,20 +1822,38 @@ worker.onmessage = (e) => {
 };
 sync();
 
-window.prosLoad = async function(c) {
-  const end = Date.now()+30000;
-  while(!ready && Date.now()<end) await new Promise(r=>setTimeout(r,100));
-  if(!ready) throw Error('Оригинальный движок не запустился');
-  if(!c.width||!c.height) throw Error('Пустое фото');
-  current=-1; shots=[]; source={kind:'photo',name:'iPhone',date:null,wb:null,ms:0};
-  const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
-  const seq=++loadSeq;
-  worker.postMessage({type:'load-rgba',buffer:data.buffer,width:c.width,height:c.height,kind:'photo',seq},[data.buffer]);
-  const deadline=Date.now()+90000;
-  while(shownSeq!==seq && Date.now()<deadline) await new Promise(r=>setTimeout(r,100));
-  if(shownSeq!==seq) throw Error('Фото не обработано');
-};
-window.prosSave=async function(callback) { const deadline=Date.now()+90000; while((shownSeq!==loadedSeq||renderTimer||shownId!==renderId)&&Date.now()<deadline) await new Promise(r=>setTimeout(r,80)); if(shownSeq!==loadedSeq||renderTimer||shownId!==renderId) { callback(null); return; } canvas.toBlob(callback,'image/jpeg',0.95); };
-</script>
+function prosNotice(state,error='') {
+   const v={state,error,engine:s.engine,seq:loadSeq,id:renderId,width:canvas.width,height:canvas.height};
+   window.prosRenderState=v;
+   try{window.parent.prosZRenderNotice?.(v)}catch(e){}
+ }
+ let prosLastError='';
+ function prosWait(seq,ms=90000){
+   let t;
+   return Promise.race([frameShown(seq),new Promise((_,no)=>{t=setTimeout(()=>no(Error('Обработка не завершилась')),ms)})]).finally(()=>clearTimeout(t));
+ }
+ window.prosLoad = async function(c) {
+   const end = Date.now()+30000;
+   while(!ready && Date.now()<end) await new Promise(r=>setTimeout(r,100));
+   if(!ready) throw Error('Оригинальный движок не запустился');
+   if(!c.width||!c.height) throw Error('Пустое фото');
+   if(c.width%4||c.height%2||c.width>3744||c.height>4096||c.width<640||c.height<480)throw Error('Размер кадра не совместим с Zrno');
+   clearTimeout(renderTimer);renderTimer=0;
+   current=-1; shots=[]; source={kind:'photo',name:'iPhone',date:null,wb:null,ms:0};
+   const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+   const seq=++loadSeq;prosLastError='';prosNotice('processing');
+   const done=prosWait(seq);
+   worker.postMessage({type:'load-rgba',buffer:data.buffer,width:c.width,height:c.height,kind:'photo',seq},[data.buffer]);
+   await done;
+ };
+ window.prosSave=async function(callback){
+   try{
+     if(prosLastError)throw Error(prosLastError);
+     await prosWait(loadSeq);
+     if(prosLastError||shownSeq!==loadSeq||shownId!==renderId||renderTimer)throw Error('Результат не готов');
+     canvas.toBlob(callback,'image/jpeg',0.95);
+   }catch(e){callback(null)}
+ };
+ </script>
 <script src="mobile-v07.js"></script></body>
 </html>

@@ -6,6 +6,7 @@ let lutName = '';
 const lutBytes = new Map();
 let pending = null;
 let busy = false;
+let activeSeq = -1;
 
 const mem = () => new Uint8Array(x.memory.buffer);
 function put(bytes) {
@@ -27,6 +28,7 @@ async function init() {
 }
 
 function loaded(rc, ms, kind, seq) {
+  if(rc===0)activeSeq=seq;else activeSeq=-1;
   postMessage({
     type: 'loaded', rc, ms, kind, seq,
     width: x.fl_width(), height: x.fl_height(),
@@ -70,6 +72,7 @@ async function loadPrint() {
 // ZrnoBoy (1), Print (2), Grade (3), Glitch (4) or VHS (5) over the developed frame.
 async function renderEngine(m) {
   if (m.engine === 2) await loadPrint();
+  if(m.seq!==activeSeq)return null;
   const bytes = m.engine === 3 ? new Uint8Array(Int8Array.from(m.values).buffer) : Uint8Array.from(m.values);
   const p = put(bytes);
   const e = m.exposure || {};
@@ -84,6 +87,7 @@ async function drain() {
     const m = pending;
     pending = null;
     try {
+      if(m.seq!==activeSeq)continue;
       let rc, ms;
       if (m.engine && m.mode !== 2) {
         const t0 = performance.now();
@@ -91,6 +95,7 @@ async function drain() {
         ms = performance.now() - t0;
       } else {
         await setLut(m.look);
+        if(m.seq!==activeSeq)continue;
         const t = new Uint8Array(25);
         t.set(new TextEncoder().encode(m.text).slice(0, 24));
         const tp = put(t);
@@ -101,15 +106,16 @@ async function drain() {
         ms = performance.now() - t0;
         x.fl_free(tp, 25);
       }
+      if(rc===null||m.seq!==activeSeq)continue;
       if (rc) {
-        postMessage({ type: 'error', message: 'Render failed (code ' + rc + ')' });
+        postMessage({ type: 'error', seq:m.seq,id:m.id,message:'Ошибка обработки Zrno ('+rc+') · '+x.fl_width()+'×'+x.fl_height() });
         continue;
       }
       const w = x.fl_width(), h = x.fl_height(), o = x.fl_output();
       const pixels = mem().slice(o, o + w * h * 4);
       postMessage({ type: 'rendered', id: m.id, seq: m.seq, ms, width: w, height: h, pixels: pixels.buffer }, [pixels.buffer]);
     } catch (err) {
-      postMessage({ type: 'error', message: String(err.message || err) });
+      postMessage({ type: 'error', seq:m.seq,id:m.id,message: String(err.message || err) });
     }
   }
   busy = false;
@@ -143,7 +149,7 @@ onmessage = (e) => {
       if (!busy) drain();
     }
   } catch (err) {
-    postMessage({ type: 'error', message: String(err.message || err) });
+    postMessage({ type: 'error', seq:m.seq,id:m.id,message: String(err.message || err) });
   }
 };
 

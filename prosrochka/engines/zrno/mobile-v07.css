@@ -42,3 +42,6 @@ aside .note{font-size:12px!important;margin:4px 0}
 @media(max-height:350px){.app>main{flex-basis:65%!important}.app>aside{min-height:70px}}
 
 html,body,button,select,input,canvas,#stage{touch-action:manipulation}#stage.zoomed{touch-action:pan-x pan-y}#stage canvas{cursor:default}
+
+/* Hide non-functional Canon-only elements on the phone UI. */
+#engine-note[hidden]{display:none!important}.toolbar{grid-template-columns:minmax(0,1fr) auto auto!important}.toolbar #view button{min-width:0!important;overflow-wrap:anywhere;font-size:10px!important}#pros-original,#pros-full{min-width:0!important;white-space:nowrap}aside select{max-width:100%;min-width:0;font-size:16px!important}
