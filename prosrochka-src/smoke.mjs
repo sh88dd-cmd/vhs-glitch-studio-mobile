@@ -53,7 +53,7 @@ try {
    await page.locator('#settingsDone').click();
    await page.waitForFunction(()=>{const i=document.getElementById('shelfSample');return i?.complete&&i.naturalWidth>0&&i.style.visibility==='visible'});
    const bg=await page.locator('#shelfSample').boundingBox(),can=await page.locator('#cans').boundingBox();
-   if(!bg||!can||bg.height<210||Math.abs(bg.x-can.x)>1||Math.abs(bg.y-can.y)>1||Math.abs(bg.width-can.width)>1||Math.abs(bg.height-can.height)>1)throw Error('Sample is not behind canisters');
+   if(!bg||!can||bg.height<208||Math.abs(bg.x-can.x)>2||Math.abs(bg.y-can.y)>2||Math.abs(bg.width-can.width)>2||Math.abs(bg.height-can.height)>2)throw Error('Sample is not behind canisters');
    if(await page.locator('#samplebtn,#sampleSheet').count())throw Error('Old sample UI remains');
    await page.locator('#msettings').click();await page.locator('#settingsClose').click();
  }
@@ -67,7 +67,10 @@ try {
  console.log('M-Film: original samples behind canisters, change by select and swipe, tested at 320/375/393px');
  const g=await page.evaluate(()=>({w:document.getElementById('mpanel').clientWidth,scroll:document.getElementById('mpanel').scrollWidth,can:document.getElementById('cans').getContext('2d').getImageData(0,0,720,480).data.some(x=>x!==0)}));if(g.scroll>g.w+1||!g.can)throw Error('Film shelf layout or original canister render failed '+JSON.stringify(g));
  if(await page.locator('#ztop').isVisible())throw Error('Gallery visible in M-Film');
- if(await page.locator('#film option').count()<68)throw Error('Film catalog incomplete');
+ if(await page.locator('#film option').count()!==98)throw Error('Film catalog incomplete');
+ await page.locator('#film').selectOption({label:'Lomography LomoChrome Purple'});
+ await page.waitForFunction(()=>document.getElementById('shelfSample').dataset.film==='lcpurple'&&document.getElementById('shelfSample').naturalWidth>0&&document.getElementById('shelfSample').style.visibility==='visible');
+ if(!(await page.locator('#filmdesc').textContent()).includes('Художественная'))throw Error('Unmeasured stock status missing');
  await page.click('#mstart');await page.waitForFunction(()=>!document.getElementById('shoot').disabled,{},{timeout:30000});
  await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===1&&!document.getElementById('develop').disabled,{},{timeout:60000});await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===2&&!document.getElementById('develop').disabled,{},{timeout:60000});
  

@@ -9,8 +9,10 @@ git -C "$WORK/zrno" checkout --detach 604067df618cb7f165ddc3efc37ea280e8f864c5
 git -C "$WORK/mfilm" fetch --depth 1 origin 7aad4c6f130fa6e43cd7cecba18757c04f5bcc4e
 git -C "$WORK/mfilm" checkout --detach 7aad4c6f130fa6e43cd7cecba18757c04f5bcc4e
 python3 prosrochka-src/mfilm_touch.py "$WORK/mfilm"
+python3 prosrochka-src/extend-films.py "$WORK/mfilm" prepare
 (cd "$WORK/zrno/web" && ./build.sh)
 (cd "$WORK/mfilm" && env -u MFILM_PLAIN bash ml-dev/filmos/web/build.sh site/fos)
+python3 prosrochka-src/extend-films.py "$WORK/mfilm" samples
 rm -rf prosrochka
 mkdir -p prosrochka/engines/{zrno,mfilm} prosrochka/licenses
 cp prosrochka-src/index.html prosrochka-src/app-v09.js prosrochka-src/recover.html prosrochka-src/raw-worker.js prosrochka/
@@ -25,4 +27,5 @@ for r in zrno mfilm; do
   printf '%s %s\n' "$r" "$(git -C "$WORK/$r" rev-parse HEAD)" >> prosrochka/licenses/revisions.txt
 done
 cp prosrochka-src/mfilm_touch.py prosrochka/licenses/mfilm-touch-adapter.py
+cp prosrochka-src/extend-films.py prosrochka-src/extra-films.json prosrochka/licenses/
 python3 prosrochka-src/finalize.py
