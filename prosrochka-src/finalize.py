@@ -21,7 +21,7 @@ window.prosLoad = async function(c) {
   while(shownSeq!==seq && Date.now()<deadline) await new Promise(r=>setTimeout(r,100));
   if(shownSeq!==seq) throw Error('Фото не обработано');
 };
-window.prosSave=function(callback) { if(shownSeq!==loadedSeq) throw Error('Дождись обработки'); canvas.toBlob(callback,'image/jpeg',0.95); };
+window.prosSave=async function(callback) { const deadline=Date.now()+90000; while((shownSeq!==loadedSeq||renderTimer||shownId!==renderId)&&Date.now()<deadline) await new Promise(r=>setTimeout(r,80)); if(shownSeq!==loadedSeq||renderTimer||shownId!==renderId) { callback(null); return; } canvas.toBlob(callback,'image/jpeg',0.95); };
 """
 assert '</script>\n</body>' in s
 s=s.replace('</script>\n</body>',bridge+'</script>\n</body>',1)

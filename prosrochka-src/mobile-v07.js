@@ -18,8 +18,9 @@ function scaleTo(v,center=true){window.prosPreviewZoom=+v;slider.value=String(v)
 function fullView(on){app.classList.toggle('pros-full',on);try{window.parent.document.body.classList.toggle('pros-full',on)}catch(e){}full.textContent=on?'✕':'⛶';full.setAttribute('aria-label',on?'Закрыть полный экран':'Фото на весь экран');scaleTo(1);requestAnimationFrame(()=>sizeCanvas())}
 full.onclick=()=>fullView(!app.classList.contains('pros-full'));
 slider.oninput=()=>{if(!im.hidden)result();scaleTo(slider.value)};
-stage.addEventListener('click',e=>{if(e.target!==canvas)return;e.stopImmediatePropagation();e.preventDefault();if(!app.classList.contains('pros-full'))fullView(true)},true);
+stage.addEventListener('click',e=>{if(e.target!==canvas)return;e.stopImmediatePropagation();e.preventDefault();/* Photo taps never change the zoom. Use the dedicated button. */},true);
 b.addEventListener('click',()=>scaleTo(1));
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&app.classList.contains('pros-full'))fullView(false)});
 
 })();

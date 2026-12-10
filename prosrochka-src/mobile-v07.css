@@ -40,3 +40,5 @@ aside .note{font-size:12px!important;margin:4px 0}
 #badge{display:none!important}
 #pros-original-image{object-fit:contain}
 @media(max-height:350px){.app>main{flex-basis:65%!important}.app>aside{min-height:70px}}
+
+html,body,button,select,input,canvas,#stage{touch-action:manipulation}#stage.zoomed{touch-action:pan-x pan-y}#stage canvas{cursor:default}
