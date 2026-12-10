@@ -29,6 +29,29 @@ try {
  if(prints.size!==18)throw Error('Print styles not distinct '+prints.size);
  await styles.selectOption('0');console.log('18 extended print modes rendered at full photo size');
  await frame.locator('#engine button').first().click();
+ await frame.locator('#engine button').nth(1).click();
+ const cameraStyles=frame.locator('#panel-1 select').first();
+ if(await cameraStyles.locator('option').count()!==11||(await frame.locator('#engine button').nth(1).textContent())!=='Камера')throw Error('Missing replacement camera styles');
+ const camSigs=new Set();
+ for(let k=0;k<11;k++){
+   await cameraStyles.selectOption(String(k));
+   await page.waitForFunction(()=>{let s=document.getElementById('zrno').contentWindow.prosRenderState;return s?.state==='ready'&&s.engine===1&&!document.getElementById('zsave').disabled},{},{timeout:90000});
+   const sig=await frame.locator('#canvas').evaluate(c=>{let s=document.createElement('canvas');s.width=80;s.height=60;s.getContext('2d').drawImage(c,0,0,80,60);return s.toDataURL()});camSigs.add(sig);
+ }
+ if(camSigs.size!==11)throw Error('Camera effects not distinct '+camSigs.size);
+ await cameraStyles.selectOption('9');await page.waitForFunction(()=>!document.getElementById('zsave').disabled);
+ const eyesBefore=await frame.locator('#canvas').evaluate(c=>c.toDataURL());
+ await frame.locator('#pros-eye-pick').click();
+ const canvasBox=await frame.locator('#canvas').boundingBox();
+ await page.mouse.click(canvasBox.x+canvasBox.width*.47,canvasBox.y+canvasBox.height*.4);
+ await page.mouse.click(canvasBox.x+canvasBox.width*.53,canvasBox.y+canvasBox.height*.4);
+ await page.waitForFunction(()=>!document.getElementById('zsave').disabled);
+ if(!(await frame.locator('#pros-eye-hint').textContent()).includes('2 / 2')||(await frame.locator('#canvas').evaluate(c=>c.toDataURL()))===eyesBefore)throw Error('Red eye control failed');
+ await frame.locator('#pros-eye-reset').click();
+ await page.waitForFunction(()=>!document.getElementById('zsave').disabled);
+ const cameraJpeg=await page.evaluate(async()=>new Promise(ok=>document.getElementById('zrno').contentWindow.prosSave(b=>ok(b?.size))));if(!cameraJpeg||cameraJpeg<1000)throw Error('Camera JPEG failed');
+ console.log('11 camera effects distinct, pupil selection and full-size JPEG verified');
+ await frame.locator('#engine button').first().click();
  // Reproduce incompatible camera-sized inputs, including the reported Print failure.
  for(const [w,h] of [[1202,1601],[1601,1202],[2372,4216]]){
    const b64=await page.evaluate(([w,h])=>{let c=document.createElement('canvas');c.width=w;c.height=h;let g=c.getContext('2d'),grad=g.createLinearGradient(0,0,w,h);grad.addColorStop(0,'#e74822');grad.addColorStop(.5,'#91ba37');grad.addColorStop(1,'#3151d3');g.fillStyle=grad;g.fillRect(0,0,w,h);g.fillStyle='#222';g.fillRect(w*.18,h*.23,w*.45,h*.46);return c.toDataURL('image/png').split(',')[1]},[w,h]);

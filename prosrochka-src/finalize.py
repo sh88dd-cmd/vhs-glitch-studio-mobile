@@ -38,6 +38,8 @@ from zrno_mobile_fix import apply
 apply(z)
 from print_extra import apply_print
 apply_print(z)
+from camera_extra import apply_camera
+apply_camera(z)
 for name in ('mobile-v07.css','mobile-v07.js'):
  (z.parent/name).write_bytes((Path('prosrochka-src')/name).read_bytes())
 # Preserve upstream licensing, no footer in phone interface.
@@ -59,9 +61,9 @@ for name in required:
 # Verify all film tables exist, not substitute look tables.
 assert len(list((p/'engines/mfilm/fos/tables').glob('*.LUT')))==148
 assert len(json.loads((p/'engines/zrno/luts.json').read_text()))>=16
-(p/'launch-v022.html').write_bytes((p/'index.html').read_bytes())
-(p/'update-v022.html').write_bytes((p/'recover.html').read_bytes())
-files=sorted(f for f in p.rglob('*') if f.is_file() and f.name not in ('sw.js','recover.html','update-v022.html') and 'licenses' not in f.relative_to(p).parts)
+(p/'launch-v023.html').write_bytes((p/'index.html').read_bytes())
+(p/'update-v023.html').write_bytes((p/'recover.html').read_bytes())
+files=sorted(f for f in p.rglob('*') if f.is_file() and f.name not in ('sw.js','recover.html','update-v023.html') and 'licenses' not in f.relative_to(p).parts)
 h=hashlib.sha256()
 for f in files:
  h.update(str(f.relative_to(p)).encode());h.update(hashlib.sha256(f.read_bytes()).digest())
@@ -71,7 +73,7 @@ sw='const CACHE='+json.dumps(cache)+';const ASSETS='+json.dumps(assets)+';\n'+""
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);try{for(let i=0;i<ASSETS.length;i+=6)await c.addAll(ASSETS.slice(i,i+6).map(x=>new Request(new URL(x,self.registration.scope),{cache:'reload'})))}catch(err){await caches.delete(CACHE);throw err}})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('prosrochka-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});
-self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url),scope=new URL(self.registration.scope);if(u.pathname===new URL('recover.html',scope).pathname||u.pathname===new URL('update-v022.html',scope).pathname)return;if(r.method!=='GET'||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;e.respondWith((async()=>{const c=await caches.open(CACHE);const hit=await c.match(r,{ignoreSearch:true});if(hit)return hit;if(r.mode==='navigate'&&u.pathname===scope.pathname){const shell=await c.match(new URL('index.html',scope));if(shell)return shell}return fetch(r)})())});
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url),scope=new URL(self.registration.scope);if(u.pathname===new URL('recover.html',scope).pathname||u.pathname===new URL('update-v023.html',scope).pathname)return;if(r.method!=='GET'||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;e.respondWith((async()=>{const c=await caches.open(CACHE);const hit=await c.match(r,{ignoreSearch:true});if(hit)return hit;if(r.mode==='navigate'&&u.pathname===scope.pathname){const shell=await c.match(new URL('index.html',scope));if(shell)return shell}return fetch(r)})())});
 """
 (p/'sw.js').write_text(sw)
 print('Validated local assets:',len(files),sum(f.stat().st_size for f in files))
