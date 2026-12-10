@@ -11,6 +11,8 @@ try {
  const z=await page.evaluate(async()=>{let w=document.getElementById('zrno').contentWindow;return new Promise(ok=>w.prosSave(b=>ok(b?.size)))});
  if(!z||z<1000)throw Error('ZRNO JPEG failed');
  const frame=page.frameLocator('#zrno');
+ if(await page.locator('#zthumbs button').count()!==2)throw Error('Missing thumbnails');
+ await frame.locator('#view button').nth(2).click();await frame.locator('#engine button').nth(5).click();await page.waitForTimeout(1000);if(await frame.locator('#view button').first().getAttribute('aria-pressed')!=='true')throw Error('VHS switch retained bypass mode');await frame.locator('#engine button').first().click();
  await frame.locator('#canvas').dblclick();
  if(await frame.locator('.app.pros-full').count())throw Error('Double tap zoom still enabled');
  await frame.locator('#pros-full').click();await frame.locator('#pros-full').click();
@@ -19,7 +21,7 @@ try {
  await page.click('#zopen');await page.waitForFunction(()=>!document.getElementById('zshoot').disabled,{},{timeout:30000});
  await page.click('#zshoot');await page.waitForFunction(()=>!document.getElementById('zsave').disabled,{},{timeout:120000});
  console.log('ZRNO: separate camera captured and processed');
- await page.click('#m');await page.waitForFunction(()=>!!window.prosCamera&&!document.getElementById('loadroll').disabled,{},{timeout:60000});
+ await page.click('#m');await page.waitForFunction(()=>!!window.prosCamera&&!document.getElementById('mstart').disabled,{},{timeout:60000});
  if(await page.locator('#mcamera').isVisible())throw Error('Camera opened before explicit start');
  for (const viewport of [{width:320,height:568},{width:375,height:667},{width:393,height:852}]) {
    await page.setViewportSize(viewport);
@@ -38,11 +40,15 @@ try {
  const g=await page.evaluate(()=>({w:document.getElementById('mpanel').clientWidth,scroll:document.getElementById('mpanel').scrollWidth,can:document.getElementById('cans').getContext('2d').getImageData(0,0,720,480).data.some(x=>x!==0)}));if(g.scroll>g.w+1||!g.can)throw Error('Film shelf layout or original canister render failed '+JSON.stringify(g));
  if(await page.locator('#ztop').isVisible())throw Error('Gallery visible in M-Film');
  if(await page.locator('#film option').count()<68)throw Error('Film catalog incomplete');
- await page.click('#loadroll');await page.click('#mstart');await page.waitForFunction(()=>!document.getElementById('shoot').disabled,{},{timeout:30000});
+ await page.click('#mstart');await page.waitForFunction(()=>!document.getElementById('shoot').disabled,{},{timeout:30000});
  await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===1&&!document.getElementById('develop').disabled,{},{timeout:30000});
- await page.evaluate(()=>{document.getElementById('msize').value='0'});
+ 
  page.once('dialog',d=>d.accept());await page.click('#mend');
- await page.waitForFunction(()=>document.getElementById('output').querySelectorAll('img').length>0,{},{timeout:300000});
- console.log('M-Film: genuine live camera frame, original developer and JPEG, Russian touch UI');
+ await page.waitForFunction(()=>document.getElementById('archiveBody').querySelectorAll('.archiveGrid img').length>0,{},{timeout:300000});
+ const dims=await page.locator('#archiveBody .archiveGrid img').first().evaluate(async im=>{await im.decode();return [im.naturalWidth,im.naturalHeight]});if(Math.max(...dims)<1500)throw Error('High quality development too small '+dims);
+ console.log('M-Film: original high-quality JPEG',dims);
+ await page.click('#archiveBack');if(await page.locator('.archiveRoll').count()!==1)throw Error('Roll grouping failed');
+ await page.reload();await page.click('#m');await page.waitForFunction(()=>!!window.prosCamera,{},{timeout:60000});await page.click('#prints');if(await page.locator('.archiveRoll').count()!==1)throw Error('Archive persistence failed');
+ page.once('dialog',d=>d.accept());await page.locator('.rollDelete').click();await page.waitForFunction(()=>!document.querySelector('.archiveRoll'));console.log('Archive persisted after reload and can be deleted');
  await page.evaluate(async()=>{await navigator.serviceWorker.ready});console.log('Service worker installed');
 }finally{await browser.close()}

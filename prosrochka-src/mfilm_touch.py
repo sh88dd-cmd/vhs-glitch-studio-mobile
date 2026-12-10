@@ -74,8 +74,8 @@ p=root/'../..'/'site/js/camera.js'
 s=p.read_text()
 needle='const pfm = this.live.capturePFM(864, 576);'
 assert needle in s
-s=s.replace(needle,'const portrait = !!this.prosPortrait;\n      const pfm = this.live.capturePFM(portrait ? 576 : 864, portrait ? 864 : 576);',1)
+s=s.replace(needle,'const portrait = !!this.prosPortrait;\n      const w = this.prosFull ? 2592 : 1728, h = this.prosFull ? 1728 : 1152;\n      const pfm = this.live.capturePFM(portrait ? h : w, portrait ? w : h);',1)
 needle="['mkcr2', name, '--small', '--image', '/tmp/shot.pfm', '--seed', String(n)]"
 assert needle in s
-s=s.replace(needle,"['mkcr2', name, '--small', '--image', '/tmp/shot.pfm', '--seed', String(n), '--ev', String(this.prosEV || 0), ...(portrait ? ['--portrait'] : [])]",1)
+s=s.replace(needle,"['mkcr2', name, ...(this.prosFull ? [] : ['--half']), '--image', '/tmp/shot.pfm', '--seed', String(n), '--ev', String(this.prosEV || 0), ...(portrait ? ['--portrait'] : [])]",1)
 p.write_text(s)

@@ -30,6 +30,9 @@ s=s.replace('</head>','<link rel="stylesheet" href="mobile-v07.css"></head>',1)
 s=s.replace('</body>','<script src="mobile-v07.js"></script></body>',1)
 s=re.sub(r'function sizeCanvas\(\) \{[\s\S]*?\n\}\n(?=// The loader)',"function sizeCanvas() {\n  const pad=6;\n  const fit=Math.max(0.01,Math.min((stage.clientWidth-pad)/canvas.width,(stage.clientHeight-pad)/canvas.height,1));\n  const scale=Math.min(1,fit*(window.prosPreviewZoom||1));\n  canvas.style.width=Math.max(1,Math.round(canvas.width*scale))+'px';\n  canvas.style.height=Math.max(1,Math.round(canvas.height*scale))+'px';\n  sizeLoading();\n}\n",s,count=1)
 assert 'window.prosPreviewZoom' in s
+s=s.replace("segmented($('engine'), ENGINES, 'engine', requestRender);","segmented($('engine'), ENGINES, 'engine', () => { s.view=0; requestRender(); });")
+s=s.replace("function setStatus(text, bad) { $('status').textContent = text; $('status').classList.toggle('bad', !!bad); }","function setStatus(text, bad) { $('status').textContent = text; $('status').classList.toggle('bad', !!bad); try{window.parent.prosZStatus?.(text,bad)}catch(e){} }")
+s=s.replace("shownSeq = m.seq;\n    if (loading","shownSeq = m.seq;\n    if(m.seq===loadSeq&&m.id===renderId&&!renderTimer){try{window.parent.prosZThumb?.(canvas)}catch(e){}}\n    if (loading")
 z.write_text(s)
 for name in ('mobile-v07.css','mobile-v07.js'):
  (z.parent/name).write_bytes((Path('prosrochka-src')/name).read_bytes())

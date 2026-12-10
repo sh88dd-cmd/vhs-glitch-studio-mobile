@@ -524,7 +524,7 @@ stage.addEventListener('drop', async (e) => {
   else openFileList(files, 'Dropped files');
 });
 
-function setStatus(text, bad) { $('status').textContent = text; $('status').classList.toggle('bad', !!bad); }
+function setStatus(text, bad) { $('status').textContent = text; $('status').classList.toggle('bad', !!bad); try{window.parent.prosZStatus?.(text,bad)}catch(e){} }
 function requestRender() {
   sync();
   if (!ready) return;
@@ -753,7 +753,7 @@ function sub(parent, text) { const d = document.createElement('div'); d.classNam
 // Each Print style's own noise, register and flaws when it is picked (film_rsui.c).
 const RISO_STYLE_DEFAULTS = [[2, 2, 3], [0, 2, 0], [0, 0, 0], [1, 2, 1], [3, 0, 2], [0, 1, 0], [0, 0, 0]];
 function buildEngines() {
-  segmented($('engine'), ENGINES, 'engine', requestRender);
+  segmented($('engine'), ENGINES, 'engine', () => { s.view=0; requestRender(); });
   const n = names, g = $('panel-0'), b = $('panel-1'), p = $('panel-2'), r = $('panel-3'), o = $('panel-4'), t = $('panel-5');
   selectControl(g, 'Sharpening', SHARP_NAMES, () => s.sharp, (v) => { s.sharp = v; });
   segControl(g, 'Halation colour', HCOL_NAMES, () => s.hcol, (v) => { s.hcol = v; });
@@ -1815,6 +1815,7 @@ worker.onmessage = (e) => {
     const what = s.engine && s.view !== 2 ? `${ENGINES[s.engine]}` : `${label(s.look)}, ${views[s.view]}`;
     setStatus(`${what}: rendered ${m.width}×${m.height} in ${Math.round(m.ms)} ms`);
     shownSeq = m.seq;
+    if(m.seq===loadSeq&&m.id===renderId&&!renderTimer){try{window.parent.prosZThumb?.(canvas)}catch(e){}}
     if (loading && m.seq === loadSeq) hideLoading();
     if (source.kind === 'raw' && m.seq === loadSeq && shots[current]) ensureThumb(shots[current]);
     if (frameWaiter && frameWaiter.seq === m.seq && m.id === renderId && !renderTimer) { frameWaiter.resolve(); frameWaiter = null; }
