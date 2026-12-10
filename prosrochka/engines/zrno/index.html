@@ -220,7 +220,7 @@ footer a { color: var(--muted); }
     <div class="panel" id="panel-2" hidden></div>
     <div class="panel" id="panel-3" hidden></div>
     <div class="panel" id="panel-4" hidden></div>
-    <div class="panel" id="panel-5" hidden></div>
+    <div class="panel" id="panel-5" hidden></div><div class="panel" id="panel-6" hidden><p class="note">Листай катушки под фото. Используется тот же проявочный движок M-FILM. При сохранении — полное доступное разрешение.</p></div>
     <p class="note" id="engine-note"></p>
   </section>
 
@@ -301,7 +301,7 @@ const EFFECTS = [
   ['dust', 'Dust & scratches', 'D'],
 ];
 const STAMPS = ['Off', 'Bottom right', 'Bottom left', 'Top right', 'Top left'];
-const ENGINES = ['Film', 'Камера', 'Print', 'Grade', 'Glitch', 'VHS'];
+const ENGINES = ['Film', 'Камера', 'Print', 'Grade', 'Glitch', 'VHS', 'M-FILM'];
 const CAMERA_NAMES=["Диапозитив", "CCTV 1995", "Ночная камера IR", "Bodycam", "Видеоглазок", "Прямая вспышка", "Кольцевая вспышка", "Одноразовый фотоаппарат", "Боковая вспышка", "Красные глаза", "Стробоскоп"];
 const CAMERA_DEFAULTS=[{power:40,grain:18,opt:48,fall:25},{power:55,grain:65,opt:60,fall:35},{power:62,grain:48,opt:40,fall:70},{power:40,grain:15,opt:42,fall:30},{power:40,grain:12,opt:67,fall:55},{power:74,grain:12,shadow:65,fall:65},{power:65,grain:8,shadow:25,fall:30},{power:65,grain:65,opt:30,shadow:45,fall:55,warm:22},{power:80,grain:8,shadow:75,dir:-75,fall:55},{power:70,grain:10,shadow:45},{power:72,grain:10,opt:75,dir:70,copies:5}];
 function cameraDefaults(style){return {style,amount:100,power:60,grain:30,fall:55,opt:55,warm:0,dir:-55,shadow:35,cx:50,cy:48,copies:4,stamp:1,eyeSize:30,eyes:[],...CAMERA_DEFAULTS[style]};}
@@ -540,6 +540,7 @@ function requestRender() {
   renderTimer = setTimeout(() => {
     renderTimer = 0;
     renderId++;
+    if(s.engine===6&&s.view!==2){window.prosRenderMfilm(renderId,loadedSeq);return;}
     setStatus('Rendering…');
     worker.postMessage({
       type: 'render', id: renderId, seq: loadedSeq, mode: s.view, look: s.look, text: stampText(),
@@ -857,9 +858,11 @@ function syncEngine() {
     'Glitch breaks the photo in five ways: Sort smears it into sorted streaks, Drag stretches bands of it to the edge, Bitcrush cuts it to a few levels, Split slides the colour off the picture, and Blocks breaks it like a corrupt JPEG. Each mode has its own rows. Where things fall varies with the grain seed.',
     'VHS turns the photo into a frame of home video tape. The date is recorded into the tape, as a camcorder records it: the shot\'s own date and time, as the date stamp takes them. PLAY is the VCR\'s, added clean. The noise and the tape\'s faults vary with the grain seed.',
   ][s.engine];
-  $('engine-note').hidden=s.engine===0;
+  $('engine-note').hidden=s.engine===0||s.engine===6;
+  if(window.prosMfilmSync)window.prosMfilmSync();
 }
 function engineSummary() {
+  if(s.engine===6)return 'M-FILM '+(window.prosMfilmName?.()||'');
   if (s.engine === 1) return 'КАМЕРА · '+CAMERA_NAMES[s.cameraFX.style];
   if(s.engine===2&&s.riso[7]>=7)return 'ПЕЧАТЬ '+(["CMYK — офсет", "Газетная печать", "Точечная гравюра", "Линогравюра", "Литография", "Высокая печать", "Термопечать", "Матричная печать", "Двухцветная печать", "Советский плакат", "Цианотипия", "Ферротипия", "Ван Дейк", "Платина / палладий", "Альбуминовая печать", "Угольная печать", "Фотогравюра", "Гумбихромат"])[s.riso[7]-7];
   if (s.engine === 2) return `PRINT ${names.styles[s.riso[7]]}` + (s.riso[7] ? ` · ${(names.variants[s.riso[7]] || [])[s.riso[8]] || ''}` : ` · ${names.inks[s.riso[0]]}`);
@@ -995,6 +998,7 @@ function lookState(it) {
 // The part after the name, as film_lut.c presets_format writes it, with
 // preset_tidy's rules (no stamp text unless it is shown, and so on).
 function lookRest(st) {
+  if(st.engine===6)return 'M-FILM';
   if (st.engine === 1) return 'ZrnoBoy|' + GBOY_KEYS.map(([k, at]) => `${k}=${st.gboy[at]}`).join(' ');
   if (st.engine === 2) return 'Print|' + RISO_KEYS.map(([k, at]) => `${k}=${st.riso[at]}`).join(' ');
   if (st.engine === 4) return 'Glitch|' + GLITCH_KEYS.map(([k, at]) => `${k}=${st.glitch[at]}`).join(' ');
@@ -1887,5 +1891,5 @@ function prosNotice(state,error='') {
    }catch(e){callback(null)}
  };
  </script>
-<script src="mobile-v07.js"></script></body>
+<script src="mobile-v07.js"></script><script src="mfilm-strip.js"></script></body>
 </html>

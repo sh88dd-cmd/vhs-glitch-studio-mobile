@@ -71,3 +71,20 @@ body.pros-photo aside select{min-height:32px!important;padding:4px 6px!important
 body.pros-photo aside .note{font-size:11px!important}
 @media(max-width:335px){body.pros-photo #engine button{font-size:9px!important}}
 @media(max-height:350px){body.pros-photo .app:not(.pros-full)>main{flex-basis:64%!important}}
+
+/* M-FILM: actual canister atlas in its own normal-flow row BELOW the viewer. */
+#pros-mfilm-strip{flex:0 0 94px!important;min-height:94px!important;max-height:94px!important;min-width:0;gap:1px!important;background:#151515;border-top:1px solid #333;overflow:hidden}
+#pros-mfilm-strip[hidden],.app.pros-full #pros-mfilm-strip{display:none!important}
+.mf-caption{display:flex;align-items:center;justify-content:space-between;gap:6px;height:17px;padding:0 6px;color:#ffe100;font-size:10px}
+.mf-caption strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.mf-caption span{white-space:nowrap;color:#aaa}
+#mf-reel{display:flex;flex:0 0 75px;gap:4px;overflow-x:auto;overflow-y:hidden;padding:0 calc(50% - 44px);scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain}
+#mf-reel::-webkit-scrollbar{display:none}
+.mf-can{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 88px;width:88px;height:73px;min-width:88px;padding:1px 1px 0;overflow:hidden;border:1px solid #333;background:#1c1c1c;color:#eee;border-radius:7px;scroll-snap-align:center;touch-action:pan-x}
+.mf-can[aria-pressed=true]{border:2px solid #ffe100;background:#29271a;color:#ffe100}
+.mf-art{display:block;width:66px;height:52.5px;flex:0 0 52.5px;background-image:url('mfilm-cans.png');background-repeat:no-repeat;background-size:1000% 1500%}
+.mf-can small{max-width:84px;width:100%;font-size:9px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.mf-original{font-size:14px;color:#ffe100;font-weight:800}
+body.pros-photo .app:not(.pros-full)>main{flex-basis:77%!important}
+body.pros-photo #engine{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+body.pros-photo #engine button{font-size:9px!important}
+@media(max-height:550px){body.pros-photo .app:not(.pros-full)>main{flex-basis:74%!important}#pros-mfilm-strip{flex-basis:77px!important;min-height:77px!important;max-height:77px!important}#mf-reel{flex-basis:58px}.mf-can{height:56px}.mf-art{width:48px;height:38.18px;flex-basis:38.18px}}
