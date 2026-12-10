@@ -187,10 +187,11 @@ export class Camera extends EventTarget {
     try {
       this.dispatchEvent(new Event('shutter'));
       await frame();
-      const pfm = this.live.capturePFM(864, 576);
+      const portrait = !!this.prosPortrait;
+      const pfm = this.live.capturePFM(portrait ? 576 : 864, portrait ? 864 : 576);
       this.card.write('tmp/shot.pfm', pfm);
       const name = `/card/DCIM/100CANON/IMG_${String(n).padStart(4, '0')}.CR2`;
-      this.runTool(this.mkcr2, ['mkcr2', name, '--small', '--image', '/tmp/shot.pfm', '--seed', String(n)]);
+      this.runTool(this.mkcr2, ['mkcr2', name, '--small', '--image', '/tmp/shot.pfm', '--seed', String(n), '--ev', String(this.prosEV || 0), ...(portrait ? ['--portrait'] : [])]);
       this.card.nodes.delete('tmp/shot.pfm');
       this.ex.web_shot_end();
       return 'shot';
