@@ -74,6 +74,17 @@ try {
  await page.locator('#film').selectOption({label:'Lomography LomoChrome Purple'});
  await page.waitForFunction(()=>document.getElementById('shelfSample').dataset.film==='lcpurple'&&document.getElementById('shelfSample').naturalWidth>0&&document.getElementById('shelfSample').style.visibility==='visible');
  if(!(await page.locator('#filmdesc').textContent()).includes('Художественная'))throw Error('Unmeasured stock status missing');
+ await page.locator('#sampleFile').setInputFiles({name:'my-preview.png',mimeType:'image/png',buffer:b});
+ await page.waitForFunction(()=>document.getElementById('shelfSample').dataset.source==='custom'&&document.getElementById('shelfSample').complete&&document.getElementById('sampleProgress').textContent==='Своё фото',{},{timeout:120000});
+ const signature=await page.locator('#shelfSample').evaluate(im=>{let c=document.createElement('canvas');c.width=32;c.height=24;c.getContext('2d').drawImage(im,0,0,32,24);return c.toDataURL()});
+ await page.locator('#film').selectOption({index:0});
+ await page.waitForFunction(()=>document.getElementById('shelfSample').dataset.source==='custom'&&document.getElementById('shelfSample').complete&&document.getElementById('sampleProgress').textContent==='Своё фото',{},{timeout:120000});
+ const secondSig=await page.locator('#shelfSample').evaluate(im=>{let c=document.createElement('canvas');c.width=32;c.height=24;c.getContext('2d').drawImage(im,0,0,32,24);return c.toDataURL()});
+ if(signature===secondSig)throw Error('Custom preview did not change with film');
+ await page.reload();await page.click('#m');await page.waitForFunction(()=>document.getElementById('shelfSample').dataset.source==='custom'&&document.getElementById('shelfSample').complete&&document.getElementById('sampleProgress').textContent==='Своё фото',{},{timeout:120000});
+ await page.locator('#sampleReset').click();await page.waitForFunction(()=>document.getElementById('shelfSample').dataset.source==='original'&&document.getElementById('shelfSample').naturalWidth>0,{},{timeout:30000});
+ await page.locator('#film').selectOption({label:'Lomography LomoChrome Purple'});
+ console.log('Custom photo: genuine M-Film rendering, distinct film outputs, persists after reload, original restored');
  await page.locator('#msettings').click();
  await page.locator('#fxProfile').selectOption('zenit');await page.locator('#fxVolume').fill('40');await page.locator('#fxListen').click();
  await page.waitForFunction(()=>document.body.dataset.lastMechanicalSound==='shutter');
