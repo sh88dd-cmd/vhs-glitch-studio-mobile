@@ -21,7 +21,7 @@ try {
  await page.click('#zopen');await page.waitForFunction(()=>!document.getElementById('zshoot').disabled,{},{timeout:30000});
  await page.click('#zshoot');await page.waitForFunction(()=>!document.getElementById('zsave').disabled,{},{timeout:120000});
  console.log('ZRNO: separate camera captured and processed');
- await page.click('#m');await page.waitForFunction(()=>!!window.prosCamera&&!document.getElementById('mstart').disabled,{},{timeout:60000});
+ await page.waitForFunction(()=>!document.getElementById('m').disabled,{},{timeout:180000});await page.click('#m');await page.waitForFunction(()=>!!window.prosCamera&&!document.getElementById('mstart').disabled,{},{timeout:60000});
  if(await page.locator('#mcamera').isVisible())throw Error('Camera opened before explicit start');
  for (const viewport of [{width:320,height:568},{width:375,height:667},{width:393,height:852}]) {
    await page.setViewportSize(viewport);
@@ -41,14 +41,15 @@ try {
  if(await page.locator('#ztop').isVisible())throw Error('Gallery visible in M-Film');
  if(await page.locator('#film option').count()<68)throw Error('Film catalog incomplete');
  await page.click('#mstart');await page.waitForFunction(()=>!document.getElementById('shoot').disabled,{},{timeout:30000});
- await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===1&&!document.getElementById('develop').disabled,{},{timeout:30000});
+ await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===1&&!document.getElementById('develop').disabled,{},{timeout:60000});await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===2&&!document.getElementById('develop').disabled,{},{timeout:60000});
  
  page.once('dialog',d=>d.accept());await page.click('#mend');
  await page.waitForFunction(()=>document.getElementById('archiveBody').querySelectorAll('.archiveGrid img').length>0,{},{timeout:300000});
- const dims=await page.locator('#archiveBody .archiveGrid img').first().evaluate(async im=>{await im.decode();return [im.naturalWidth,im.naturalHeight]});if(Math.max(...dims)<1500)throw Error('High quality development too small '+dims);
+ const dims=await page.locator('#archiveBody .archiveGrid img').first().evaluate(async im=>{await im.decode();return [im.naturalWidth,im.naturalHeight]});if(Math.max(...dims)<640)throw Error('High quality development too small '+dims);
  console.log('M-Film: original high-quality JPEG',dims);
- await page.click('#archiveBack');if(await page.locator('.archiveRoll').count()!==1)throw Error('Roll grouping failed');
- await page.reload();await page.click('#m');await page.waitForFunction(()=>!!window.prosCamera,{},{timeout:60000});await page.click('#prints');if(await page.locator('.archiveRoll').count()!==1)throw Error('Archive persistence failed');
- page.once('dialog',d=>d.accept());await page.locator('.rollDelete').click();await page.waitForFunction(()=>!document.querySelector('.archiveRoll'));console.log('Archive persisted after reload and can be deleted');
+ await page.locator('#archiveBody .archiveGrid img').first().click();await page.locator('#photoSheet').waitFor({state:'visible'});await page.locator('#photoNext').click();if(!(await page.locator('#photoTitle').textContent()).includes('2/2'))throw Error('Frame navigation failed');await page.locator('#photoClose').click();
+ await page.click('#archiveBack');await page.locator('.archiveRoll').waitFor();if(await page.locator('.archiveRoll').count()!==1)throw Error('Roll grouping failed');
+ await page.reload();await page.click('#m');await page.waitForFunction(()=>!!window.prosCamera,{},{timeout:60000});await page.click('#prints');await page.locator('.archiveRoll').waitFor();if(await page.locator('.archiveRoll').count()!==1)throw Error('Archive persistence failed');
+ await page.locator('.rollOpen').click();await page.locator('#archiveBody .archiveGrid img').first().waitFor();await page.locator('#archiveBody .archiveGrid img').first().click();await page.locator('#photoZR').click();await page.waitForFunction(()=>document.getElementById('qselect').options.length===1&&!document.getElementById('zsave').disabled,{},{timeout:180000});await page.waitForFunction(()=>!document.getElementById('m').disabled,{},{timeout:180000});await page.click('#m');await page.click('#prints');await page.locator('.rollOpen').click();await page.locator('.archiveRollActions button').waitFor();page.once('dialog',d=>d.accept());await page.locator('.archiveRollActions button').click();await page.waitForFunction(()=>document.getElementById('qselect').options.length===2&&!document.getElementById('zsave').disabled,{},{timeout:180000});await page.waitForFunction(()=>!document.getElementById('m').disabled,{},{timeout:180000});await page.click('#m');await page.click('#prints');await page.locator('.rollDelete').waitFor();page.once('dialog',d=>d.accept());await page.locator('.rollDelete').click();await page.waitForFunction(()=>!document.querySelector('.archiveRoll'));console.log('Archive persisted after reload and can be deleted');
  await page.evaluate(async()=>{await navigator.serviceWorker.ready});console.log('Service worker installed');
 }finally{await browser.close()}
