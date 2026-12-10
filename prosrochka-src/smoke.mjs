@@ -4,6 +4,7 @@ try {
  const context=await browser.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true,permissions:['camera']});
  const page=await context.newPage();page.on('pageerror',e=>console.log('PAGE ERROR:',e.message));
  await page.goto('http://127.0.0.1:8765/prosrochka/',{waitUntil:'domcontentloaded'});
+ await page.waitForFunction(()=>document.getElementById('m').classList.contains('active')&&!!window.prosCamera,{},{timeout:60000});await page.click('#z');
  const png=await page.evaluate(()=>{let c=document.createElement('canvas');c.width=640;c.height=480;let g=c.getContext('2d');g.fillStyle='#ff3030';g.fillRect(0,0,320,480);g.fillStyle='#0080ff';g.fillRect(320,0,320,480);return c.toDataURL('image/png').split(',')[1]});
  const b=Buffer.from(png,'base64');
  await page.locator('#file').setInputFiles([{name:'test1.png',mimeType:'image/png',buffer:b},{name:'test2.png',mimeType:'image/png',buffer:b}]);
@@ -18,6 +19,16 @@ try {
  await frame.locator('#pros-full').click();await frame.locator('#pros-full').click();
  await page.click('#zbatch');await page.waitForFunction(()=>document.getElementById('batchFiles').children.length===2&&!document.getElementById('zbatch').disabled,{},{timeout:180000});
  console.log('ZRNO: 2 files processed, JPEGs available, explicit zoom only');
+ await frame.locator('#engine button').nth(2).click();
+ const styles=frame.locator('#panel-2 select').first();if(await styles.locator('option').count()!==25)throw Error('Missing extended print styles');
+ const prints=new Set();
+ for(let k=7;k<25;k++){
+   await styles.selectOption(String(k));await page.waitForFunction(()=>!document.getElementById('zsave').disabled,{},{timeout:90000});
+   const sig=await frame.locator('#canvas').evaluate(c=>{let s=document.createElement('canvas');s.width=80;s.height=60;s.getContext('2d').drawImage(c,0,0,80,60);return s.toDataURL()});prints.add(sig);
+ }
+ if(prints.size!==18)throw Error('Print styles not distinct '+prints.size);
+ await styles.selectOption('0');console.log('18 extended print modes rendered at full photo size');
+ await frame.locator('#engine button').first().click();
  // Reproduce incompatible camera-sized inputs, including the reported Print failure.
  for(const [w,h] of [[1202,1601],[1601,1202],[2372,4216]]){
    const b64=await page.evaluate(([w,h])=>{let c=document.createElement('canvas');c.width=w;c.height=h;let g=c.getContext('2d'),grad=g.createLinearGradient(0,0,w,h);grad.addColorStop(0,'#e74822');grad.addColorStop(.5,'#91ba37');grad.addColorStop(1,'#3151d3');g.fillStyle=grad;g.fillRect(0,0,w,h);g.fillStyle='#222';g.fillRect(w*.18,h*.23,w*.45,h*.46);return c.toDataURL('image/png').split(',')[1]},[w,h]);
