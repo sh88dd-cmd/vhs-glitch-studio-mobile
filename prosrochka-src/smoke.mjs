@@ -24,6 +24,22 @@ try {
  const compact=await page.evaluate(()=>{let d=document.getElementById('zrno').contentDocument;let rect=q=>d.querySelector(q).getBoundingClientRect();return {outer:document.getElementById('topNav').getBoundingClientRect().height,toolbar:rect('.toolbar').height,button:rect('#view button').height,engine:rect('#engine').height,stage:rect('#stage').height,compact:document.body.classList.contains('zphoto')}});
  if(!compact.compact||compact.outer!==0||compact.toolbar>38||compact.button>32||compact.engine>38||compact.stage<250)throw Error('Compact portrait layout failed '+JSON.stringify(compact));console.log('Compact photo layout',JSON.stringify(compact));
  if(await page.locator('#zthumbs button').count()!==2)throw Error('Missing thumbnails');
+ await frame.locator('#mf-reel .mf-can').nth(148).waitFor({state:'attached',timeout:30000});
+ if(await frame.locator('#mf-reel .mf-can').count()!==149)throw Error('Incomplete M-Film strip');
+ const stripLayout=await frame.locator('#pros-mfilm-strip').evaluate(e=>({top:e.getBoundingClientRect().top,viewerBottom:document.querySelector('.viewer').getBoundingClientRect().bottom,visible:e.getBoundingClientRect().height}));
+ if(stripLayout.top<stripLayout.viewerBottom-1||stripLayout.visible<50)throw Error('M-Film strip overlaps photo '+JSON.stringify(stripLayout));
+ const nativeSigs=new Set();
+ for(const i of [1,5,148]){
+   await frame.locator('#mf-reel .mf-can').nth(i).click();
+   await page.waitForFunction(()=>{let s=document.getElementById('zrno').contentWindow.prosRenderState;return s?.state==='ready'&&s.engine===6&&!document.getElementById('zsave').disabled},{},{timeout:180000});
+   nativeSigs.add(await frame.locator('#canvas').evaluate(c=>c.toDataURL()));
+ }
+ if(nativeSigs.size!==3)throw Error('M-Film looks identical');
+ const jpegM=await page.evaluate(()=>new Promise(ok=>document.getElementById('zrno').contentWindow.prosSave(b=>ok(b?.size))));if(!jpegM||jpegM<1000)throw Error('M-Film JPEG failed');
+ await frame.locator('#mf-reel').evaluate(e=>{let b=e.children[20],r=b.getBoundingClientRect(),v=e.getBoundingClientRect();e.scrollTo({left:e.scrollLeft+r.left+r.width/2-v.left-v.width/2,behavior:'instant'})});
+ await page.waitForFunction(()=>{let w=document.getElementById('zrno').contentWindow;return w.prosRenderState?.state==='ready'&&w.prosRenderState.engine===6&&w.document.querySelector('#mf-count').textContent==='20 / 148'},{},{timeout:180000});
+ await frame.locator('#engine button').first().click();await page.waitForFunction(()=>!document.getElementById('zsave').disabled,{},{timeout:180000});
+ console.log('148 native M-Film canisters below photo; selection and JPEG verified');
  const beforeBack=await frame.locator('#canvas').evaluate(c=>c.toDataURL());await openNav();if(!await page.locator('#m').isVisible()||!await page.locator('#zopen').isVisible()||!await page.locator('#zresume').isVisible())throw Error('Back did not restore menu');await page.locator('#zresume').click();if(await page.locator('#topNav').isVisible()||await frame.locator('#canvas').evaluate(c=>c.toDataURL())!==beforeBack)throw Error('Resume lost photo or did not hide menu');console.log('Back restores all four buttons, resume retains rendered pixels');
  await frame.locator('#view button').nth(2).click();await frame.locator('#engine button').nth(5).click();await page.waitForTimeout(1000);if(await frame.locator('#view button').first().getAttribute('aria-pressed')!=='true')throw Error('VHS switch retained bypass mode');await frame.locator('#engine button').first().click();
  await frame.locator('#canvas').dblclick();
