@@ -74,6 +74,12 @@ try {
  await page.locator('#film').selectOption({label:'Lomography LomoChrome Purple'});
  await page.waitForFunction(()=>document.getElementById('shelfSample').dataset.film==='lcpurple'&&document.getElementById('shelfSample').naturalWidth>0&&document.getElementById('shelfSample').style.visibility==='visible');
  if(!(await page.locator('#filmdesc').textContent()).includes('Художественная'))throw Error('Unmeasured stock status missing');
+ await page.locator('#msettings').click();
+ await page.locator('#fxProfile').selectOption('zenit');await page.locator('#fxVolume').fill('40');await page.locator('#fxListen').click();
+ await page.waitForFunction(()=>document.body.dataset.lastMechanicalSound==='shutter');
+ if(await page.locator('#fxVolText').textContent()!=='40%')throw Error('Sound volume did not update');
+ await page.locator('#fxMotion').uncheck();await page.locator('#fxSound').uncheck();
+ await page.locator('#settingsDone').click();
  await page.click('#mstart');await page.waitForFunction(()=>!document.getElementById('shoot').disabled,{},{timeout:30000});
  const full=await page.locator('#mview').boundingBox();if(full.height<840||full.width<390)throw Error('Camera does not fill screen '+JSON.stringify(full));if(await page.locator('#cameraControls').isVisible())throw Error('Settings visible initially');await page.locator('#mCameraSettings').click();await page.locator('#cameraControls').waitFor({state:'visible'});await page.locator('#isoRead').click();if(await page.locator('#isoDial').isDisabled())throw Error('Virtual ISO blocked');
  const baseIso=await page.locator('#isoValue').textContent();
@@ -82,17 +88,19 @@ try {
  const chosenIso=await page.locator('#isoValue').textContent();if(chosenIso===baseIso||await page.locator('#mvideo').evaluate(v=>v.style.filter)===beforeGain)throw Error('ISO did not change preview');
  await page.locator('#formats button[data-format="16:9"]').click();await page.locator('#formats button[data-format="4:3"]').click();await page.locator('#mCameraDone').click();if(await page.locator('#cameraControls').isVisible())throw Error('Settings did not close');
  await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===1&&!document.getElementById('develop').disabled,{},{timeout:60000});
+ if(await page.locator('#captureFlash').isVisible()||await page.locator('#windStrip').isVisible())throw Error('Disabled animation still active');
  if(await page.evaluate(()=>window.prosCaptureMs)>700)throw Error('Shutter blocking too long');
  await page.waitForFunction(()=>document.getElementById('mCameraNotice').textContent.startsWith('Кадр сохранён'),{},{timeout:60000});
  const stored=await page.evaluate(()=>new Promise((ok,no)=>{const r=indexedDB.open('prosrochka-film-archive',2);r.onerror=no;r.onsuccess=()=>{let tx=r.result.transaction('drafts'),q=tx.objectStore('drafts').getAll();q.onsuccess=()=>{ok(q.result.find(d=>d.frames.length)?.frames[0]);r.result.close()};q.onerror=no}}));if(String(stored.iso)!==chosenIso||!(stored.isoEV>0)||!(stored.isoGrain>1))throw Error('ISO was not recorded with frame');
  await page.click('#mend');await page.locator('#rollPause').click();await page.waitForFunction(()=>!window.prosCamera.roll&&document.getElementById('draftCount').textContent.includes('(1)'));
  await page.reload();await page.click('#m');await page.waitForFunction(()=>!!window.prosCamera&&!document.getElementById('mstart').disabled,{},{timeout:60000});
+ await page.locator('#msettings').click();if(await page.locator('#fxProfile').inputValue()!=='zenit'||await page.locator('#fxVolume').inputValue()!=='40'||await page.locator('#fxMotion').isChecked()||await page.locator('#fxSound').isChecked())throw Error('Atmosphere settings lost on reload');await page.locator('#fxMotion').check();await page.locator('#settingsDone').click();
  await page.locator('#draftsOpen').click();await page.locator('.draftResume').click();await page.waitForFunction(()=>window.prosCamera.roll?.shot===1&&!document.getElementById('shoot').disabled,{},{timeout:60000});
  if(await page.locator('#isoValue').textContent()!==chosenIso)throw Error('ISO lost on resume');
  await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===2&&!document.getElementById('develop').disabled,{},{timeout:60000});
  console.log('Camera full-screen controls; paused roll persisted across reload and resumed at correct frame');
  
- await page.click('#mend');await page.locator('#rollDevelopNow').click();
+ await page.click('#mend');await page.locator('#rollDevelopNow').click();await page.locator('#darkLab').waitFor({state:'visible'});if(await page.locator('#labPreview').evaluate(c=>c.width)!==160)throw Error('Native lab preview missing');
  await page.waitForFunction(()=>document.getElementById('archiveBody').querySelectorAll('.archiveGrid img').length>0,{},{timeout:300000});
  const dims=await page.locator('#archiveBody .archiveGrid img').first().evaluate(async im=>{await im.decode();return [im.naturalWidth,im.naturalHeight]});if(Math.max(...dims)<640)throw Error('High quality development too small '+dims);
  console.log('M-Film: original high-quality JPEG',dims);
