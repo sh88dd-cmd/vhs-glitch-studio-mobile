@@ -321,6 +321,7 @@ const s = {
   // as the camera stores them (film_gboy.h, film_riso.h, film_grade.h, film_glitch.h, film_vhs.h).
   engine: 0,
   gboy: [0, 1, 7, 3, 2, 1, 0],              // palette, frame, contrast, brightness, edges, dither, resolution
+  printExtra:[45,50,35,100,0,0,25],
   riso: [0, 0, 0, 2, 2, 3, 0, 0, 0],        // inks, separation, screen, noise, register, flaws, paper, style, variant
   grade: GRADE_NEUTRAL.slice(), gradeSlot: 0, hsl: 0,
   glitch: GLITCH_DEFAULTS.slice(),          // the mode, then every mode's rows (film_glitch.h)
@@ -538,7 +539,7 @@ function requestRender() {
       type: 'render', id: renderId, seq: loadedSeq, mode: s.view, look: s.look, text: stampText(),
       settings: { halation: s.halation, bloom: s.bloom, soft: s.soft, grain: s.grain, vignette: s.vignette, leaks: s.leaks,
         toy: s.toy, dust: s.dust, dustDark: DARK_DUST.has(s.look) ? 1 : 0, stamp: s.stamp, seed: s.seed },
-      engine: s.engine, values: [null, s.gboy, s.riso, s.grade, s.glitch, vhsValues()][s.engine] || [], exposure: source.exposure || null,
+      engine: s.engine, extraPrint:s.printExtra.slice(), values: [null, s.gboy, s.riso, s.grade, s.glitch, vhsValues()][s.engine] || [], exposure: source.exposure || null,
     });
   }, 40);
 }
@@ -765,10 +766,10 @@ function buildEngines() {
   segControl(b, 'Edges', ['Off', 'Soft', 'Camera', 'Strong'], () => s.gboy[4], (v) => { s.gboy[4] = v; });
   segControl(b, 'Dither', ['On', 'Off'], () => (s.gboy[5] ? 0 : 1), (v) => { s.gboy[5] = v === 0 ? 1 : 0; });
   // Print: the rows depend on the style, as on the camera.
-  selectControl(p, 'Style', n.styles, () => s.riso[7], (v) => {
-    s.riso[7] = v; s.riso[8] = 0; [s.riso[3], s.riso[4], s.riso[5]] = RISO_STYLE_DEFAULTS[v];
+  selectControl(p, 'Style', ["Ризография", "Шелкография", "Гравюра", "Ксилография", "Ксерокопия", "Комикс", "Текстовый режим", "CMYK — офсет", "Газетная печать", "Точечная гравюра", "Линогравюра", "Литография", "Высокая печать", "Термопечать", "Матричная печать", "Двухцветная печать", "Советский плакат", "Цианотипия", "Ферротипия", "Ван Дейк", "Платина / палладий", "Альбуминовая печать", "Угольная печать", "Фотогравюра", "Гумбихромат"], () => s.riso[7], (v) => {
+    s.riso[7] = v; s.riso[8] = 0; if(v<7)[s.riso[3], s.riso[4], s.riso[5]] = RISO_STYLE_DEFAULTS[v];
   });
-  const riso = (c, when) => { c.when = when; return c; };
+  const riso = (c, when) => { c.when = () => s.riso[7]<7 && when(); return c; };
   riso(selectControl(p, 'Inks', n.inks, () => s.riso[0], (v) => { s.riso[0] = v; }), () => s.riso[7] === 0);
   riso(selectControl(p, 'Palette', () => n.variants[s.riso[7]] || [], () => s.riso[8], (v) => { s.riso[8] = v; }), () => s.riso[7] !== 0);
   riso(segControl(p, 'Separation', n.separation, () => s.riso[1], (v) => { s.riso[1] = v; }), () => s.riso[7] === 0);
@@ -777,6 +778,14 @@ function buildEngines() {
   riso(segControl(p, 'Register', n.register, () => s.riso[4], (v) => { s.riso[4] = v; }), () => s.riso[7] !== 6);
   riso(segControl(p, 'Print flaws', n.flaws, () => s.riso[5], (v) => { s.riso[5] = v; }), () => s.riso[7] !== 6);
   riso(segControl(p, 'Paper', n.paper, () => s.riso[6], (v) => { s.riso[6] = v; }), () => s.riso[7] === 0);
+
+  const ext = (c, when=()=>true) => { c.when=()=>s.riso[7]>=7&&when(); return c; };
+  const ep=(label,i,when=()=>true)=>ext(sliderControl(p,label,0,100,()=>s.printExtra[i],v=>s.printExtra[i]=v),when);
+  ep('Размер растра / фактуры',0,()=>[7,8,9,10,14,16,23,24].includes(s.riso[7]));
+  ep('Контраст',1);ep('Фактура бумаги',2);ep('Интенсивность',3);
+  ext(selectControl(p,'Бумага',['Оригинальная','Белая','Старая','Холодная'],()=>s.printExtra[4],v=>s.printExtra[4]=v));
+  ext(selectControl(p,'Краска',['Оригинальная','Чёрная','Синяя','Красная','Зелёная','Коричневая'],()=>s.printExtra[5],v=>s.printExtra[5]=v),()=>![7,16,24].includes(s.riso[7]));
+  ep('Смещение красок',6,()=>s.riso[7]===7);
   // Grade, in the camera menu's order.
   const range = (f) => n.gradeRange[f];
   const field = (label, f) => sliderControl(r, label, range(f)[0], range(f)[1], () => s.grade[f], (v) => { s.grade[f] = v; });
@@ -832,6 +841,7 @@ function syncEngine() {
 }
 function engineSummary() {
   if (s.engine === 1) return `ZRNOBOY ${names.palettes[s.gboy[0]]} · ${names.frames[s.gboy[1]]}`;
+  if(s.engine===2&&s.riso[7]>=7)return 'ПЕЧАТЬ '+(["CMYK — офсет", "Газетная печать", "Точечная гравюра", "Линогравюра", "Литография", "Высокая печать", "Термопечать", "Матричная печать", "Двухцветная печать", "Советский плакат", "Цианотипия", "Ферротипия", "Ван Дейк", "Платина / палладий", "Альбуминовая печать", "Угольная печать", "Фотогравюра", "Гумбихромат"])[s.riso[7]-7];
   if (s.engine === 2) return `PRINT ${names.styles[s.riso[7]]}` + (s.riso[7] ? ` · ${(names.variants[s.riso[7]] || [])[s.riso[8]] || ''}` : ` · ${names.inks[s.riso[0]]}`);
   if (s.engine === 4) return `GLITCH ${names.glitch[0][s.glitch[0]]}`;
   if (s.engine === 5) return `VHS ${names.vhsTapes[s.vhs[0]]} · ${names.vhsSpeeds[s.vhs[1]]} · ${names.vhsColours[s.vhs[2]]}`;
