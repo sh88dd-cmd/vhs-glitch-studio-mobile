@@ -17,6 +17,7 @@ if mode=='prepare':
         name=name[:23]
         stock={k:f[k] for k in ('iso','kind','balance','ev','sat','contrast','pivot','black','white','hues','halation','hal_thr','hal_tint','grain','grain_size')}
         if 'mono' in f:stock['mono']=f['mono']
+        if f.get('slide'):stock['slide']=True
         stock.update(name=brand+' '+name,short=key)
         extra[key]=stock
     s+='\n# Prosrochka artistic extensions, not paired-scan measurements.\nFILMS.update('+repr(extra)+')\n'
@@ -42,7 +43,7 @@ elif mode=='samples':
     sys.path.insert(0,str(tools))
     import gentables
     keys=gentables.shelf()
-    assert len(keys)==93,len(keys)
+    assert len(keys)==148,len(keys)
     # All extensions have real native LUT files, checked by gentables at build.
     for i,k in enumerate(keys):
         assert gentables.check(tables/f'LOOK{i:02d}.LUT',k) is None,k
@@ -69,9 +70,9 @@ elif mode=='samples':
             if f['shelf']!=name:continue
             items.append(dict(key=f['key'],name=f['name'],iso=f.get('displayISO',str(f['iso'])),process=f['process'],desc=f['desc'],state='style',state_en='Artistic emulation; not measured against paired film scans',extra=True))
         catalog.append(dict(shelf=name,films=items))
-    assert sum(len(g['films']) for g in catalog)==93
+    assert sum(len(g['films']) for g in catalog)==148
     (out/'films.json').write_text(json.dumps(catalog,ensure_ascii=False,indent=1))
     (out/'extra-films.json').write_text(json.dumps(profiles,ensure_ascii=False,indent=1))
-    assert len({hashlib.sha256((photos/(f['key']+'.jpg')).read_bytes()).digest() for f in profiles})==25
-    print('93 validated tables and 25 distinct native-developer samples')
+    assert len({hashlib.sha256((photos/(f['key']+'.jpg')).read_bytes()).digest() for f in profiles})==80
+    print('148 validated tables and 80 distinct native-developer samples')
 else:raise ValueError(mode)

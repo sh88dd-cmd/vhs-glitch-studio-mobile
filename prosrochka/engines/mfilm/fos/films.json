@@ -968,5 +968,615 @@
     "extra": true
    }
   ]
+ },
+ {
+  "shelf": "Harman",
+  "films": [
+   {
+    "key": "phoenix200",
+    "name": "Harman Phoenix 200",
+    "iso": "200",
+    "process": "C-41",
+    "desc": "Плотный контраст, красно-оранжевые света",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "phoenixii200",
+    "name": "Harman Phoenix II 200",
+    "iso": "200",
+    "process": "C-41",
+    "desc": "Более ровные полутона и естественные цвета",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "harmanred125",
+    "name": "Harman Red 125",
+    "iso": "125",
+    "process": "C-41",
+    "desc": "Красно-оранжевая redscale-палитра",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   }
+  ]
+ },
+ {
+  "shelf": "ADOX",
+  "films": [
+   {
+    "key": "adoxmission",
+    "name": "ADOX Color Mission 200",
+    "iso": "200",
+    "process": "C-41",
+    "desc": "Мягкие цвета, розоватые света",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "adoxhr50",
+    "name": "ADOX HR-50",
+    "iso": "50",
+    "process": "B&W",
+    "desc": "Очень мелкое зерно, высокий микроконтраст",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "adoxchs100",
+    "name": "ADOX CHS 100 II",
+    "iso": "100",
+    "process": "B&W",
+    "desc": "Традиционная серебряная тональность",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   }
+  ]
+ },
+ {
+  "shelf": "Редкие цветные",
+  "films": [
+   {
+    "key": "santacolor100",
+    "name": "SantaColor 100",
+    "iso": "100",
+    "process": "C-41",
+    "desc": "Чистые красные и зелёные оттенки",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "washix100",
+    "name": "Film Washi X 100",
+    "iso": "100",
+    "process": "C-41",
+    "desc": "Необычная ретро-палитра",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "elektra100",
+    "name": "Flic Elektra 100",
+    "iso": "100",
+    "process": "C-41",
+    "desc": "Чистые цвета аэрофотоплёнки",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "ektachromee100",
+    "name": "Kodak Ektachrome E100",
+    "iso": "100",
+    "process": "E-6",
+    "desc": "Чистая слайдовая цветопередача",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   }
+  ]
+ },
+ {
+  "shelf": "Foma",
+  "films": [
+   {
+    "key": "fomapan100",
+    "name": "Foma Fomapan 100",
+    "iso": "100",
+    "process": "B&W",
+    "desc": "Классическое чёрно-белое зерно",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "fomapan200",
+    "name": "Foma Fomapan 200",
+    "iso": "200",
+    "process": "B&W",
+    "desc": "Мягкие полутона и умеренный контраст",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "fomapan400",
+    "name": "Foma Fomapan 400",
+    "iso": "400",
+    "process": "B&W",
+    "desc": "Выраженное зерно и контраст",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "retropan320",
+    "name": "Foma Retropan 320 Soft",
+    "iso": "320",
+    "process": "B&W",
+    "desc": "Мягкий ретро-монохром",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   }
+  ]
+ },
+ {
+  "shelf": "Ferrania",
+  "films": [
+   {
+    "key": "ferraniap30",
+    "name": "Ferrania P30",
+    "iso": "80",
+    "process": "B&W",
+    "desc": "Глубокий чёрный и яркие света",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "ferraniap33",
+    "name": "Ferrania P33",
+    "iso": "160",
+    "process": "B&W",
+    "desc": "Чёткий итальянский монохром",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   }
+  ]
+ },
+ {
+  "shelf": "Редкие чёрно-белые",
+  "films": [
+   {
+    "key": "bergger400",
+    "name": "Bergger Pancro 400",
+    "iso": "400",
+    "process": "B&W",
+    "desc": "Длинная тональная шкала и классическое зерно",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   }
+  ]
+ },
+ {
+  "shelf": "Kentmere",
+  "films": [
+   {
+    "key": "kentmere100",
+    "name": "Kentmere Pan 100",
+    "iso": "100",
+    "process": "B&W",
+    "desc": "Умеренный контраст, мелкое зерно",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "kentmere200",
+    "name": "Kentmere Pan 200",
+    "iso": "200",
+    "process": "B&W",
+    "desc": "Чёткие полутона, выразительный контраст",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "kentmere400",
+    "name": "Kentmere Pan 400",
+    "iso": "400",
+    "process": "B&W",
+    "desc": "Гибкая тональная шкала, заметное зерно",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   }
+  ]
+ },
+ {
+  "shelf": "Ilford",
+  "films": [
+   {
+    "key": "ilfordsfx200",
+    "name": "Ilford SFX 200",
+    "iso": "200",
+    "process": "B&W",
+    "desc": "Расширенная красная чувствительность — имитация",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "ilfordortho80",
+    "name": "Ilford Ortho Plus 80",
+    "iso": "80",
+    "process": "B&W",
+    "desc": "Ортохроматическая передача: красные предметы темнее",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   }
+  ]
+ },
+ {
+  "shelf": "ORWO",
+  "films": [
+   {
+    "key": "orwonc500",
+    "name": "ORWO Wolfen NC500",
+    "iso": "500",
+    "process": "C-41",
+    "desc": "Приглушённый киноцвет и крупное зерно",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "orwonc400",
+    "name": "ORWO Wolfen NC400",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Зеленоватые тени и выразительные цвета",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "orwonc200",
+    "name": "ORWO Wolfen NC200",
+    "iso": "200",
+    "process": "C-41",
+    "desc": "Спокойная винтажная палитра",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "orwoun54",
+    "name": "ORWO UN54",
+    "iso": "100",
+    "process": "B&W",
+    "desc": "Панхроматическая киноплёнка",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "orwonp100",
+    "name": "ORWO Wolfen NP100",
+    "iso": "100",
+    "process": "B&W",
+    "desc": "Мелкое зерно и чистая тональность",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "orwop400",
+    "name": "ORWO Wolfen P400",
+    "iso": "400",
+    "process": "B&W",
+    "desc": "Контрастная уличная чёрно-белая",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   }
+  ]
+ },
+ {
+  "shelf": "Fujifilm ETERNA",
+  "films": [
+   {
+    "key": "eterna250d",
+    "name": "Fujifilm ETERNA 250D",
+    "iso": "250",
+    "process": "ECN-2",
+    "desc": "Мягкий дневной киноцвет",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "eterna500t",
+    "name": "Fujifilm ETERNA 500T",
+    "iso": "500",
+    "process": "ECN-2",
+    "desc": "Ночная кинопалитра, баланс 3200 K",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "etvivid250d",
+    "name": "Fujifilm ETERNA Vivid 250D",
+    "iso": "250",
+    "process": "ECN-2",
+    "desc": "Насыщенная дневная киноплёнка",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "eterna250t",
+    "name": "Fujifilm ETERNA 250T",
+    "iso": "250",
+    "process": "ECN-2",
+    "desc": "Киноцвет под искусственный свет",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "eterna400t",
+    "name": "Fujifilm ETERNA 400T",
+    "iso": "400",
+    "process": "ECN-2",
+    "desc": "Мягкий контраст при слабом свете",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "etvivid160t",
+    "name": "Fujifilm ETERNA Vivid 160T",
+    "iso": "160",
+    "process": "ECN-2",
+    "desc": "Насыщенная контрастная киноплёнка",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "etvivid500t",
+    "name": "Fujifilm ETERNA Vivid 500T",
+    "iso": "500",
+    "process": "ECN-2",
+    "desc": "Выразительный ночной киноцвет",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   }
+  ]
+ },
+ {
+  "shelf": "СССР",
+  "films": [
+   {
+    "key": "svemads4",
+    "name": "Svema DS-4",
+    "iso": "50",
+    "process": "C-41",
+    "desc": "Винтажная цветная негативная палитра",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "svemaco90",
+    "name": "Svema CO-90L",
+    "iso": "90",
+    "process": "REV",
+    "desc": "Винтажный цвет советских слайдов",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "svemafoto64",
+    "name": "Svema Foto-64",
+    "iso": "64",
+    "process": "B&W",
+    "desc": "Классическая советская фотоплёнка",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "svemafoto32",
+    "name": "Svema Foto-32",
+    "iso": "32",
+    "process": "B&W",
+    "desc": "Мелкое зерно и плотный контраст",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "svemafoto125",
+    "name": "Svema Foto-125",
+    "iso": "125",
+    "process": "B&W",
+    "desc": "Мягкие полутона и классическая фактура",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "svemafoto250",
+    "name": "Svema Foto-250",
+    "iso": "250",
+    "process": "B&W",
+    "desc": "Заметное зерно и глубокие тени",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "tasmafn64",
+    "name": "Tasma FN-64",
+    "iso": "64",
+    "process": "B&W",
+    "desc": "Контрастная советская негативная плёнка",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "tasmafn125",
+    "name": "Tasma FN-125",
+    "iso": "125",
+    "process": "B&W",
+    "desc": "Классический репортажный монохром",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   }
+  ]
+ },
+ {
+  "shelf": "AGFA Vintage",
+  "films": [
+   {
+    "key": "agfaultra50",
+    "name": "Agfa Ultra 50",
+    "iso": "50",
+    "process": "C-41",
+    "desc": "Очень насыщенные цвета и глубокие тени",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "agfaportra160",
+    "name": "Agfa Portrait 160",
+    "iso": "160",
+    "process": "C-41",
+    "desc": "Мягкая портретная палитра",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "agfaoptima100",
+    "name": "Agfa Optima 100",
+    "iso": "100",
+    "process": "C-41",
+    "desc": "Чистая классическая цветопередача",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "agfascala200",
+    "name": "Agfa Scala 200x",
+    "iso": "200",
+    "process": "B&W",
+    "desc": "Контрастный чёрно-белый слайд",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "agfaoptima200",
+    "name": "Agfa Optima 200",
+    "iso": "200",
+    "process": "C-41",
+    "desc": "Тёплый цвет и умеренное зерно",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "agfaoptima400",
+    "name": "Agfa Optima 400",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Выразительный цвет при слабом свете",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "agfavista100",
+    "name": "Agfa Vista 100",
+    "iso": "100",
+    "process": "C-41",
+    "desc": "Яркие тёплые любительские цвета",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "agfavista400",
+    "name": "Agfa Vista 400",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Насыщенные красные и выраженное зерно",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "agfavista800",
+    "name": "Agfa Vista 800",
+    "iso": "800",
+    "process": "C-41",
+    "desc": "Высокая чувствительность и винтажное зерно",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "agfahdc100",
+    "name": "Agfa HDC Plus 100",
+    "iso": "100",
+    "process": "C-41",
+    "desc": "Тёплая повседневная палитра",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "agfahdc200",
+    "name": "Agfa HDC Plus 200",
+    "iso": "200",
+    "process": "C-41",
+    "desc": "Мягкие света и золотистый оттенок",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   },
+   {
+    "key": "agfahdc400",
+    "name": "Agfa HDC Plus 400",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Винтажная цветная фотография",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true
+   }
+  ]
  }
 ]
