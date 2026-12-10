@@ -18,6 +18,8 @@ try {
  const z=await page.evaluate(async()=>{let w=document.getElementById('zrno').contentWindow;return new Promise(ok=>w.prosSave(b=>ok(b?.size)))});
  if(!z||z<1000)throw Error('ZRNO JPEG failed');
  const frame=page.frameLocator('#zrno');
+ const compact=await page.evaluate(()=>{let d=document.getElementById('zrno').contentDocument;let rect=q=>d.querySelector(q).getBoundingClientRect();return {outer:document.getElementById('topNav').getBoundingClientRect().height,toolbar:rect('.toolbar').height,button:rect('#view button').height,engine:rect('#engine').height,stage:rect('#stage').height,compact:document.body.classList.contains('zphoto')}});
+ if(!compact.compact||compact.outer>38||compact.toolbar>38||compact.button>32||compact.engine>38||compact.stage<250)throw Error('Compact portrait layout failed '+JSON.stringify(compact));console.log('Compact photo layout',JSON.stringify(compact));
  if(await page.locator('#zthumbs button').count()!==2)throw Error('Missing thumbnails');
  await frame.locator('#view button').nth(2).click();await frame.locator('#engine button').nth(5).click();await page.waitForTimeout(1000);if(await frame.locator('#view button').first().getAttribute('aria-pressed')!=='true')throw Error('VHS switch retained bypass mode');await frame.locator('#engine button').first().click();
  await frame.locator('#canvas').dblclick();
@@ -63,6 +65,7 @@ try {
    const b64=await page.evaluate(([w,h])=>{let c=document.createElement('canvas');c.width=w;c.height=h;let g=c.getContext('2d'),grad=g.createLinearGradient(0,0,w,h);grad.addColorStop(0,'#e74822');grad.addColorStop(.5,'#91ba37');grad.addColorStop(1,'#3151d3');g.fillStyle=grad;g.fillRect(0,0,w,h);g.fillStyle='#222';g.fillRect(w*.18,h*.23,w*.45,h*.46);return c.toDataURL('image/png').split(',')[1]},[w,h]);
    await page.locator('#file').setInputFiles({name:'phone-'+w+'x'+h+'.png',mimeType:'image/png',buffer:Buffer.from(b64,'base64')});
    await page.waitForFunction(()=>!document.getElementById('zsave').disabled,{},{timeout:180000});
+   const layout=await frame.locator('#canvas').evaluate(c=>{let v=c.getBoundingClientRect(),s=document.querySelector('#stage').getBoundingClientRect(),t=document.querySelector('.toolbar').getBoundingClientRect();return {canvasH:v.height,canvasW:v.width,stageH:s.height,stageW:s.width,toolbar:t.height,ratio:c.width/c.height}});if(layout.toolbar>38||layout.canvasH>layout.stageH+1||layout.canvasW>layout.stageW+1||Math.abs(layout.canvasW/layout.canvasH-layout.ratio)>.025)throw Error('Photo sizing '+JSON.stringify(layout));
    const engines=w===2372?[2,4,5]:[0,1,2,3,4,5];
    const signatures=new Map();
    for(const k of engines){

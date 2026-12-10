@@ -8,7 +8,7 @@ const toolbar=document.querySelector('.toolbar'),stage=document.getElementById('
 function result(){im.hidden=true;b.setAttribute('aria-pressed','false');b.textContent='Оригинал'}
 b.onclick=()=>{if(!im.hidden){result();return}let src=window.parent.document.getElementById('original');if(!src||src.hidden||!src.src)return;im.src=src.src;im.hidden=false;b.setAttribute('aria-pressed','true');b.textContent='Результат'};
 document.querySelector('aside').addEventListener('input',result,true);document.querySelector('aside').addEventListener('click',e=>{if(e.target.closest('button,select'))result()},true);document.querySelector('#view').addEventListener('click',result,true);
-const previous=window.prosLoad;window.prosLoad=async c=>{result();return previous(c)};
+const previous=window.prosLoad;window.prosLoad=async c=>{result();document.body.classList.add('pros-photo');requestAnimationFrame(()=>sizeCanvas());return previous(c)};
 
 const full=document.createElement('button');full.id='pros-full';full.type='button';full.textContent='⛶';full.setAttribute('aria-label','Фото на весь экран');toolbar.append(full);
 const zoom=document.createElement('label');zoom.id='pros-zoom';zoom.innerHTML='<span>Масштаб</span><input type="range" min="1" max="2.5" step="0.05" value="1" aria-label="Масштаб фото"><output>1×</output>';toolbar.append(zoom);
