@@ -698,5 +698,360 @@
     "state_th": "ลุคของ M-Film เอง · ไม่ได้แทนฟิล์มจริงตัวใด"
    }
   ]
+ },
+ {
+  "shelf": "Lomography",
+  "films": [
+   {
+    "key": "lcpurple",
+    "name": "Lomography LomoChrome Purple",
+    "iso": "100–400",
+    "process": "C-41",
+    "desc": "Зелень уходит в пурпур, синие тона — в бирюзу.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "lcturquoise",
+    "name": "Lomography LomoChrome Turquoise",
+    "iso": "100–400",
+    "process": "C-41",
+    "desc": "Бирюзовая кожа, золотистое небо, необычная передача цвета.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "lcmetropolis",
+    "name": "Lomography LomoChrome Metropolis",
+    "iso": "100–400",
+    "process": "C-41",
+    "desc": "Приглушённый городской цвет, плотный контраст и зелёные тени.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "lccolor92",
+    "name": "Lomography LomoChrome Color '92",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Палитра 90-х, мягкие света и заметное зерно.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "lcsunkissed",
+    "name": "Lomography LomoChrome Color '92 Sun-kissed",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Тёплый солнечный вариант Color ’92.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "lcclassicolor",
+    "name": "Lomography LomoChrome Classicolor",
+    "iso": "200",
+    "process": "C-41",
+    "desc": "Классическая насыщенная цветная плёнка.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "lomocn100",
+    "name": "Lomography Color Negative 100",
+    "iso": "100",
+    "process": "C-41",
+    "desc": "Чистые дневные цвета и мелкое зерно.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "lomocn400",
+    "name": "Lomography Color Negative 400",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Универсальная насыщенная любительская плёнка.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "lomocn800",
+    "name": "Lomography Color Negative 800",
+    "iso": "800",
+    "process": "C-41",
+    "desc": "Высокая чувствительность и крупное цветное зерно.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "berlinkino",
+    "name": "Lomography Berlin Kino 400",
+    "iso": "400",
+    "process": "B&W",
+    "desc": "Монохром с характером старого кино.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "potsdamkino",
+    "name": "Lomography Potsdam Kino 100",
+    "iso": "100",
+    "process": "B&W",
+    "desc": "Чёткая мелкозернистая киноплёнка.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "fantomekino",
+    "name": "Lomography Fantome Kino 8",
+    "iso": "8",
+    "process": "B&W",
+    "desc": "Жёсткий контраст, глубокий чёрный.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "babylonkino",
+    "name": "Lomography Babylon Kino 13",
+    "iso": "13",
+    "process": "B&W",
+    "desc": "Мягкие полутона и мелкое зерно.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "earlgrey",
+    "name": "Lomography Earl Grey 100",
+    "iso": "100",
+    "process": "B&W",
+    "desc": "Классическое чёрно-белое изображение.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "ladygrey",
+    "name": "Lomography Lady Grey 400",
+    "iso": "400",
+    "process": "B&W",
+    "desc": "Контрастное зернистое чёрно-белое фото.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   }
+  ]
+ },
+ {
+  "shelf": "Kodak",
+  "films": [
+   {
+    "key": "ultramax400",
+    "name": "Kodak UltraMax 400",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Яркий повседневный цвет Kodak.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "colorplus200",
+    "name": "Kodak ColorPlus 200",
+    "iso": "200",
+    "process": "C-41",
+    "desc": "Тёплые тона и мягкий контраст.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "proimage100",
+    "name": "Kodak Pro Image 100",
+    "iso": "100",
+    "process": "C-41",
+    "desc": "Естественная кожа и чистый дневной цвет.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   }
+  ]
+ },
+ {
+  "shelf": "Kodak Vision3",
+  "films": [
+   {
+    "key": "vision50d",
+    "name": "Kodak Vision3 50D",
+    "iso": "50",
+    "process": "ECN-2",
+    "desc": "Дневная киноплёнка, очень мелкое зерно.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "vision250d",
+    "name": "Kodak Vision3 250D",
+    "iso": "250",
+    "process": "ECN-2",
+    "desc": "Дневная киноплёнка с мягкими светами.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "vision200t",
+    "name": "Kodak Vision3 200T",
+    "iso": "200",
+    "process": "ECN-2",
+    "desc": "Киноплёнка под лампы, баланс 3200 K.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "vision500t",
+    "name": "Kodak Vision3 500T",
+    "iso": "500",
+    "process": "ECN-2",
+    "desc": "Ночная киноплёнка, мягкие света и холодный оттенок.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   }
+  ]
+ },
+ {
+  "shelf": "CineStill",
+  "films": [
+   {
+    "key": "cinestill50d",
+    "name": "CineStill 50D",
+    "iso": "50",
+    "process": "C-41",
+    "desc": "Дневная киноплёнка с красным ореолом.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "cinestill400d",
+    "name": "CineStill 400D",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Дневной киноцвет и выраженный ореол светов.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   },
+   {
+    "key": "cinestillbwxx",
+    "name": "CineStill BwXX",
+    "iso": "250D / 200T",
+    "process": "B&W",
+    "desc": "Чёрно-белая киноплёнка Double-X.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": false
+   }
+  ]
+ },
+ {
+  "shelf": "Revolog",
+  "films": [
+   {
+    "key": "revkolor",
+    "name": "Revolog Kolor",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Цветовые переливы по всему кадру.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": true
+   },
+   {
+    "key": "revtesla",
+    "name": "Revolog Tesla 1",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Световые разряды на эмульсии.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": true
+   },
+   {
+    "key": "revtexture",
+    "name": "Revolog Texture",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Неровная текстура эмульсии.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": true
+   },
+   {
+    "key": "revstreak",
+    "name": "Revolog Streak",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Винтажные полосы и следы на плёнке.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": true
+   },
+   {
+    "key": "revrasp",
+    "name": "Revolog Rasp",
+    "iso": "400",
+    "process": "C-41",
+    "desc": "Цветные линии и следы по кадру.",
+    "state": "style",
+    "state_en": "Artistic emulation; not measured against paired film scans",
+    "extra": true,
+    "overlay": true
+   }
+  ]
  }
 ]
