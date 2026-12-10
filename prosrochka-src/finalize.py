@@ -28,6 +28,8 @@ s=s.replace('</script>\n</body>',bridge+'</script>\n</body>',1)
 s=re.sub(r'<link[^>]+(?:fonts\.googleapis\.com|fonts\.gstatic\.com)[^>]*>\s*','',s)
 s=s.replace('</head>','<link rel="stylesheet" href="mobile-v07.css"></head>',1)
 s=s.replace('</body>','<script src="mobile-v07.js"></script></body>',1)
+s=re.sub(r'function sizeCanvas\(\) \{[\s\S]*?\n\}\n(?=// The loader)',"function sizeCanvas() {\n  const pad=6;\n  const fit=Math.max(0.01,Math.min((stage.clientWidth-pad)/canvas.width,(stage.clientHeight-pad)/canvas.height,1));\n  const scale=Math.min(1,fit*(window.prosPreviewZoom||1));\n  canvas.style.width=Math.max(1,Math.round(canvas.width*scale))+'px';\n  canvas.style.height=Math.max(1,Math.round(canvas.height*scale))+'px';\n  sizeLoading();\n}\n",s,count=1)
+assert 'window.prosPreviewZoom' in s
 z.write_text(s)
 for name in ('mobile-v07.css','mobile-v07.js'):
  (z.parent/name).write_bytes((Path('prosrochka-src')/name).read_bytes())

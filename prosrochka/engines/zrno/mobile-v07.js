@@ -9,4 +9,17 @@ function result(){im.hidden=true;b.setAttribute('aria-pressed','false');b.textCo
 b.onclick=()=>{if(!im.hidden){result();return}let src=window.parent.document.getElementById('original');if(!src||src.hidden||!src.src)return;im.src=src.src;im.hidden=false;b.setAttribute('aria-pressed','true');b.textContent='Результат'};
 document.querySelector('aside').addEventListener('input',result,true);document.querySelector('aside').addEventListener('click',e=>{if(e.target.closest('button,select'))result()},true);document.querySelector('#view').addEventListener('click',result,true);
 const previous=window.prosLoad;window.prosLoad=async c=>{result();return previous(c)};
+
+const full=document.createElement('button');full.id='pros-full';full.type='button';full.textContent='⛶';full.setAttribute('aria-label','Фото на весь экран');toolbar.append(full);
+const zoom=document.createElement('label');zoom.id='pros-zoom';zoom.innerHTML='<span>Масштаб</span><input type="range" min="1" max="2.5" step="0.05" value="1" aria-label="Масштаб фото"><output>1×</output>';toolbar.append(zoom);
+const slider=zoom.querySelector('input'),readout=zoom.querySelector('output'),app=document.querySelector('.app');
+window.prosPreviewZoom=1;
+function scaleTo(v,center=true){window.prosPreviewZoom=+v;slider.value=String(v);readout.value=(+v).toFixed(2).replace(/0+$/,'').replace(/\.$/,'')+'×';stage.classList.toggle('zoomed',+v>1);sizeCanvas();if(center)requestAnimationFrame(()=>{stage.scrollLeft=Math.max(0,(stage.scrollWidth-stage.clientWidth)/2);stage.scrollTop=Math.max(0,(stage.scrollHeight-stage.clientHeight)/2)})}
+function fullView(on){app.classList.toggle('pros-full',on);try{window.parent.document.body.classList.toggle('pros-full',on)}catch(e){}full.textContent=on?'✕':'⛶';full.setAttribute('aria-label',on?'Закрыть полный экран':'Фото на весь экран');scaleTo(1);requestAnimationFrame(()=>sizeCanvas())}
+full.onclick=()=>fullView(!app.classList.contains('pros-full'));
+slider.oninput=()=>{if(!im.hidden)result();scaleTo(slider.value)};
+stage.addEventListener('click',e=>{if(e.target!==canvas)return;e.stopImmediatePropagation();e.preventDefault();if(!app.classList.contains('pros-full'))fullView(true)},true);
+b.addEventListener('click',()=>scaleTo(1));
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&app.classList.contains('pros-full'))fullView(false)});
+
 })();

@@ -19,3 +19,24 @@ aside .seg button{min-height:34px!important;font-size:12px!important}
 aside .row{grid-template-columns:minmax(90px,31%) minmax(0,1fr)!important;gap:6px}
 aside .note{font-size:12px!important;margin:4px 0}
 #badge{font-size:10px!important;max-width:95%;bottom:3px!important}
+
+/* Large image, a separate settings scroller, and an optional full-screen view. */
+.app>main{flex:0 0 70%!important;min-height:0!important}
+.app>aside{min-height:115px;padding:7px!important}
+.toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;gap:3px!important;padding:3px!important}
+.toolbar #view{min-width:0!important}
+.toolbar #view button{font-size:10px!important;white-space:normal;line-height:1.05;min-height:29px!important}
+#pros-original,#pros-full{min-height:29px;padding:4px 6px;font-size:11px;white-space:nowrap}
+#pros-full{background:#ffe100;color:#111;font-weight:bold;border:0;border-radius:6px}
+#pros-zoom{display:none;grid-column:1/-1;align-items:center;gap:7px;color:white;font-size:11px;padding:1px 5px}
+#pros-zoom input{flex:1;min-width:0;accent-color:#ffe100}
+#pros-zoom output{min-width:34px;text-align:right}
+.app.pros-full>main{flex:1 1 100%!important;border-bottom:0}
+.app.pros-full>aside{display:none!important}
+.app.pros-full #pros-zoom{display:flex}
+#stage{touch-action:pan-x pan-y;overscroll-behavior:contain}
+#stage.zoomed{display:block;overflow:auto;-webkit-overflow-scrolling:touch}
+#stage.zoomed canvas{margin:0 auto!important;max-width:none;max-height:none}
+#badge{display:none!important}
+#pros-original-image{object-fit:contain}
+@media(max-height:350px){.app>main{flex-basis:65%!important}.app>aside{min-height:70px}}

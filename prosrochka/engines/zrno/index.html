@@ -458,14 +458,11 @@ const canvas = $('canvas'), ctx = canvas.getContext('2d'), stage = $('stage');
 // by whichever of width or height runs out first (portrait or landscape).
 // 100%: one image pixel per screen pixel.
 function sizeCanvas() {
-  let scale = 1;
-  if (s.zoom === 0) {
-    const pad = 32;
-    scale = Math.min((stage.clientWidth - pad) / canvas.width, (stage.clientHeight - pad) / canvas.height, 1);
-    scale = Math.max(scale, 0.01);
-  }
-  canvas.style.width = Math.round(canvas.width * scale) + 'px';
-  canvas.style.height = Math.round(canvas.height * scale) + 'px';
+  const pad=6;
+  const fit=Math.max(0.01,Math.min((stage.clientWidth-pad)/canvas.width,(stage.clientHeight-pad)/canvas.height,1));
+  const scale=Math.min(1,fit*(window.prosPreviewZoom||1));
+  canvas.style.width=Math.max(1,Math.round(canvas.width*scale))+'px';
+  canvas.style.height=Math.max(1,Math.round(canvas.height*scale))+'px';
   sizeLoading();
 }
 // The loader is always the fitted size of a G12 frame.
