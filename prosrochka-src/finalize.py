@@ -34,6 +34,8 @@ s=s.replace("segmented($('engine'), ENGINES, 'engine', requestRender);","segment
 s=s.replace("function setStatus(text, bad) { $('status').textContent = text; $('status').classList.toggle('bad', !!bad); }","function setStatus(text, bad) { $('status').textContent = text; $('status').classList.toggle('bad', !!bad); try{window.parent.prosZStatus?.(text,bad)}catch(e){} }")
 s=s.replace("shownSeq = m.seq;\n    if (loading","shownSeq = m.seq;\n    if(m.seq===loadSeq&&m.id===renderId&&!renderTimer){try{window.parent.prosZThumb?.(canvas)}catch(e){}}\n    if (loading")
 z.write_text(s)
+from zrno_mobile_fix import apply
+apply(z)
 for name in ('mobile-v07.css','mobile-v07.js'):
  (z.parent/name).write_bytes((Path('prosrochka-src')/name).read_bytes())
 # Preserve upstream licensing, no footer in phone interface.

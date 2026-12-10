@@ -18,6 +18,27 @@ try {
  await frame.locator('#pros-full').click();await frame.locator('#pros-full').click();
  await page.click('#zbatch');await page.waitForFunction(()=>document.getElementById('batchFiles').children.length===2&&!document.getElementById('zbatch').disabled,{},{timeout:180000});
  console.log('ZRNO: 2 files processed, JPEGs available, explicit zoom only');
+ // Reproduce incompatible camera-sized inputs, including the reported Print failure.
+ for(const [w,h] of [[1202,1601],[1601,1202],[2372,4216]]){
+   const b64=await page.evaluate(([w,h])=>{let c=document.createElement('canvas');c.width=w;c.height=h;let g=c.getContext('2d'),grad=g.createLinearGradient(0,0,w,h);grad.addColorStop(0,'#e74822');grad.addColorStop(.5,'#91ba37');grad.addColorStop(1,'#3151d3');g.fillStyle=grad;g.fillRect(0,0,w,h);g.fillStyle='#222';g.fillRect(w*.18,h*.23,w*.45,h*.46);return c.toDataURL('image/png').split(',')[1]},[w,h]);
+   await page.locator('#file').setInputFiles({name:'phone-'+w+'x'+h+'.png',mimeType:'image/png',buffer:Buffer.from(b64,'base64')});
+   await page.waitForFunction(()=>!document.getElementById('zsave').disabled,{},{timeout:180000});
+   const engines=w===2372?[2,4,5]:[0,1,2,3,4,5];
+   const signatures=new Map();
+   for(const k of engines){
+     await frame.locator('#engine button').nth(k).click();
+     await page.waitForFunction(k=>{const s=document.getElementById('zrno').contentWindow.prosRenderState;return s?.state==='ready'&&s.engine===k&&!document.getElementById('zsave').disabled},k,{timeout:180000});
+     const result=await page.evaluate(()=>{let d=document.getElementById('zrno').contentDocument,c=d.getElementById('canvas'),t=d.createElement('canvas');t.width=t.height=48;t.getContext('2d').drawImage(c,0,0,48,48);return {w:c.width,h:c.height,pixels:t.toDataURL(),bad:[...d.querySelectorAll('aside label')].some(l=>/^(Резкость|Цвет ореола|Sharpening|Halation colour)$/.test(l.textContent.trim()))}});
+     if(result.w%4||result.h%2||result.w>3744||result.h>4096||result.bad)throw Error('Invalid aligned dimensions or camera-only control '+JSON.stringify({w:result.w,h:result.h,bad:result.bad}));
+     signatures.set(k,result.pixels);
+     console.log('ZRNO engine',k,'input',w,h,'output',result.w,result.h,'rendered');
+   }
+   if(signatures.get(2)===signatures.get(5))throw Error('Print and VHS identical output');
+   if(signatures.has(0)&&signatures.get(2)===signatures.get(0))throw Error('Print did not change pixels');
+ }
+ await frame.locator('#engine button').first().click();
+ await page.waitForFunction(()=>!document.getElementById('zsave').disabled,{},{timeout:180000});
+
  await page.click('#zopen');await page.waitForFunction(()=>!document.getElementById('zshoot').disabled,{},{timeout:30000});
  await page.click('#zshoot');await page.waitForFunction(()=>!document.getElementById('zsave').disabled,{},{timeout:120000});
  console.log('ZRNO: separate camera captured and processed');
