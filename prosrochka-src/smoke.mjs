@@ -19,13 +19,15 @@ try {
  await page.click('#zopen');await page.waitForFunction(()=>!document.getElementById('zshoot').disabled,{},{timeout:30000});
  await page.click('#zshoot');await page.waitForFunction(()=>!document.getElementById('zsave').disabled,{},{timeout:120000});
  console.log('ZRNO: separate camera captured and processed');
- await page.click('#m');await page.waitForFunction(()=>!!window.prosCamera&&!document.getElementById('loadroll').disabled&&document.getElementById('mvideo').videoWidth>0,{},{timeout:60000});
+ await page.click('#m');await page.waitForFunction(()=>!!window.prosCamera&&!document.getElementById('loadroll').disabled,{},{timeout:60000});
+ if(await page.locator('#mcamera').isVisible())throw Error('Camera opened before explicit start');
+ const g=await page.evaluate(()=>({w:document.getElementById('mpanel').clientWidth,scroll:document.getElementById('mpanel').scrollWidth,can:document.getElementById('cans').getContext('2d').getImageData(0,0,720,480).data.some(x=>x!==0)}));if(g.scroll>g.w+1||!g.can)throw Error('Film shelf layout or original canister render failed '+JSON.stringify(g));
  if(await page.locator('#ztop').isVisible())throw Error('Gallery visible in M-Film');
  if(await page.locator('#film option').count()<68)throw Error('Film catalog incomplete');
- await page.click('#loadroll');await page.waitForFunction(()=>!document.getElementById('shoot').disabled,{},{timeout:30000});
+ await page.click('#loadroll');await page.click('#mstart');await page.waitForFunction(()=>!document.getElementById('shoot').disabled,{},{timeout:30000});
  await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===1&&!document.getElementById('develop').disabled,{},{timeout:30000});
  await page.evaluate(()=>{document.getElementById('msize').value='0'});
- page.once('dialog',d=>d.accept());await page.click('#develop');
+ page.once('dialog',d=>d.accept());await page.click('#mend');
  await page.waitForFunction(()=>document.getElementById('output').querySelectorAll('img').length>0,{},{timeout:300000});
  console.log('M-Film: genuine live camera frame, original developer and JPEG, Russian touch UI');
  await page.evaluate(async()=>{await navigator.serviceWorker.ready});console.log('Service worker installed');
