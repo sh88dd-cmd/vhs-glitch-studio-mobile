@@ -104,6 +104,7 @@ export class Camera extends EventTarget {
       while (this.ex.asyncify_get_state() === 1) {
         this.ex.asyncify_stop_unwind();
         await wake;
+        while (cam.prosPaused) await sleep(100);
         if (hold) { await hold; hold = null; }
         rewinding = true;
         this.ex.asyncify_start_rewind(this.asyncPtr);
@@ -146,7 +147,7 @@ export class Camera extends EventTarget {
   }
 
   render() {
-    if (this.dirty) {
+    if (this.dirty && !this.canvas.hidden && !this.prosPaused) {
       this.dirty = false;
       const px = new Uint8Array(this.memory.buffer, this.ex.web_screen(), FOS_W * FOS_H);
       const out = this.rgba, lut = this.lut;

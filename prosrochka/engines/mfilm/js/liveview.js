@@ -47,6 +47,7 @@ export class LiveView {
   }
 
   draw(now) {
+    if(this.canvas.hidden){requestAnimationFrame(this.draw);return}
     const { width: w, height: h } = this.canvas;
     this.ctx.filter = this.brightness === 1 ? 'none' : `brightness(${this.brightness})`;
     this.paint(this.ctx, w, h, Math.max(0, now - this.t0));
