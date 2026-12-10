@@ -217,5 +217,5 @@ async function tab(m){if(working||mDeveloping||rollSwitching||cam?.firing||shotQ
 $('z').onclick=()=>tab('z');$('m').onclick=()=>tab('m');
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!mDeveloping)stopCamera();else if(!document.hidden){if(mode==='m'&&mScreen==='camera'&&!stream&&!mDeveloping)openMCamera();else if(mode==='z'&&zCamera&&!stream)openZCamera()}});
 tab('m');
-let reg=null,requested=false;if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js?release=022',{updateViaCache:'none'}).then(r=>reg=r).catch(e=>$('updateStatus').textContent=e.message);navigator.serviceWorker.addEventListener('controllerchange',()=>{if(requested)location.reload()})}
+let reg=null,requested=false;if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js?release=023',{updateViaCache:'none'}).then(r=>reg=r).catch(e=>$('updateStatus').textContent=e.message);navigator.serviceWorker.addEventListener('controllerchange',()=>{if(requested)location.reload()})}
 $('update').onclick=async()=>{if(working||mDeveloping||cam?.firing||shotQueue.length)return;if(source&&!confirm('Проверить обновление? Незавершённая обработка ZRNO будет закрыта. Катушки сохраняются.'))return;location.href='./recover.html?fresh='+Date.now()};
