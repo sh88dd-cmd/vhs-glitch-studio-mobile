@@ -1,0 +1,218 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111111"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><title>ПРОСРОЧКА</title><style>
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0;overflow:hidden;background:#111;color:#fff;font:14px system-ui}body>main{height:100dvh;max-width:900px;margin:auto;display:flex;flex-direction:column;gap:5px;padding:calc(6px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom))}h1{font-size:23px;margin:0;color:#ffe100;font-weight:1000;font-style:italic;letter-spacing:-1px}small{color:#ff369d;font-weight:bold}.brand{display:flex;justify-content:space-between;align-items:baseline}.strip{height:3px;flex-shrink:0;background:repeating-linear-gradient(110deg,#ffe100 0 15px,#111 15px 25px,#ff369d 25px 40px,#111 40px 50px)}.row{display:flex;gap:5px;flex-shrink:0}.row>*{flex:1;min-width:0}button,.pick,select{min-height:37px;padding:7px 5px;background:#282828;color:#fff;border:1px solid #444;border-radius:8px;font:inherit;font-weight:700;text-align:center}button.active,.yellow{background:#ffe100;color:#111}.pink{background:#ff369d;color:#111}button:disabled{opacity:.42}label.pick{position:relative;overflow:hidden;display:grid;place-items:center}label.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px}select{font-size:16px;max-width:100%;text-align:left}#status,#mstatus,#updateStatus,#batchStatus{font-size:11px;color:#ffe100;overflow-wrap:anywhere;line-height:1.3}#original{display:none!important}#zpanel{display:flex;flex:1;min-height:0;flex-direction:column;gap:4px}iframe{display:block;width:100%;flex:1;min-height:0;height:0;border:0;border-radius:8px;background:#171717}.filmrow{display:flex;gap:5px;align-items:center}.filmrow select{flex:1;min-width:0}.filmrow label{min-width:72px;color:#bbb}.filmrow label:last-child{min-width:0}.view{position:relative;min-height:150px;flex:1;background:#080808;border-radius:10px;overflow:hidden;display:grid;place-items:center}video{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0;background:#080808}.mview{aspect-ratio:3/2;flex:0 0 auto;min-height:0}.mview video{object-fit:cover}.hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;font-size:12px;color:#ffe100;text-shadow:0 1px 5px black;pointer-events:none}.focus{position:absolute;border:1px solid #ffe100;width:50px;height:50px;pointer-events:none;transform:translate(-50%,-50%)}#mpanel{display:flex;flex:1;min-height:0;flex-direction:column;overflow:auto;gap:6px}#mcontrols{display:grid;gap:5px}#moptions{padding:8px;background:#202020;border-radius:8px;display:grid;gap:8px}#moptions label{display:flex;justify-content:space-between;align-items:center;gap:8px}.out img{width:100%;border-radius:8px}.out{margin:8px 0}.out button{width:100%}#output{overflow:visible}#zcam{display:flex;flex:1;min-height:0;flex-direction:column;gap:5px}#queue select{min-width:0;font-size:13px;flex:2}#queue button{flex:0 0 auto;min-width:37px}.shutter{background:#ffe100;color:#111;min-height:45px;font-size:17px}#busyfilm{background:#28131c;padding:16px;text-align:center;border-radius:8px;color:#ff369d}#batchFiles{max-height:25vh;overflow:auto}#batchFiles button{display:block;width:100%;margin:3px 0}#updateStatus:empty,#batchStatus:empty{display:none}[hidden]{display:none!important}
+body.pros-full>main{padding-left:0;padding-right:0;gap:0}body.pros-full .brand,body.pros-full .strip,body.pros-full #tabs,body.pros-full #ztop,body.pros-full #status,body.pros-full #queue,body.pros-full #bottom,body.pros-full #updateStatus,body.pros-full #batchStatus,body.pros-full #batchFiles{display:none!important}
+
+/* M-Film phone layout: no content can enlarge the page width. */
+body>main,#mpanel,#mcontrols,#moptions,#msetup,#mcamera,#output{min-width:0;width:100%;max-width:100%;overflow-x:hidden}
+#mpanel{display:flex;flex-direction:column;overflow-y:auto;gap:7px}
+#msetup,#mcamera{display:flex;flex-direction:column;gap:8px;min-height:0}
+#msetup{flex:1;overflow-y:auto}
+.mhead{font-size:10px;letter-spacing:2px;color:#a6a6a6;text-transform:uppercase;display:flex;justify-content:space-between}
+.mhead strong{color:#ffe100}
+#mgroup{width:100%;font-size:13px;font-weight:600;min-height:36px;background:#1a1a1a}
+#canstage{position:relative;width:100%;aspect-ratio:1.75;background:radial-gradient(ellipse at 50% 62%,#38352b,#101010 68%);overflow:hidden;border-bottom:1px solid #474137;border-radius:10px;touch-action:pan-y}
+#cans{width:100%;height:100%;display:block;object-fit:contain}
+#canstage .hint{position:absolute;bottom:5px;width:100%;text-align:center;font-size:10px;color:#aaa;pointer-events:none}
+#filmname{font-size:20px;line-height:1.15;text-align:center;margin:0;color:#fff;overflow-wrap:anywhere}
+#filmdesc{font-size:12px;line-height:1.3;text-align:center;color:#aaa;min-height:30px}
+#filmchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.chip{background:#1b1b1b;border:1px solid #383838;border-radius:7px;padding:7px 5px;text-align:center;min-width:0}
+.chip small{display:block;color:#a8a39b;font-size:10px;letter-spacing:.7px;font-weight:500}
+.chip strong{display:block;margin:4px 0;color:#ffe100;font-size:16px}
+.chip select{width:100%;min-height:29px;font-size:12px;text-align:center;padding:3px}
+#film{width:100%;font-size:12px;min-height:32px}
+#sample{width:100%;max-height:160px;object-fit:contain;border-radius:8px}
+#moptions{grid-template-columns:minmax(0,1fr);padding:10px;min-width:0}
+#moptions label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-size:12px}
+#moptions select{width:100%;min-width:0;font-size:12px}
+#moptions input[type=checkbox]{justify-self:end}
+#msetup button,#mcamera button{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+#mview{width:100%;max-width:100%;aspect-ratio:auto;min-height:130px;flex:1 1 0;background:#050505;display:grid;place-items:center;overflow:hidden}
+#mcamera{flex:1 0 auto;min-height:380px}
+#framebox{position:relative;max-width:100%;max-height:100%;overflow:hidden;background:#080808}
+#framebox video{object-fit:cover}
+#cameraHud{position:absolute;inset:0;pointer-events:none;border:1px solid #ffffff24}
+#cameraHud::after{content:'';position:absolute;left:8%;top:8%;right:8%;bottom:8%;border:1px solid #ffffff55}
+#cameraHud[data-style="3"]::after{display:none}
+#cameraHud[data-style="1"]::after{display:none}
+#cameraHud[data-style="2"]::after{inset:16%;border-color:#ffe10070}
+.hud{font-size:10px;gap:6px;align-items:flex-start}
+.hud span:first-child{max-width:76%;overflow-wrap:anywhere}
+#cameraTop{align-items:center}
+#cameraTop button{min-height:32px}
+#mdials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.dial{min-width:0;padding:5px;border:1px solid #414141;border-radius:7px;background:#161616}
+.dial label{display:flex;justify-content:space-between;color:#b1aca3;font-size:10px;gap:3px}
+.dial strong{color:#ffe100;font-size:11px}
+.dial input{display:block;width:100%;min-width:0;accent-color:#ffe100;margin:6px 0 1px}
+.dial input:disabled{opacity:.35}
+#nativeNote{color:#aaa;font-size:10px;line-height:1.3}
+#formats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#formats button{min-height:30px;font-size:12px;padding:4px}
+#mshutter{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);align-items:center;gap:8px}
+#mshutter #shoot{border-radius:50%;width:58px;height:58px;min-height:58px;justify-self:center;border:4px solid #777;outline:2px solid #ffe100;font-size:22px;padding:0}
+#busyfilm{padding:16px;border:1px solid #862947}
+#mdevelopview{background:#24080a;border:1px solid #75282f;border-radius:10px;padding:12px;text-align:center}
+#mdevelopview canvas{display:block;width:100%;max-height:200px;object-fit:contain}
+#busyfilm[hidden],#msetup[hidden],#mcamera[hidden],#mdevelopview[hidden],#sample[hidden]{display:none!important}
+@media(max-width:360px){#filmname{font-size:17px}.chip strong{font-size:13px}#msetup button,#mcamera button{font-size:11px}}
+
+/* v0.11: one scroller, never compress the film shelf or its controls. */
+#mpanel{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+#mpanel>#mstatus,#mpanel>#output,#mpanel>#mdevelopview{flex:0 0 auto}
+#msetup{flex:0 0 auto;min-height:0;height:auto;overflow:visible}
+#msetup>*{flex-shrink:0;min-width:0}
+#canstage{flex:0 0 auto;height:clamp(170px,51vw,260px);min-height:170px;aspect-ratio:auto}
+#mgroup,#film{height:44px;min-height:44px;line-height:normal;font-size:16px;padding:8px 10px;display:block}
+#filmchips{min-height:60px}
+.chip select{height:36px;min-height:36px;font-size:16px}
+#msetup button{min-height:44px;font-size:13px}
+#mcamera{flex:1 0 auto}
+#mcamera select,#queue select{font-size:16px}
+#mcamera>#mview{flex:0 0 auto;height:clamp(180px,calc(100dvh - 350px),600px)}
+.msheet{position:fixed;inset:0;z-index:1000;background:#111;display:flex;flex-direction:column;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));overflow:hidden}
+.msheet-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #444}
+.msheet-head h2{color:#ffe100;font-size:21px;margin:0;min-width:0;overflow-wrap:anywhere}
+.msheet-head button{min-height:44px;padding:8px 14px;flex-shrink:0}
+.msheet-body{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.msheet-foot{flex:0 0 auto;min-height:46px;font-size:15px}
+#moptions{display:flex;flex-direction:column;gap:12px;padding:0;background:transparent;overflow:visible}
+#moptions label{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;background:#1e1e1e;padding:15px;border:1px solid #3b3b3b;border-radius:10px;font-size:16px;gap:12px}
+#moptions label:has(input[type=checkbox]){flex-direction:row;align-items:center;justify-content:space-between;min-height:58px}
+#moptions select{display:block;width:100%;height:46px;min-height:46px;font-size:16px;padding:8px 10px;line-height:normal}
+#moptions input[type=checkbox]{width:24px;height:24px;accent-color:#ffe100;flex-shrink:0}
+#sample{display:block;width:100%;height:auto;max-height:none;object-fit:contain;border-radius:9px}
+#sample-caption{color:#bbb;line-height:1.5;margin:12px 0}
+
+.brandtools{display:flex;align-items:center;gap:7px;flex-shrink:0}.brandtools #update{font-size:21px;line-height:1;width:33px;min-height:32px;padding:2px;color:#ffe100;border:0;background:#252525;border-radius:50%}
+#bottom:has(>button[hidden]:first-child):has(>button[hidden]:last-child){display:none}
+#zthumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-height:144px;overflow:auto;min-width:0;width:100%;flex:1}
+#queue #qselect,#queue #prev,#queue #next{display:none!important}
+#zthumbs button{position:relative;padding:0;min-height:0;aspect-ratio:1;border:2px solid #484848;overflow:hidden;border-radius:6px}
+#zthumbs button[aria-current=true]{border-color:#ffe100}
+#zthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+#zthumbs span{position:absolute;bottom:2px;left:2px;background:#111b;color:white;font-size:10px;padding:2px 4px;border-radius:3px}
+body.mshoot>main{padding:calc(3px + env(safe-area-inset-top)) 5px calc(5px + env(safe-area-inset-bottom));gap:4px}
+body.mshoot .brand,body.mshoot .strip,body.mshoot #tabs,body.mshoot #bottom,body.mshoot #updateStatus,body.mshoot #mstatus{display:none!important}
+body.mshoot #mpanel{overflow:hidden;gap:0}
+body.mshoot #mcamera{flex:1 1 0;min-height:0;gap:5px;overflow:hidden}
+body.mshoot #mcamera>#mview{position:relative;flex:1 1 0;height:auto;min-height:0;display:block}
+#framebox{position:absolute;left:50%;top:calc((100% - 39px)/2);transform:translate(-50%,-50%);max-height:calc(100% - 39px)}
+#cameraHud::after{border:0}
+.mreticle{position:absolute;left:50%;top:50%;width:44px;height:44px;border:1px solid #ffffff85;border-radius:50%;transform:translate(-50%,-50%)}
+.mreticle::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid #ffffff85}
+#cameraHud[data-style="3"] .mreticle,#cameraHud[data-style="1"] .mreticle{display:none}
+#fscale{position:absolute;top:9%;bottom:52px;right:1px;width:42px;border-radius:5px;background:#070707b8;touch-action:none;user-select:none;z-index:2}
+.scaleMarks{position:absolute;inset:5px 5px 5px 12px;display:flex;flex-direction:column;justify-content:space-between}
+.scaleMarks span{color:#ddd;font:10px monospace;display:flex;gap:3px;align-items:center}
+.scaleMarks span::before{content:'';display:block;width:6px;height:1px;background:#aaa}
+#fmarker{position:absolute;left:0;transform:translateY(-50%);color:#ff573e;font-size:13px;pointer-events:none}
+#meterline{height:39px;background:#060606;position:absolute;bottom:0;left:0;right:0;display:grid;grid-template-columns:.75fr 1fr 1fr 1fr 1fr;align-items:center;z-index:3;gap:1px;padding:0 3px}
+#meterline button{background:transparent;color:#ff5037;font:bold 17px monospace;border:0;border-radius:0;padding:4px 1px;min-height:34px}
+#meterStatus{color:#8f8c83;font:10px monospace;text-align:center}
+#mdials{position:absolute;bottom:40px;left:5px;right:47px;z-index:4;display:flex;flex-direction:column;gap:5px;background:#111e;padding:8px;border:1px solid #555;border-radius:7px}
+#mdials .dial{padding:8px}.dial input{height:25px}#nativeNote{font-size:10px}
+#formats{grid-template-columns:repeat(4,minmax(0,1fr))}
+#formats button{min-height:34px}
+#mshutter{display:grid;grid-template-columns:40px 40px minmax(0,1fr) 67px;gap:7px;align-items:center}
+#mshutter #shoot{width:57px;height:57px;min-height:57px}
+#mshutter .micon{min-height:40px;padding:4px;font-size:15px}
+#mshutter #mend{font-size:10px}
+.rollicon{display:inline-block;font-size:24px;line-height:1}
+.archiveRoll{display:grid;grid-template-columns:64px minmax(0,1fr) 38px;align-items:center;gap:10px;background:#202020;border:1px solid #444;border-radius:9px;padding:9px;margin-bottom:8px}
+.archiveRoll img{width:64px;height:72px;object-fit:cover;border-radius:5px}
+.archiveRoll .rollOpen{text-align:left;background:none;border:0;font-size:14px;min-width:0}
+.archiveRoll .rollOpen small{display:block;color:#aaa;margin-top:4px;font-weight:400}
+.archiveRoll .rollDelete{color:#ff369d;font-size:20px;min-height:40px;padding:0}
+.archiveGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.archiveGrid .out{margin:0;min-width:0}.archiveGrid img{aspect-ratio:1;object-fit:contain;background:#080808}
+.archiveGrid button{font-size:11px;padding:7px 3px}
+.archiveInfo{color:#aaa;font-size:12px;padding:8px 0}
+#mpanel #output{display:none!important}
+
+.photoTools{display:flex;gap:5px;flex-shrink:0}.photoTools button{font-size:12px;padding:7px;min-height:40px}#photoZR{color:#111;background:#ffe100}
+#photoTitle{font-size:17px}#photoInfo{padding:3px 0;font-size:11px}
+#photoStage{flex:1 1 0;min-height:0;min-width:0;overflow:hidden;background:#050505;display:grid;place-items:center;touch-action:pan-y}
+#photoFull{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;touch-action:pan-y;user-select:none;-webkit-user-drag:none}
+#photoStage.enlarged{display:block;overflow:auto;touch-action:pan-x pan-y}#photoStage.enlarged #photoFull{width:200%;height:auto;max-width:none;max-height:none;touch-action:pan-x pan-y}
+.photoNav{flex:0 0 auto}.photoNav button{min-height:40px}.archiveGrid img{cursor:pointer}.archiveRollActions{display:flex;gap:6px;margin:6px 0 12px}.archiveRollActions button{flex:1;font-size:12px;min-height:40px}.archiveGrid .out>button{margin-top:4px}.archiveGrid .out>img{width:100%;aspect-ratio:1;object-fit:contain}
+#qualityNote{font-size:12px;color:#bbb;line-height:1.45}
+
+/* M-Film: original sample is the background, original canister canvas is the foreground. */
+#canstage{height:clamp(210px,59vw,300px);min-height:210px;isolation:isolate;background:#151515;overflow:hidden}
+#shelfSample{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;z-index:0;user-select:none;-webkit-user-drag:none}
+#canstage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(to bottom,transparent 58%,rgba(0,0,0,.13) 76%,rgba(0,0,0,.60) 100%)}
+#canstage #cans{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.7))}
+#canstage .hint{z-index:3;color:#fff;text-shadow:0 1px 3px #000;bottom:6px}
+#shelfSampleError{position:absolute;top:8px;left:8px;z-index:3;font-size:12px;background:#111d;color:#fff;padding:6px;border-radius:4px;pointer-events:none}
+
+/* Edge-to-edge camera. Nothing reserves space outside the viewfinder. */
+body.mshoot>main{padding:0!important;gap:0!important;height:100dvh;max-width:none}
+body.mshoot #mpanel,body.mshoot #mcamera{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;padding:0;gap:0;overflow:hidden;background:#000}
+body.mshoot #mcamera>#mview{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;overflow:hidden;background:#000}
+body.mshoot #framebox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:100%;max-height:100%;overflow:hidden}
+body.mshoot #cameraHud{border:0}
+body.mshoot #cameraHud .hud{display:none}
+#cameraTop{position:absolute;z-index:10;top:calc(env(safe-area-inset-top) + 10px);left:14px;right:14px;display:grid;grid-template-columns:44px 44px 44px;justify-content:space-between}
+#cameraTop button,#mshutter .micon{border:0;background:#17171775;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:50%;width:44px;height:44px;min-height:44px;font-size:23px;padding:0;line-height:1;color:#fff;text-shadow:0 1px 5px #000}
+#cameraTop #mCameraSettings[aria-expanded=true]{background:#ffdf00;color:#111;transform:rotate(180deg);text-shadow:none}
+#mcamera #mshutter{position:absolute;z-index:10;bottom:calc(env(safe-area-inset-bottom) + 16px);left:18px;right:18px;display:grid;grid-template-columns:1fr 78px 1fr;align-items:center;justify-items:center;gap:10px}
+#mcamera #mshutter #shoot{position:relative;width:72px;height:72px;min-height:72px;outline:2px solid #fff;outline-offset:3px;border:0;background:#fff;border-radius:50%;padding:0;box-shadow:0 2px 12px #0007}
+#mcamera #shoot:active{background:#aaa;transform:scale(.94)}
+#rollPreviewCount{font:700 15px system-ui}
+#cameraTop #mend{font-size:20px}
+#mCameraNotice{position:absolute;top:calc(env(safe-area-inset-top) + 64px);left:12px;right:12px;z-index:6;text-align:center;text-shadow:0 1px 4px #000;color:white;font-size:12px;pointer-events:none;min-height:18px}
+#cameraControls{position:absolute;inset:0;z-index:7;pointer-events:none}
+#cameraControls button,#cameraControls input,#fscale,#mdials{pointer-events:auto}
+#cameraControls #fscale{top:calc(env(safe-area-inset-top) + 102px);bottom:calc(env(safe-area-inset-bottom) + 228px);right:10px;background:#15151565;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);width:40px}
+#cameraControls #meterline{bottom:calc(env(safe-area-inset-bottom) + 175px);left:12px;right:12px;height:40px;border-radius:22px;background:#17171788;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#cameraControls #meterline button{font:600 14px system-ui;color:#fff;text-shadow:0 1px 3px #000}
+#cameraControls #meterStatus{color:#ffe100}
+#cameraControls #mdials{bottom:calc(env(safe-area-inset-bottom) + 220px);left:12px;right:58px;background:#202020b5;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-color:#ffffff30}
+#cameraControls #formats{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 130px);left:12px;right:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:3px;border-radius:24px;background:#17171788;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#cameraControls #formats button,.cameraExtras button{border:0;background:transparent;color:#fff;min-height:36px;border-radius:20px}
+#cameraControls #formats button.active,.cameraExtras button[aria-pressed=true]{background:#ffdf00;color:#111}
+.cameraExtras{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 88px);display:flex;justify-content:center;gap:6px;pointer-events:none}
+.cameraExtras button{pointer-events:auto;background:#171717a0;padding:7px 14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#cameraGrid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent 33.15%,#ffffff66 33.15%,#ffffff66 33.45%,transparent 33.45%,transparent 66.45%,#ffffff66 66.45%,#ffffff66 66.75%,transparent 66.75%),linear-gradient(to bottom,transparent 33.15%,#ffffff66 33.15%,#ffffff66 33.45%,transparent 33.45%,transparent 66.45%,#ffffff66 66.45%,#ffffff66 66.75%,transparent 66.75%)}
+#mcamera #mretry{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:11}
+#rollActions{position:fixed;inset:0;z-index:1100;display:flex;align-items:flex-end;justify-content:center;background:#0005;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.rollActionPanel{width:100%;max-width:540px;padding:16px;display:flex;flex-direction:column;gap:9px;border-radius:24px;background:#222d;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid #ffffff25}
+.rollActionPanel h2{margin:0;font-size:19px}.rollActionPanel p{color:#ccc;margin:0 0 6px}.rollActionPanel button{min-height:48px}
+.draftRoll{display:grid;grid-template-columns:54px minmax(0,1fr) 40px;gap:8px;align-items:center;background:#222;padding:10px;border:1px solid #444;border-radius:12px;margin-bottom:9px}
+.draftRoll img{width:54px;height:68px;object-fit:cover;border-radius:6px}.draftRoll strong{font-size:14px}.draftRoll small{display:block;color:#bbb;font-weight:400;margin:4px 0}
+.draftRoll .draftButtons{display:flex;gap:5px;flex-wrap:wrap;grid-column:1/-1}.draftButtons button{flex:1;min-height:42px;font-size:12px}
+#draftCount{color:#ffe100}
+@media(max-height:500px){#cameraControls #fscale{top:70px;bottom:80px}#cameraControls #meterline{bottom:145px}#cameraControls #mdials{bottom:185px;max-height:140px;overflow:auto}}
+.isoQuick{display:flex;gap:6px;align-items:center;margin-top:5px}.isoQuick button{flex:1;min-height:36px;border-radius:20px;background:#ffffff20;color:white}#isoNote{font-size:10px;color:#ddd;margin-top:5px}#isoValue{color:#ffe100;font-size:16px}#isoDial{width:100%;accent-color:#ffe100}#cameraControls #isoRead{font-size:12px}#captureFlash{position:absolute;inset:0;background:#fff9;z-index:5;pointer-events:none;animation:shotFlash .13s ease-out both}@keyframes shotFlash{from{opacity:1}to{opacity:0}}#shelfPosition{color:white;font-weight:700}
+/* Mechanical feedback, independent of the capture queue. */
+#captureFlash{position:absolute;inset:0;background:transparent;z-index:5;pointer-events:none;animation:none;overflow:hidden}
+#captureFlash i{position:absolute;width:100%;height:50%;background:#030303;left:0;animation:shutterClose .09s linear both}
+#captureFlash i:first-child{top:0;transform-origin:top}
+#captureFlash i:last-child{bottom:0;transform-origin:bottom}
+@keyframes shutterClose{0%,100%{transform:scaleY(0)}38%,58%{transform:scaleY(1)}}
+#windStrip{position:absolute;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom) + 99px);transform:translateX(-50%);width:100px;height:20px;overflow:hidden;border-radius:4px;display:flex;background:#372617b8;pointer-events:none;border-top:3px dotted #e8c69b;border-bottom:3px dotted #e8c69b;animation:windFade .24s ease-out both}
+#windStrip i{flex:0 0 29px;height:100%;border:1px solid #edc59780;background:#996c3850;animation:windFrame .24s ease-out both}
+@keyframes windFrame{from{transform:translateX(26px)}to{transform:translateX(-29px)}}@keyframes windFade{0%,100%{opacity:0}20%,70%{opacity:1}}
+.atmosphere{border-top:1px solid #444;padding-top:10px;display:grid;gap:12px}.atmosphere h3{margin:0;color:#ffe100;font-size:15px}.atmosphere small{color:#aaa;font-weight:400;font-size:11px;line-height:1.4}.atmosphere select{max-width:60%;font-size:13px}.atmosphere input[type=range]{width:100%;accent-color:#ffe100}.atmosphere input[type=checkbox]{width:22px;height:22px;accent-color:#ffe100}#fxListen{min-height:44px}
+#mdevelopview{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:12px;background:#100707;border-radius:12px}
+#devProgress{color:#ffb8a8;font-size:12px;text-align:center;min-height:18px}
+#darkLab{display:grid;gap:12px;justify-items:center;max-width:500px;width:100%;margin:0 auto}
+.labLamp{color:#cf6656;font:700 10px monospace;letter-spacing:3px;display:flex;align-items:center;gap:10px}.labLamp i{height:13px;width:13px;border-radius:50%;background:#ff4031;box-shadow:0 0 22px 9px #ff211855}
+.labTray{position:relative;width:min(100%,420px);aspect-ratio:1.35;display:grid;place-items:center;background:linear-gradient(145deg,#54201c,#270d0c 55%,#411815);border:9px solid #632a23;border-radius:16px;box-shadow:inset 0 4px 20px #000b,0 8px 24px #0008}
+.labPaper{position:relative;width:80%;height:83%;background:#a47965;padding:7px;box-shadow:0 5px 12px #0009;transform:rotate(-2deg);overflow:hidden}
+.labPaper canvas,.labPaper img{width:100%;height:100%;display:block;object-fit:contain;background:#b39480}.labPaper canvas{image-rendering:auto;filter:sepia(.75) saturate(.8)}.labPaper img{position:absolute;inset:0;padding:7px;background:#b39480;animation:labReveal .23s ease-out both}
+@keyframes labReveal{from{opacity:0}to{opacity:1}}
+#labPhase{color:#e4b7a5;font-size:14px;letter-spacing:.5px}#labFrame{color:#bd8177;font:11px monospace}.labMeter{width:88%;height:4px;border-radius:4px;background:#45201b;overflow:hidden}.labMeter div{height:100%;width:0;background:#e96751;transition:width .12s linear}
+@media(prefers-reduced-motion:reduce){#captureFlash i,#windStrip,#windStrip i,.labPaper img{animation:none!important}#labFill{transition:none}}
+</style></head><body><main><div class="brand"><h1>ПРОСРОЧКА</h1><div class="brandtools"><small>V0.20</small><button id="update" aria-label="Обновить приложение" title="Обновить приложение">↻</button></div></div><div class="strip"></div><div id="tabs" class="row"><button id="z" class="active">ZRNO</button><button id="m">M-FILM</button></div><div id="ztop" class="row"><label class="pick yellow">Галерея · до 50<input id="file" type="file" accept="image/*" multiple></label><button id="zopen" class="pink">Камера</button></div><div id="status" role="status">Выбери фото или открой камеру</div><img id="original" hidden alt="Оригинал">
+<div id="queue" class="row" hidden><button id="prev" aria-label="Предыдущее фото">‹</button><select id="qselect" aria-label="Выбрать фото" hidden></select><div id="zthumbs" aria-label="Все фотографии"></div><button id="next" aria-label="Следующее фото">›</button></div>
+<div id="zpanel"><iframe id="zrno" title="ZRNO" src="./engines/zrno/index.html"></iframe></div>
+<section id="zcam" hidden><div class="view"><video id="zvideo" autoplay muted playsinline></video></div><div class="row"><button id="zclose">Закрыть</button><button id="zshoot" class="shutter" disabled>Снять фото</button><button id="zflip">↺ Камера</button></div></section>
+<section id="mpanel" hidden><div id="mstatus">Запуск M-Film…</div>
+<section id="msetup"><div class="mhead"><strong>M-FILM</strong><span>ПЛЁНОЧНАЯ СИСТЕМА</span></div><select id="mgroup" aria-label="Полка плёнок"></select><div id="canstage" aria-label="Полка: нажми на соседнюю катушку или проведи пальцем"><img id="shelfSample" alt="" aria-hidden="true" draggable="false"><canvas id="cans" width="720" height="480"></canvas><div id="shelfSampleError" hidden>Пример недоступен</div><div class="hint"><span id="shelfPosition">1 / 148</span> · Листай все плёнки</div></div><h2 id="filmname">Загрузка плёнок…</h2><div id="filmdesc"></div><div id="filmchips"><div class="chip"><small>ISO</small><strong id="filmiso">—</strong></div><div class="chip"><small>ПРОЦЕСС</small><strong id="filmprocess">—</strong></div><div class="chip"><small>КАДРЫ</small><select id="exposures" aria-label="Количество кадров"><option value="12">12</option><option value="24">24</option><option value="36" selected>36</option></select></div></div><select id="film" aria-label="Найти плёнку"></select><div class="row"><button id="msettings">Настройки</button></div><div class="row"><button id="mstart" class="pink" disabled>Начать съёмку</button></div><div class="row"><button id="develop" disabled>Проявить катушку</button><button id="prints">Архив катушек</button></div><button id="draftsOpen">Отложенные катушки <span id="draftCount"></span></button></section>
+<section id="mcamera" hidden><div id="mview"><div id="framebox"><video id="mvideo" autoplay muted playsinline></video><div id="cameraHud" data-style="0"><div class="hud"><span id="mfilmHud">Плёнка не заряжена</span><span id="mcount">0 / 0</span></div><div class="mreticle"></div><div id="cameraGrid" hidden></div></div><div id="focus" class="focus" hidden></div></div><div id="cameraTop"><button id="mback" aria-label="К плёнкам">‹</button><button id="mCameraSettings" aria-label="Настройки камеры" aria-expanded="false">⌃</button><button id="mend" aria-label="Завершить катушку">▤</button></div><div id="mCameraNotice" role="status"></div><div id="captureFlash" hidden><i></i><i></i></div><div id="windStrip" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div><div id="cameraControls" hidden><div id="fscale" aria-label="Диафрагма виртуальной камеры" role="slider" tabindex="0" aria-valuemin="1.8" aria-valuemax="22"><div class="scaleMarks"></div><span id="fmarker">◀</span></div><div id="meterline"><span id="meterStatus">ГОТОВ</span><button id="shRead" aria-label="Выдержка">АВТО</button><button id="fRead" aria-label="Виртуальная диафрагма">f4.5</button><button id="isoRead" aria-label="ISO">ISO</button><button id="evRead" aria-label="Экспозиция">0 EV</button></div><div id="mdials" hidden><div class="dial" id="isoBox" hidden><label>ISO · виртуальное <strong id="isoValue">200</strong></label><input id="isoDial" type="range" min="0" max="32" step="1" aria-label="Виртуальное ISO"><div class="isoQuick"><button id="isoDown" aria-label="Уменьшить ISO">−</button><button id="isoBoxSpeed">ISO плёнки</button><button id="isoUp" aria-label="Увеличить ISO">+</button></div><div id="isoNote">Меняет экспозицию и зерно при проявке, не физическую чувствительность камеры.</div></div><div class="dial" id="shBox" hidden><label>Выдержка <strong id="shValue">Авто</strong></label><input id="shDial" type="range" min="0" max="1" disabled aria-label="Выдержка"></div><div class="dial" id="fBox" hidden><label>Виртуальная диафрагма <strong id="fValue">4.5</strong></label><input id="fDial" type="range" min="6" max="28" value="14" step="1" aria-label="Виртуальная диафрагма"></div><div class="dial" id="evBox" hidden><label>Экспозиция негатива <strong id="evValue">0 EV</strong></label><input id="evDial" type="range" min="-2" max="2" step="0.333333" value="0" aria-label="Экспозиция"></div><div id="nativeNote">ISO и выдержка — по возможностям камеры.</div></div><div id="formats"><button data-format="4:3" class="active">4:3</button><button data-format="16:9">16:9</button><button data-format="1:1">1:1</button><button id="morientation" aria-label="Ориентация">▯</button></div><div class="cameraExtras"><button id="torch" hidden aria-label="Фонарик">ϟ</button><button id="gridToggle" aria-label="Сетка" aria-pressed="false">▦</button><button id="mCameraDone">Готово</button></div></div></div><div id="mshutter"><button id="rollPreview" class="micon" aria-label="Состояние катушки"><span id="rollPreviewCount">0</span></button><button id="shoot" class="shutter" disabled aria-label="Снять кадр"></button><button id="mflip" class="micon" aria-label="Перевернуть камеру">⇄</button></div><button id="mretry" hidden>Включить камеру</button></section>
+<canvas id="lv" width="720" height="480" hidden></canvas><canvas id="fos" width="720" height="480" hidden></canvas><section id="mdevelopview" hidden><div id="busyfilm" hidden>Проявка плёнки…<br>Не закрывай приложение.</div><div id="devProgress" role="status"></div><div id="darkLab" hidden><div class="labLamp"><i></i> DARKROOM</div><div class="labTray"><div class="labPaper"><canvas id="labPreview" width="160" height="106"></canvas><img id="labPrint" alt="Проявленный кадр" hidden></div></div><div id="labPhase">Подготовка негатива</div><div class="labMeter"><div id="labFill"></div></div><div id="labFrame"></div></div></section><div id="output"></div></section>
+<div id="batchStatus" role="status"></div><div id="batchFiles" hidden></div><div id="bottom" class="row"><button id="zsave" class="pink" disabled>Сохранить</button><button id="zbatch" class="yellow" hidden>Обработать все</button></div><div id="updateStatus"></div>
+<section id="settingsSheet" class="msheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden><div class="msheet-head"><h2 id="settingsTitle">Настройки M-Film</h2><button id="settingsClose" aria-label="Закрыть настройки">✕</button></div><div class="msheet-body"><div id="moptions"><label>Размер отпечатка <select id="msize"><option value="0">Малый</option><option value="1">Средний</option><option value="2" selected>Максимум · до 12 Мп</option></select></label><div id="qualityNote">Максимум сохраняет доступное разрешение камеры, до 4032×3024. Если Safari отдаёт меньший кадр, приложение не увеличивает его искусственно.</div><label>Дата на фото <input id="mstamp" type="checkbox"></label><label>Видоискатель <select id="mhud"><option value="0">Классический</option><option value="1">Минимальный</option><option value="2">Дальномер</option><option value="3">Чистый</option></select></label><div class="atmosphere"><h3>Атмосфера плёночной камеры</h3><label>Анимации камеры <input id="fxMotion" type="checkbox" checked></label><label>Звуки механики <input id="fxSound" type="checkbox" checked></label><label>Звуковой профиль <select id="fxProfile"><option value="leica">Leica M6 · тихий</option><option value="zenit">Zenit TTL · металлический</option><option value="canon" selected>Canon AE-1 · зеркальный</option><option value="nikon">Nikon F3 · механический</option><option value="contax">Contax T2 · моторный</option><option value="polaroid">Polaroid SX-70 · моторный</option><option value="silent">Без звука</option></select></label><label>Громкость <strong id="fxVolText">65%</strong></label><input id="fxVolume" type="range" min="0" max="100" step="1" value="65" aria-label="Громкость механики"><button id="fxListen">Прослушать затвор</button><label>Анимация проявочной <input id="fxLab" type="checkbox" checked></label><small>Синтезированные звуки в стиле камер, не оригинальные записи. Без задержки затвора.</small></div></div></div><button id="settingsDone" class="yellow msheet-foot">Готово</button></section>
+<section id="archiveSheet" class="msheet" role="dialog" aria-modal="true" hidden><div class="msheet-head"><h2 id="archiveTitle">Архив катушек</h2><button id="archiveClose">✕</button></div><div id="archiveBody" class="msheet-body"></div><button id="archiveBack" class="yellow msheet-foot" hidden>К катушкам</button></section><section id="photoSheet" class="msheet" role="dialog" aria-modal="true" aria-labelledby="photoTitle" hidden><div class="msheet-head"><div><h2 id="photoTitle">Фотография</h2><div id="photoInfo" class="archiveInfo"></div></div><div class="photoTools"><button id="photoZR" aria-label="Открыть этот кадр в Zrno">ZRNO ↗</button><button id="photoClose" aria-label="К катушке">✕</button></div></div><div id="photoStage"><img id="photoFull" alt="Проявленный кадр"></div><div class="row photoNav"><button id="photoPrev" aria-label="Предыдущий кадр">‹</button><button id="photoZoom">1×</button><button id="photoNext" aria-label="Следующий кадр">›</button></div><button id="photoSave" class="pink msheet-foot">Сохранить фотографию</button></section><section id="rollActions" role="dialog" aria-modal="true" aria-labelledby="rollActionsTitle" hidden><div class="rollActionPanel"><h2 id="rollActionsTitle">Завершить катушку?</h2><p id="rollActionsInfo"></p><button id="rollDevelopNow" class="yellow">Проявить сейчас</button><button id="rollPause">Отложить и продолжить позже</button><button id="rollCancel">Продолжить съёмку</button></div></section><section id="draftSheet" class="msheet" role="dialog" aria-modal="true" hidden><div class="msheet-head"><h2>Отложенные катушки</h2><button id="draftClose" aria-label="Закрыть">✕</button></div><div id="draftBody" class="msheet-body"></div><div class="archiveInfo">Непроявленные кадры хранятся на этом устройстве. После проявки катушка перейдёт в архив.</div></section></main><script type="module" src="./app-v09.js?v=020-update1"></script></body></html>

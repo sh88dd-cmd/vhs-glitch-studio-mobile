@@ -1,9 +1,25 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111111"><title>Обновление ПРОСРОЧКИ</title><style>body{background:#111;color:#fff;font:16px system-ui;margin:0;padding:24px;min-height:80vh;display:grid;place-items:center}main{max-width:420px;width:100%}h1{color:#ffe100;font-size:32px;font-style:italic}button,a{display:block;width:100%;box-sizing:border-box;background:#ff369d;color:#111;font:700 16px system-ui;padding:14px;text-align:center;border:0;border-radius:10px;text-decoration:none}p{line-height:1.5}button:disabled{opacity:.5}</style></head><body><main><h1>ПРОСРОЧКА</h1><p id="msg">Обновление приложения. Сбрасывается только старый кэш ПРОСРОЧКИ, другие приложения не затрагиваются.</p><button id="go">Обновить и открыть</button></main><script>
-const scope=new URL('./',location.href);const msg=document.getElementById('msg'),btn=document.getElementById('go');
-async function recover(){btn.disabled=true;msg.textContent='Удаляю старую версию из кэша…';try{
-if('serviceWorker'in navigator){for(const r of await navigator.serviceWorker.getRegistrations()){if(r.scope===scope.href)await r.unregister();}}
-if('caches'in window){for(const k of await caches.keys()){if(k.startsWith('prosrochka-')){await caches.delete(k);continue;}if(k.startsWith('vhs-mobile-')){const c=await caches.open(k);for(const q of await c.keys()){const u=new URL(q.url);if(u.origin===scope.origin&&u.pathname.startsWith(scope.pathname))await c.delete(q);}}}}
-msg.textContent='Открываю свежую версию…';location.replace(new URL('index.html?fresh='+Date.now(),scope).href);
-}catch(e){msg.textContent='Не удалось сбросить кэш: '+e.message;btn.disabled=false;}}
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111111"><title>Обновление ПРОСРОЧКИ</title><style>body{background:#111;color:#fff;font:16px system-ui;margin:0;padding:24px;min-height:80vh;display:grid;place-items:center}main{max-width:420px;width:100%}h1{color:#ffe100;font-size:32px;font-style:italic}button,a{display:block;width:100%;box-sizing:border-box;background:#ff369d;color:#111;font:700 16px system-ui;padding:14px;text-align:center;border:0;border-radius:10px;text-decoration:none}p{line-height:1.5}button:disabled{opacity:.5}</style></head><body><main><h1>ПРОСРОЧКА</h1><p id="msg">Установка ПРОСРОЧКИ v0.20. Фотоархив и отложенные катушки не удаляются.</p><button id="go">Обновить и открыть</button></main><script>
+const scope=new URL('./',location.href),msg=document.getElementById('msg'),btn=document.getElementById('go');
+const expected='V0.20';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function recover(){btn.disabled=true;try{
+ msg.textContent='Проверяю опубликованную версию…';
+ const dest=new URL('launch-v020.html?fresh='+Date.now(),scope);
+ const response=await fetch(dest.href,{cache:'no-store'});const body=await response.text();
+ if(!response.ok||!body.includes('<small>'+expected+'</small>'))throw Error('Новая версия ещё не получена с сервера');
+ if('serviceWorker'in navigator){
+ msg.textContent='Устанавливаю v0.20. Катушки и фотографии сохраняются. Не закрывай эту страницу.';
+ const reg=await navigator.serviceWorker.register(new URL('sw.js?release=020-update1',scope).href,{scope:scope.href,updateViaCache:'none'});
+ await reg.update().catch(()=>{});
+ const started=Date.now();
+ while(Date.now()-started<180000){
+   if(reg.waiting)reg.waiting.postMessage('SKIP_WAITING');
+   if(reg.active&&reg.active.scriptURL.includes('release=020-update1')&&reg.active.state==='activated'&&!reg.installing&&!reg.waiting)break;
+   await sleep(350);
+ }
+ if(!reg.active||!reg.active.scriptURL.includes('release=020-update1')||reg.active.state!=='activated')throw Error('Не удалось установить новый кэш. Проверь интернет и повтори.');
+ }
+ msg.textContent='Открываю v0.20…';location.replace(dest.href);
+}catch(e){msg.textContent=e.message;btn.disabled=false;}}
 btn.onclick=recover;
 </script></body></html>
