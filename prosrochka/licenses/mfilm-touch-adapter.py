@@ -86,6 +86,11 @@ EXPORT("pros_frame_step") int pros_frame_step(void) {
     if(p<0) snprintf(pros_err,sizeof(pros_err),"%s",fos_dev_error(pros_dev));
     return p;
 }
+EXPORT("pros_frame_preview") const uint8_t *pros_frame_preview(void) {
+    static uint8_t preview[160*106];
+    if(!pros_dev || !fos_dev_preview(pros_dev,preview,160,106))return 0;
+    return preview;
+}
 EXPORT("pros_frame_end") void pros_frame_end(void) {
     if(pros_dev){fos_dev_free(pros_dev);pros_dev=0;}
 }
