@@ -3,11 +3,17 @@ const browser=await chromium.launch({headless:true,args:['--use-fake-device-for-
 try {
  const context=await browser.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true,permissions:['camera']});
  const page=await context.newPage();page.on('pageerror',e=>console.log('PAGE ERROR:',e.message));
+ await page.route('**/engines/mfilm/fos/mfilm.wasm',async route=>{await new Promise(r=>setTimeout(r,1500));await route.continue()});
  await page.goto('http://127.0.0.1:8765/prosrochka/',{waitUntil:'domcontentloaded'});
+ if(await page.locator('#zrno').getAttribute('src'))throw Error('ZRNO loaded at launch');
+ if(!(await page.locator('#update').getAttribute('href'))?.includes('recover.html'))throw Error('Update lacks native link');
+ await page.click('#z');await page.locator('#zpanel').waitFor({state:'visible',timeout:1000});await page.click('#m');await page.locator('#mpanel').waitFor({state:'visible',timeout:1000});
+ await page.unroute('**/engines/mfilm/fos/mfilm.wasm');console.log('Lazy ZRNO, immediate navigation during M-Film startup, independent update link');
  await page.waitForFunction(()=>document.getElementById('m').classList.contains('active')&&!!window.prosCamera,{},{timeout:60000});await page.click('#z');
  const png=await page.evaluate(()=>{let c=document.createElement('canvas');c.width=640;c.height=480;let g=c.getContext('2d');g.fillStyle='#ff3030';g.fillRect(0,0,320,480);g.fillStyle='#0080ff';g.fillRect(320,0,320,480);return c.toDataURL('image/png').split(',')[1]});
  const b=Buffer.from(png,'base64');
  await page.locator('#file').setInputFiles([{name:'test1.png',mimeType:'image/png',buffer:b},{name:'test2.png',mimeType:'image/png',buffer:b}]);
+ await page.click('#m');await page.locator('#mpanel').waitFor({state:'visible',timeout:1000});await page.click('#z');await page.locator('#zpanel').waitFor({state:'visible',timeout:1000});console.log('Tabs switch while ZRNO processes photo');
  await page.waitForFunction(()=>!document.getElementById('zsave').disabled&&document.getElementById('qselect').options.length===2,{},{timeout:120000});
  const z=await page.evaluate(async()=>{let w=document.getElementById('zrno').contentWindow;return new Promise(ok=>w.prosSave(b=>ok(b?.size)))});
  if(!z||z<1000)throw Error('ZRNO JPEG failed');

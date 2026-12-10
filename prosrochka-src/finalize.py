@@ -42,6 +42,17 @@ from camera_extra import apply_camera
 apply_camera(z)
 for name in ('mobile-v07.css','mobile-v07.js'):
  (z.parent/name).write_bytes((Path('prosrochka-src')/name).read_bytes())
+# Native FOS controls remain in WASM; skip drawing unused hidden canvases and pause idle native UI off-tab.
+camjs=p/'engines/mfilm/js/camera.js'
+cs=camjs.read_text()
+assert 'await wake;' in cs and 'if (this.dirty) {' in cs
+cs=cs.replace('await wake;', 'await wake;\n        while (cam.prosPaused) await sleep(100);',1).replace('if (this.dirty) {','if (this.dirty && !this.canvas.hidden && !this.prosPaused) {',1)
+camjs.write_text(cs)
+lvjs=p/'engines/mfilm/js/liveview.js'
+ls=lvjs.read_text()
+assert 'draw(now) {' in ls
+ls=ls.replace('draw(now) {','draw(now) {\n    if(this.canvas.hidden){requestAnimationFrame(this.draw);return}',1)
+lvjs.write_text(ls)
 # Preserve upstream licensing, no footer in phone interface.
 for size in (192,512):
  im=Image.new('RGB',(size,size),'#111111');d=ImageDraw.Draw(im);q=size/512
@@ -61,19 +72,19 @@ for name in required:
 # Verify all film tables exist, not substitute look tables.
 assert len(list((p/'engines/mfilm/fos/tables').glob('*.LUT')))==148
 assert len(json.loads((p/'engines/zrno/luts.json').read_text()))>=16
-(p/'launch-v023.html').write_bytes((p/'index.html').read_bytes())
-(p/'update-v023.html').write_bytes((p/'recover.html').read_bytes())
-files=sorted(f for f in p.rglob('*') if f.is_file() and f.name not in ('sw.js','recover.html','update-v023.html') and 'licenses' not in f.relative_to(p).parts)
+(p/'launch-v024.html').write_bytes((p/'index.html').read_bytes())
+(p/'update-v024.html').write_bytes((p/'recover.html').read_bytes())
+files=sorted(f for f in p.rglob('*') if f.is_file() and f.name not in ('sw.js','recover.html','update-v024.html') and 'licenses' not in f.relative_to(p).parts)
 h=hashlib.sha256()
 for f in files:
  h.update(str(f.relative_to(p)).encode());h.update(hashlib.sha256(f.read_bytes()).digest())
 cache='prosrochka-'+h.hexdigest()[:16]
 assets=['./'+f.relative_to(p).as_posix() for f in files]
 sw='const CACHE='+json.dumps(cache)+';const ASSETS='+json.dumps(assets)+';\n'+"""
-self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);try{for(let i=0;i<ASSETS.length;i+=6)await c.addAll(ASSETS.slice(i,i+6).map(x=>new Request(new URL(x,self.registration.scope),{cache:'reload'})))}catch(err){await caches.delete(CACHE);throw err}})()));
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);try{await c.addAll(['./index.html','./launch-v024.html','./app-v09.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'].map(x=>new Request(new URL(x,self.registration.scope),{cache:'reload'})))}catch(err){await caches.delete(CACHE);throw err}})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('prosrochka-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});
-self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url),scope=new URL(self.registration.scope);if(u.pathname===new URL('recover.html',scope).pathname||u.pathname===new URL('update-v023.html',scope).pathname)return;if(r.method!=='GET'||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;e.respondWith((async()=>{const c=await caches.open(CACHE);const hit=await c.match(r,{ignoreSearch:true});if(hit)return hit;if(r.mode==='navigate'&&u.pathname===scope.pathname){const shell=await c.match(new URL('index.html',scope));if(shell)return shell}return fetch(r)})())});
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url),scope=new URL(self.registration.scope);if(u.pathname===new URL('recover.html',scope).pathname||/\\/update-v[0-9]+\\.html$/.test(u.pathname))return;if(r.method!=='GET'||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;e.respondWith((async()=>{const c=await caches.open(CACHE);const hit=await c.match(r,{ignoreSearch:true});if(hit)return hit;if(r.mode==='navigate'&&u.pathname===scope.pathname){const shell=await c.match(new URL('index.html',scope));if(shell)return shell}const response=await fetch(r);if(response.ok&&response.type!=='opaque'&&ASSETS.includes('./'+u.pathname.slice(scope.pathname.length))){try{await c.put(new URL(u.pathname,u.origin).href,response.clone())}catch(err){}}return response})())});
 """
 (p/'sw.js').write_text(sw)
 print('Validated local assets:',len(files),sum(f.stat().st_size for f in files))
