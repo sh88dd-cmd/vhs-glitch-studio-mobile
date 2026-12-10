@@ -26,7 +26,11 @@ jobs:
           node-version: '22'
       - name: Install original toolchains
         run: |
-          sudo apt-get update -qq
+          # These vendor repositories are not required by either engine.
+          for f in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+            if [ -f "$f" ] && grep -q 'packages.microsoft.com' "$f"; then sudo mv "$f" "$f.disabled"; fi
+          done
+          sudo apt-get -o Acquire::Retries=3 update -qq
           sudo apt-get install -y -qq clang lld wasi-libc libclang-rt-18-dev-wasm32 binaryen
           python -m pip install -q numpy scipy pillow
           rustup target add wasm32-unknown-unknown
