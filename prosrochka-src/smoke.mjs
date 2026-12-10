@@ -51,13 +51,20 @@ try {
    const g=await page.evaluate(()=>{let s=document.getElementById('settingsSheet'),body=s.querySelector('.msheet-body'),opt=document.getElementById('moptions'),r=s.getBoundingClientRect();return {w:r.width,h:r.height,body:body.clientHeight,options:opt.getBoundingClientRect().height,selects:[...opt.querySelectorAll('select')].map(e=>e.getBoundingClientRect().height),shelf:document.getElementById('canstage').getBoundingClientRect().height,viewW:innerWidth,viewH:innerHeight}});
    if(g.h<g.viewH-2||g.w>g.viewW+1||g.body<160||g.options<180||g.selects.some(x=>x<44)||g.shelf<170)throw Error('Settings clipped: '+JSON.stringify(g));
    await page.locator('#settingsDone').click();
-   await page.locator('#samplebtn').click();
-   await page.locator('#sampleSheet').waitFor({state:'visible'});
-   const im=await page.locator('#sample').boundingBox();if(!im||im.width<200)throw Error('Sample collapsed');
-   await page.locator('#sampleDone').click();
+   await page.waitForFunction(()=>{const i=document.getElementById('shelfSample');return i?.complete&&i.naturalWidth>0&&i.style.visibility==='visible'});
+   const bg=await page.locator('#shelfSample').boundingBox(),can=await page.locator('#cans').boundingBox();
+   if(!bg||!can||bg.height<210||Math.abs(bg.x-can.x)>1||Math.abs(bg.y-can.y)>1||Math.abs(bg.width-can.width)>1||Math.abs(bg.height-can.height)>1)throw Error('Sample is not behind canisters');
+   if(await page.locator('#samplebtn,#sampleSheet').count())throw Error('Old sample UI remains');
    await page.locator('#msettings').click();await page.locator('#settingsClose').click();
  }
- console.log('M-Film: settings and sample are separate full-height screens; shelf stays at least 170px at 320/375/393px widths');
+ const first=await page.locator('#shelfSample').getAttribute('src');
+ await page.locator('#film').selectOption({index:1});
+ await page.waitForFunction(first=>{let i=document.getElementById('shelfSample');return i.getAttribute('src')!==first&&i.complete&&i.naturalWidth>0&&i.style.visibility==='visible'},first);
+ const second=await page.locator('#shelfSample').getAttribute('src');
+ const rect=await page.locator('#canstage').boundingBox();
+ await page.mouse.move(rect.x+rect.width*.8,rect.y+rect.height*.5);await page.mouse.down();await page.mouse.move(rect.x+rect.width*.2,rect.y+rect.height*.5,{steps:5});await page.mouse.up();
+ await page.waitForFunction(second=>{let i=document.getElementById('shelfSample');return i.getAttribute('src')!==second&&i.complete&&i.naturalWidth>0&&i.style.visibility==='visible'},second);
+ console.log('M-Film: original samples behind canisters, change by select and swipe, tested at 320/375/393px');
  const g=await page.evaluate(()=>({w:document.getElementById('mpanel').clientWidth,scroll:document.getElementById('mpanel').scrollWidth,can:document.getElementById('cans').getContext('2d').getImageData(0,0,720,480).data.some(x=>x!==0)}));if(g.scroll>g.w+1||!g.can)throw Error('Film shelf layout or original canister render failed '+JSON.stringify(g));
  if(await page.locator('#ztop').isVisible())throw Error('Gallery visible in M-Film');
  if(await page.locator('#film option').count()<68)throw Error('Film catalog incomplete');

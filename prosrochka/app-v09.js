@@ -39,18 +39,24 @@ const descRU={"portra400":"Мягкие тёплые тона кожи и дел
 let mScreen='setup',mGroups=[],mGroup=0,filmPos=0,format='4:3',portrait=true,frameFormats=new Map(),pendingCapture=null,rollName='',developExpected=0,previewURLs=[];
 function shelfName(x){return groupRU[x]||x}
 function selectedFilm(){return catalog.find(f=>f.id===+$('film').value)}
-function renderShelf(){if(!cam||!mGroups.length)return;let g=mGroups[mGroup];filmPos=Math.max(0,Math.min(filmPos,g.films.length-1));let f=g.films[filmPos];$('film').value=String(f.id);$('mgroup').value=String(mGroup);$('filmname').textContent=f.name;$('filmdesc').textContent=descRU[f.key]||'';$('filmiso').textContent=f.iso;$('filmprocess').textContent=f.process;if(!$('sample').hidden)$('sample').src='./engines/mfilm/fos/films/'+f.key+'.jpg';const ptr=cam.ex.pros_can_pixels(g.films[filmPos-1]?.id??-1,f.id,g.films[filmPos+1]?.id??-1,+$('exposures').value),pp=cam.ex.pros_can_palette();let px=new Uint8Array(cam.memory.buffer,ptr,720*480),pal=new Uint32Array(cam.memory.buffer,pp,256);let ctx=$('cans').getContext('2d'),im=ctx.createImageData(720,480);for(let i=0;i<px.length;i++){let c=pal[px[i]],j=i*4;im.data[j]=(c>>16)&255;im.data[j+1]=(c>>8)&255;im.data[j+2]=c&255;im.data[j+3]=px[i]===0?0:255}ctx.putImageData(im,0,0)}
+function renderShelf(){if(!cam||!mGroups.length)return;let g=mGroups[mGroup];filmPos=Math.max(0,Math.min(filmPos,g.films.length-1));let f=g.films[filmPos];$('film').value=String(f.id);$('mgroup').value=String(mGroup);$('filmname').textContent=f.name;$('filmdesc').textContent=descRU[f.key]||'';$('filmiso').textContent=f.iso;$('filmprocess').textContent=f.process;updateShelfSample(f);const ptr=cam.ex.pros_can_pixels(g.films[filmPos-1]?.id??-1,f.id,g.films[filmPos+1]?.id??-1,+$('exposures').value),pp=cam.ex.pros_can_palette();let px=new Uint8Array(cam.memory.buffer,ptr,720*480),pal=new Uint32Array(cam.memory.buffer,pp,256);let ctx=$('cans').getContext('2d'),im=ctx.createImageData(720,480);for(let i=0;i<px.length;i++){let c=pal[px[i]],j=i*4;im.data[j]=(c>>16)&255;im.data[j+1]=(c>>8)&255;im.data[j+2]=c&255;im.data[j+3]=px[i]===0?0:255}ctx.putImageData(im,0,0)}
 function selectFilm(id){for(let i=0;i<mGroups.length;i++){let j=mGroups[i].films.findIndex(f=>f.id===id);if(j>=0){mGroup=i;filmPos=j;renderShelf();return}}}
 $('mgroup').onchange=()=>{mGroup=+$('mgroup').value;filmPos=0;renderShelf()};
 $('film').onchange=()=>selectFilm(+$('film').value);$('exposures').onchange=renderShelf;
 let touch=null;$('canstage').addEventListener('pointerdown',e=>{touch={x:e.clientX,y:e.clientY};$('canstage').setPointerCapture(e.pointerId)});
-$('canstage').addEventListener('pointerup',e=>{if(!touch)return;let dx=e.clientX-touch.x,dy=e.clientY-touch.y,r=$('canstage').getBoundingClientRect();touch=null;if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>30)return;if(Math.abs(dx)>25){filmPos+=dx<0?1:-1;renderShelf()}else{let x=(e.clientX-r.left)/r.width;if(x<.32)filmPos--;else if(x>.68)filmPos++;else{showSample();return}renderShelf()}});
-function showSample(){const f=selectedFilm();if(!f)return;$('sampleTitle').textContent=f.name;$('sample-caption').textContent=descRU[f.key]||'';$('sample').hidden=false;$('sampleSheet').hidden=false;renderShelf()}
-function closeSample(){$('sampleSheet').hidden=true;$('sample').hidden=true}
-$('samplebtn').onclick=showSample;$('sampleClose').onclick=closeSample;$('sampleDone').onclick=closeSample;
+$('canstage').addEventListener('pointerup',e=>{if(!touch)return;let dx=e.clientX-touch.x,dy=e.clientY-touch.y,r=$('canstage').getBoundingClientRect();touch=null;if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>30)return;if(Math.abs(dx)>25){filmPos+=dx<0?1:-1;renderShelf()}else{let x=(e.clientX-r.left)/r.width;if(x<.32)filmPos--;else if(x>.68)filmPos++;else{return}renderShelf()}});
+function updateShelfSample(f){
+ const im=$('shelfSample'),error=$('shelfSampleError'),path='./engines/mfilm/fos/films/'+encodeURIComponent(f.key)+'.jpg';
+ if(im.dataset.film===f.key&&im.getAttribute('src')===path)return;
+ im.dataset.film=f.key;error.hidden=true;
+ im.onerror=()=>{if(im.dataset.film===f.key){im.style.visibility='hidden';error.hidden=false}};
+ im.onload=()=>{if(im.dataset.film===f.key){im.style.visibility='visible';error.hidden=true}};
+ im.style.visibility='hidden';im.src=path;
+}
+$('canstage').addEventListener('pointercancel',()=>{touch=null});
 function closeSettings(){$('settingsSheet').hidden=true}
 $('settingsClose').onclick=closeSettings;$('settingsDone').onclick=closeSettings;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('photoSheet').hidden)closePhoto();else{closeSettings();closeSample()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('photoSheet').hidden)closePhoto();else{closeSettings()}}});
 function ratio(){let a=format.split(':').map(Number);return portrait?a[1]/a[0]:a[0]/a[1]}
 function frameLayout(){let p=$('mview'),b=$('framebox'),r=ratio(),w=Math.min(p.clientWidth,Math.max(1,p.clientHeight-39)*r);if(w>0){b.style.width=w+'px';b.style.height=(w/r)+'px'}}
 new ResizeObserver(frameLayout).observe($('mview'));
