@@ -3,24 +3,28 @@ const browser=await chromium.launch({headless:true,args:['--use-fake-device-for-
 try {
  const context=await browser.newContext({viewport:{width:393,height:852},isMobile:true,hasTouch:true,permissions:['camera']});
  const page=await context.newPage();page.on('pageerror',e=>console.log('PAGE ERROR:',e.message));
+ async function openNav(){if(await page.locator('#zback').isVisible()){await page.locator('#zback').click();await page.locator('#topNav').waitFor({state:'visible'})}}
+ async function goM(){await openNav();await page.click('#m')}
  await page.route('**/engines/mfilm/fos/mfilm.wasm',async route=>{await new Promise(r=>setTimeout(r,1500));await route.continue()});
  await page.goto('http://127.0.0.1:8765/prosrochka/',{waitUntil:'domcontentloaded'});
  if(await page.locator('#zrno').getAttribute('src'))throw Error('ZRNO loaded at launch');
  if(!(await page.locator('#update').getAttribute('href'))?.includes('recover.html'))throw Error('Update lacks native link');
- await page.click('#z');await page.locator('#zpanel').waitFor({state:'visible',timeout:1000});await page.click('#m');await page.locator('#mpanel').waitFor({state:'visible',timeout:1000});
+ await page.click('#z');await page.locator('#zpanel').waitFor({state:'visible',timeout:1000});await goM();await page.locator('#mpanel').waitFor({state:'visible',timeout:1000});
  await page.unroute('**/engines/mfilm/fos/mfilm.wasm');console.log('Lazy ZRNO, immediate navigation during M-Film startup, independent update link');
  await page.waitForFunction(()=>document.getElementById('m').classList.contains('active')&&!!window.prosCamera,{},{timeout:60000});await page.click('#z');
  const png=await page.evaluate(()=>{let c=document.createElement('canvas');c.width=640;c.height=480;let g=c.getContext('2d');g.fillStyle='#ff3030';g.fillRect(0,0,320,480);g.fillStyle='#0080ff';g.fillRect(320,0,320,480);return c.toDataURL('image/png').split(',')[1]});
  const b=Buffer.from(png,'base64');
  await page.locator('#file').setInputFiles([{name:'test1.png',mimeType:'image/png',buffer:b},{name:'test2.png',mimeType:'image/png',buffer:b}]);
- await page.click('#m');await page.locator('#mpanel').waitFor({state:'visible',timeout:1000});await page.click('#z');await page.locator('#zpanel').waitFor({state:'visible',timeout:1000});console.log('Tabs switch while ZRNO processes photo');
+ await goM();await page.locator('#mpanel').waitFor({state:'visible',timeout:1000});await page.click('#z');await page.locator('#zpanel').waitFor({state:'visible',timeout:1000});console.log('Tabs switch while ZRNO processes photo');
  await page.waitForFunction(()=>!document.getElementById('zsave').disabled&&document.getElementById('qselect').options.length===2,{},{timeout:120000});
+ await page.locator('#zback').waitFor({state:'visible'});if(await page.locator('#topNav').isVisible()||await page.locator('#m').isVisible()||await page.locator('#zopen').isVisible())throw Error('Navigation still visible during editing');
  const z=await page.evaluate(async()=>{let w=document.getElementById('zrno').contentWindow;return new Promise(ok=>w.prosSave(b=>ok(b?.size)))});
  if(!z||z<1000)throw Error('ZRNO JPEG failed');
  const frame=page.frameLocator('#zrno');
  const compact=await page.evaluate(()=>{let d=document.getElementById('zrno').contentDocument;let rect=q=>d.querySelector(q).getBoundingClientRect();return {outer:document.getElementById('topNav').getBoundingClientRect().height,toolbar:rect('.toolbar').height,button:rect('#view button').height,engine:rect('#engine').height,stage:rect('#stage').height,compact:document.body.classList.contains('zphoto')}});
- if(!compact.compact||compact.outer>38||compact.toolbar>38||compact.button>32||compact.engine>38||compact.stage<250)throw Error('Compact portrait layout failed '+JSON.stringify(compact));console.log('Compact photo layout',JSON.stringify(compact));
+ if(!compact.compact||compact.outer!==0||compact.toolbar>38||compact.button>32||compact.engine>38||compact.stage<250)throw Error('Compact portrait layout failed '+JSON.stringify(compact));console.log('Compact photo layout',JSON.stringify(compact));
  if(await page.locator('#zthumbs button').count()!==2)throw Error('Missing thumbnails');
+ const beforeBack=await frame.locator('#canvas').evaluate(c=>c.toDataURL());await openNav();if(!await page.locator('#m').isVisible()||!await page.locator('#zopen').isVisible()||!await page.locator('#zresume').isVisible())throw Error('Back did not restore menu');await page.locator('#zresume').click();if(await page.locator('#topNav').isVisible()||await frame.locator('#canvas').evaluate(c=>c.toDataURL())!==beforeBack)throw Error('Resume lost photo or did not hide menu');console.log('Back restores all four buttons, resume retains rendered pixels');
  await frame.locator('#view button').nth(2).click();await frame.locator('#engine button').nth(5).click();await page.waitForTimeout(1000);if(await frame.locator('#view button').first().getAttribute('aria-pressed')!=='true')throw Error('VHS switch retained bypass mode');await frame.locator('#engine button').first().click();
  await frame.locator('#canvas').dblclick();
  if(await frame.locator('.app.pros-full').count())throw Error('Double tap zoom still enabled');
@@ -63,7 +67,7 @@ try {
  // Reproduce incompatible camera-sized inputs, including the reported Print failure.
  for(const [w,h] of [[1202,1601],[1601,1202],[2372,4216]]){
    const b64=await page.evaluate(([w,h])=>{let c=document.createElement('canvas');c.width=w;c.height=h;let g=c.getContext('2d'),grad=g.createLinearGradient(0,0,w,h);grad.addColorStop(0,'#e74822');grad.addColorStop(.5,'#91ba37');grad.addColorStop(1,'#3151d3');g.fillStyle=grad;g.fillRect(0,0,w,h);g.fillStyle='#222';g.fillRect(w*.18,h*.23,w*.45,h*.46);return c.toDataURL('image/png').split(',')[1]},[w,h]);
-   await page.locator('#file').setInputFiles({name:'phone-'+w+'x'+h+'.png',mimeType:'image/png',buffer:Buffer.from(b64,'base64')});
+   await openNav();await page.locator('#file').setInputFiles({name:'phone-'+w+'x'+h+'.png',mimeType:'image/png',buffer:Buffer.from(b64,'base64')});
    await page.waitForFunction(()=>!document.getElementById('zsave').disabled,{},{timeout:180000});
    const layout=await frame.locator('#canvas').evaluate(c=>{let v=c.getBoundingClientRect(),s=document.querySelector('#stage').getBoundingClientRect(),t=document.querySelector('.toolbar').getBoundingClientRect();return {canvasH:v.height,canvasW:v.width,stageH:s.height,stageW:s.width,toolbar:t.height,ratio:c.width/c.height}});if(layout.toolbar>38||layout.canvasH>layout.stageH+1||layout.canvasW>layout.stageW+1||Math.abs(layout.canvasW/layout.canvasH-layout.ratio)>.025)throw Error('Photo sizing '+JSON.stringify(layout));
    const engines=w===2372?[2,4,5]:[0,1,2,3,4,5];
@@ -82,10 +86,10 @@ try {
  await frame.locator('#engine button').first().click();
  await page.waitForFunction(()=>!document.getElementById('zsave').disabled,{},{timeout:180000});
 
- await page.click('#zopen');await page.waitForFunction(()=>!document.getElementById('zshoot').disabled,{},{timeout:30000});
+ await openNav();await page.click('#zopen');await page.waitForFunction(()=>!document.getElementById('zshoot').disabled,{},{timeout:30000});
  await page.click('#zshoot');await page.waitForFunction(()=>!document.getElementById('zsave').disabled,{},{timeout:120000});
  console.log('ZRNO: separate camera captured and processed');
- await page.waitForFunction(()=>!document.getElementById('m').disabled,{},{timeout:180000});await page.click('#m');await page.waitForFunction(()=>!!window.prosCamera&&!document.getElementById('mstart').disabled,{},{timeout:60000});
+ await page.waitForFunction(()=>!document.getElementById('m').disabled,{},{timeout:180000});await goM();await page.waitForFunction(()=>!!window.prosCamera&&!document.getElementById('mstart').disabled,{},{timeout:60000});
  if(await page.locator('#mcamera').isVisible())throw Error('Camera opened before explicit start');
  for (const viewport of [{width:320,height:568},{width:375,height:667},{width:393,height:852}]) {
    await page.setViewportSize(viewport);
@@ -124,7 +128,7 @@ try {
  await page.waitForFunction(()=>{let s=document.getElementById('sampleProgress').textContent;if(s.startsWith('Ошибка')||s.startsWith('Не удалось'))throw Error(s);return document.getElementById('shelfSample').dataset.source==='custom'&&document.getElementById('shelfSample').complete&&s==='Своё фото'},{},{timeout:120000});
  const secondSig=await page.locator('#shelfSample').evaluate(im=>{let c=document.createElement('canvas');c.width=32;c.height=24;c.getContext('2d').drawImage(im,0,0,32,24);return c.toDataURL()});
  if(signature===secondSig)throw Error('Custom preview did not change with film');
- await page.reload();await page.click('#m');await page.waitForFunction(()=>{let s=document.getElementById('sampleProgress').textContent;if(s.startsWith('Ошибка')||s.startsWith('Не удалось'))throw Error(s);return document.getElementById('shelfSample').dataset.source==='custom'&&document.getElementById('shelfSample').complete&&s==='Своё фото'},{},{timeout:120000});
+ await page.reload();await goM();await page.waitForFunction(()=>{let s=document.getElementById('sampleProgress').textContent;if(s.startsWith('Ошибка')||s.startsWith('Не удалось'))throw Error(s);return document.getElementById('shelfSample').dataset.source==='custom'&&document.getElementById('shelfSample').complete&&s==='Своё фото'},{},{timeout:120000});
  await page.locator('#sampleReset').click();await page.waitForFunction(()=>document.getElementById('shelfSample').dataset.source==='original'&&document.getElementById('shelfSample').naturalWidth>0,{},{timeout:30000});
  await page.locator('#film').selectOption({label:'Lomography LomoChrome Purple'});
  console.log('Custom photo: genuine M-Film rendering, distinct film outputs, persists after reload, original restored');
@@ -147,7 +151,7 @@ try {
  await page.waitForFunction(()=>document.getElementById('mCameraNotice').textContent.startsWith('Кадр сохранён'),{},{timeout:60000});
  const stored=await page.evaluate(()=>new Promise((ok,no)=>{const r=indexedDB.open('prosrochka-film-archive',2);r.onerror=no;r.onsuccess=()=>{let tx=r.result.transaction('drafts'),q=tx.objectStore('drafts').getAll();q.onsuccess=()=>{ok(q.result.find(d=>d.frames.length)?.frames[0]);r.result.close()};q.onerror=no}}));if(String(stored.iso)!==chosenIso||!(stored.isoEV>0)||!(stored.isoGrain>1))throw Error('ISO was not recorded with frame');
  await page.click('#mend');await page.locator('#rollPause').click();await page.waitForFunction(()=>!window.prosCamera.roll&&document.getElementById('draftCount').textContent.includes('(1)'));
- await page.reload();await page.click('#m');await page.waitForFunction(()=>!!window.prosCamera&&!document.getElementById('mstart').disabled,{},{timeout:60000});
+ await page.reload();await goM();await page.waitForFunction(()=>!!window.prosCamera&&!document.getElementById('mstart').disabled,{},{timeout:60000});
  await page.locator('#msettings').click();if(await page.locator('#fxProfile').inputValue()!=='zenit'||await page.locator('#fxVolume').inputValue()!=='40'||await page.locator('#fxMotion').isChecked()||await page.locator('#fxSound').isChecked())throw Error('Atmosphere settings lost on reload');await page.locator('#fxMotion').check();await page.locator('#settingsDone').click();
  await page.locator('#draftsOpen').click();await page.locator('.draftResume').click();await page.waitForFunction(()=>window.prosCamera.roll?.shot===1&&!document.getElementById('shoot').disabled,{},{timeout:60000});
  if(await page.locator('#isoValue').textContent()!==chosenIso)throw Error('ISO lost on resume');
@@ -160,7 +164,7 @@ try {
  console.log('M-Film: original high-quality JPEG',dims);
  await page.locator('#archiveBody .archiveGrid img').first().click();await page.locator('#photoSheet').waitFor({state:'visible'});await page.locator('#photoNext').click();if(!(await page.locator('#photoTitle').textContent()).includes('2/2'))throw Error('Frame navigation failed');await page.locator('#photoClose').click();
  await page.click('#archiveBack');await page.locator('.archiveRoll').waitFor();if(await page.locator('.archiveRoll').count()!==1)throw Error('Roll grouping failed');
- await page.reload();await page.click('#m');await page.waitForFunction(()=>!!window.prosCamera,{},{timeout:60000});await page.click('#prints');await page.locator('.archiveRoll').waitFor();if(await page.locator('.archiveRoll').count()!==1)throw Error('Archive persistence failed');
- await page.locator('.rollOpen').click();await page.locator('#archiveBody .archiveGrid img').first().waitFor();await page.locator('#archiveBody .archiveGrid img').first().click();await page.locator('#photoZR').click();await page.waitForFunction(()=>document.getElementById('qselect').options.length===1&&!document.getElementById('zsave').disabled,{},{timeout:180000});await page.waitForFunction(()=>!document.getElementById('m').disabled,{},{timeout:180000});await page.click('#m');await page.click('#prints');await page.locator('.rollOpen').click();await page.locator('.archiveRollActions button').waitFor();page.once('dialog',d=>d.accept());await page.locator('.archiveRollActions button').click();await page.waitForFunction(()=>document.getElementById('qselect').options.length===2&&!document.getElementById('zsave').disabled,{},{timeout:180000});await page.waitForFunction(()=>!document.getElementById('m').disabled,{},{timeout:180000});await page.click('#m');await page.click('#prints');await page.locator('.rollDelete').waitFor();page.once('dialog',d=>d.accept());await page.locator('.rollDelete').click();await page.waitForFunction(()=>!document.querySelector('.archiveRoll'));console.log('Archive persisted after reload and can be deleted');
+ await page.reload();await goM();await page.waitForFunction(()=>!!window.prosCamera,{},{timeout:60000});await page.click('#prints');await page.locator('.archiveRoll').waitFor();if(await page.locator('.archiveRoll').count()!==1)throw Error('Archive persistence failed');
+ await page.locator('.rollOpen').click();await page.locator('#archiveBody .archiveGrid img').first().waitFor();await page.locator('#archiveBody .archiveGrid img').first().click();await page.locator('#photoZR').click();await page.waitForFunction(()=>document.getElementById('qselect').options.length===1&&!document.getElementById('zsave').disabled,{},{timeout:180000});await page.waitForFunction(()=>!document.getElementById('m').disabled,{},{timeout:180000});await goM();await page.click('#prints');await page.locator('.rollOpen').click();await page.locator('.archiveRollActions button').waitFor();page.once('dialog',d=>d.accept());await page.locator('.archiveRollActions button').click();await page.waitForFunction(()=>document.getElementById('qselect').options.length===2&&!document.getElementById('zsave').disabled,{},{timeout:180000});await page.waitForFunction(()=>!document.getElementById('m').disabled,{},{timeout:180000});await goM();await page.click('#prints');await page.locator('.rollDelete').waitFor();page.once('dialog',d=>d.accept());await page.locator('.rollDelete').click();await page.waitForFunction(()=>!document.querySelector('.archiveRoll'));console.log('Archive persisted after reload and can be deleted');
  await page.evaluate(async()=>{await navigator.serviceWorker.ready});console.log('Service worker installed');
 }finally{await browser.close()}
