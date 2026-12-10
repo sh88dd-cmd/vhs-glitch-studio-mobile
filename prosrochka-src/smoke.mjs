@@ -67,16 +67,23 @@ try {
  console.log('M-Film: original samples behind canisters, change by select and swipe, tested at 320/375/393px');
  const g=await page.evaluate(()=>({w:document.getElementById('mpanel').clientWidth,scroll:document.getElementById('mpanel').scrollWidth,can:document.getElementById('cans').getContext('2d').getImageData(0,0,720,480).data.some(x=>x!==0)}));if(g.scroll>g.w+1||!g.can)throw Error('Film shelf layout or original canister render failed '+JSON.stringify(g));
  if(await page.locator('#ztop').isVisible())throw Error('Gallery visible in M-Film');
- if(await page.locator('#film option').count()!==98)throw Error('Film catalog incomplete');
+ if(await page.locator('#film option').count()!==93||await page.locator('#film optgroup[label="Revolog"]').count())throw Error('Film catalog incomplete');
  await page.locator('#film').selectOption({label:'Lomography LomoChrome Purple'});
  await page.waitForFunction(()=>document.getElementById('shelfSample').dataset.film==='lcpurple'&&document.getElementById('shelfSample').naturalWidth>0&&document.getElementById('shelfSample').style.visibility==='visible');
  if(!(await page.locator('#filmdesc').textContent()).includes('Художественная'))throw Error('Unmeasured stock status missing');
  await page.click('#mstart');await page.waitForFunction(()=>!document.getElementById('shoot').disabled,{},{timeout:30000});
- const full=await page.locator('#mview').boundingBox();if(full.height<840||full.width<390)throw Error('Camera does not fill screen '+JSON.stringify(full));if(await page.locator('#cameraControls').isVisible())throw Error('Settings visible initially');await page.locator('#mCameraSettings').click();await page.locator('#cameraControls').waitFor({state:'visible'});await page.locator('#formats button[data-format="16:9"]').click();await page.locator('#formats button[data-format="4:3"]').click();await page.locator('#mCameraDone').click();if(await page.locator('#cameraControls').isVisible())throw Error('Settings did not close');
+ const full=await page.locator('#mview').boundingBox();if(full.height<840||full.width<390)throw Error('Camera does not fill screen '+JSON.stringify(full));if(await page.locator('#cameraControls').isVisible())throw Error('Settings visible initially');await page.locator('#mCameraSettings').click();await page.locator('#cameraControls').waitFor({state:'visible'});await page.locator('#isoRead').click();if(await page.locator('#isoDial').isDisabled())throw Error('Virtual ISO blocked');
+ const baseIso=await page.locator('#isoValue').textContent();
+ const beforeGain=await page.locator('#mvideo').evaluate(v=>v.style.filter);
+ await page.locator('#isoUp').click();await page.locator('#isoUp').click();
+ const chosenIso=await page.locator('#isoValue').textContent();if(chosenIso===baseIso||await page.locator('#mvideo').evaluate(v=>v.style.filter)===beforeGain)throw Error('ISO did not change preview');
+ await page.locator('#formats button[data-format="16:9"]').click();await page.locator('#formats button[data-format="4:3"]').click();await page.locator('#mCameraDone').click();if(await page.locator('#cameraControls').isVisible())throw Error('Settings did not close');
  await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===1&&!document.getElementById('develop').disabled,{},{timeout:60000});
+ const stored=await page.evaluate(()=>new Promise((ok,no)=>{const r=indexedDB.open('prosrochka-film-archive',2);r.onerror=no;r.onsuccess=()=>{let tx=r.result.transaction('drafts'),q=tx.objectStore('drafts').getAll();q.onsuccess=()=>{ok(q.result.find(d=>d.frames.length)?.frames[0]);r.result.close()};q.onerror=no}}));if(String(stored.iso)!==chosenIso||!(stored.isoEV>0)||!(stored.isoGrain>1))throw Error('ISO was not recorded with frame');
  await page.click('#mend');await page.locator('#rollPause').click();await page.waitForFunction(()=>!window.prosCamera.roll&&document.getElementById('draftCount').textContent.includes('(1)'));
  await page.reload();await page.click('#m');await page.waitForFunction(()=>!!window.prosCamera&&!document.getElementById('mstart').disabled,{},{timeout:60000});
  await page.locator('#draftsOpen').click();await page.locator('.draftResume').click();await page.waitForFunction(()=>window.prosCamera.roll?.shot===1&&!document.getElementById('shoot').disabled,{},{timeout:60000});
+ if(await page.locator('#isoValue').textContent()!==chosenIso)throw Error('ISO lost on resume');
  await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===2&&!document.getElementById('develop').disabled,{},{timeout:60000});
  console.log('Camera full-screen controls; paused roll persisted across reload and resumed at correct frame');
  
