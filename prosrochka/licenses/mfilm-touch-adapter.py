@@ -76,6 +76,10 @@ EXPORT("pros_frame_start") int pros_frame_start(int film, int frame, int number,
     pros_err[0]=0;
     return 1;
 }
+void fos_dev_pros_iso(struct fos_dev *d, float stops, float grain);
+EXPORT("pros_frame_iso") void pros_frame_iso(float stops,float grain) {
+    if(pros_dev) fos_dev_pros_iso(pros_dev,stops,grain);
+}
 EXPORT("pros_frame_step") int pros_frame_step(void) {
     if(!pros_dev) return -1;
     int p=fos_dev_step(pros_dev,12);
@@ -129,6 +133,24 @@ p=root/'fos_dev.c'
 s=p.read_text()
 assert '#define BIG_BANDS   64' in s
 s=s.replace('#define BIG_BANDS   64','#define BIG_BANDS   128',1)
+# Per-frame scanner gain after automatic metering. Do not alter the stock's LUT hash.
+needle='    const struct fos_look *look;'
+assert needle in s
+s=s.replace(needle,needle+'\n    float pros_iso_ev, pros_iso_grain;',1)
+needle='void fos_dev_stamp(struct fos_dev *d, int on)'
+assert needle in s
+s=s.replace(needle,'''void fos_dev_pros_iso(struct fos_dev *d,float stops,float grain)
+{
+    if(!d)return;
+    d->pros_iso_ev=stops < -3 ? -3 : stops > 3 ? 3 : stops;
+    d->pros_iso_grain=grain < .5f ? .5f : grain > 2.0f ? 2.0f : grain;
+}
+'''+needle,1)
+needle='    for (int c = 0; c < 3; c++) d->mul[c] = (int) (k * 4096 + 0.5f);'
+assert needle in s
+s=s.replace(needle,'    k *= exp2f(d->pros_iso_ev);\n'+needle,1)
+assert s.count('grain_strength(L->grain,')==2
+s=s.replace('grain_strength(L->grain,','grain_strength(L->grain * (d->pros_iso_grain > 0 ? d->pros_iso_grain : 1.0f),')
 p.write_text(s)
 
 # The synthetic-negative generator accepts compact RGB instead of allocating two float images.

@@ -710,8 +710,7 @@
     "desc": "Зелень уходит в пурпур, синие тона — в бирюзу.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "lcturquoise",
@@ -721,8 +720,7 @@
     "desc": "Бирюзовая кожа, золотистое небо, необычная передача цвета.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "lcmetropolis",
@@ -732,8 +730,7 @@
     "desc": "Приглушённый городской цвет, плотный контраст и зелёные тени.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "lccolor92",
@@ -743,8 +740,7 @@
     "desc": "Палитра 90-х, мягкие света и заметное зерно.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "lcsunkissed",
@@ -754,8 +750,7 @@
     "desc": "Тёплый солнечный вариант Color ’92.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "lcclassicolor",
@@ -765,8 +760,7 @@
     "desc": "Классическая насыщенная цветная плёнка.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "lomocn100",
@@ -776,8 +770,7 @@
     "desc": "Чистые дневные цвета и мелкое зерно.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "lomocn400",
@@ -787,8 +780,7 @@
     "desc": "Универсальная насыщенная любительская плёнка.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "lomocn800",
@@ -798,8 +790,7 @@
     "desc": "Высокая чувствительность и крупное цветное зерно.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "berlinkino",
@@ -809,8 +800,7 @@
     "desc": "Монохром с характером старого кино.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "potsdamkino",
@@ -820,8 +810,7 @@
     "desc": "Чёткая мелкозернистая киноплёнка.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "fantomekino",
@@ -831,8 +820,7 @@
     "desc": "Жёсткий контраст, глубокий чёрный.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "babylonkino",
@@ -842,8 +830,7 @@
     "desc": "Мягкие полутона и мелкое зерно.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "earlgrey",
@@ -853,8 +840,7 @@
     "desc": "Классическое чёрно-белое изображение.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "ladygrey",
@@ -864,8 +850,7 @@
     "desc": "Контрастное зернистое чёрно-белое фото.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    }
   ]
  },
@@ -880,8 +865,7 @@
     "desc": "Яркий повседневный цвет Kodak.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "colorplus200",
@@ -891,8 +875,7 @@
     "desc": "Тёплые тона и мягкий контраст.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "proimage100",
@@ -902,8 +885,7 @@
     "desc": "Естественная кожа и чистый дневной цвет.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    }
   ]
  },
@@ -918,8 +900,7 @@
     "desc": "Дневная киноплёнка, очень мелкое зерно.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "vision250d",
@@ -929,8 +910,7 @@
     "desc": "Дневная киноплёнка с мягкими светами.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "vision200t",
@@ -940,8 +920,7 @@
     "desc": "Киноплёнка под лампы, баланс 3200 K.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "vision500t",
@@ -951,8 +930,7 @@
     "desc": "Ночная киноплёнка, мягкие света и холодный оттенок.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    }
   ]
  },
@@ -967,8 +945,7 @@
     "desc": "Дневная киноплёнка с красным ореолом.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "cinestill400d",
@@ -978,8 +955,7 @@
     "desc": "Дневной киноцвет и выраженный ореол светов.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
+    "extra": true
    },
    {
     "key": "cinestillbwxx",
@@ -989,68 +965,7 @@
     "desc": "Чёрно-белая киноплёнка Double-X.",
     "state": "style",
     "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": false
-   }
-  ]
- },
- {
-  "shelf": "Revolog",
-  "films": [
-   {
-    "key": "revkolor",
-    "name": "Revolog Kolor",
-    "iso": "400",
-    "process": "C-41",
-    "desc": "Цветовые переливы по всему кадру.",
-    "state": "style",
-    "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": true
-   },
-   {
-    "key": "revtesla",
-    "name": "Revolog Tesla 1",
-    "iso": "400",
-    "process": "C-41",
-    "desc": "Световые разряды на эмульсии.",
-    "state": "style",
-    "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": true
-   },
-   {
-    "key": "revtexture",
-    "name": "Revolog Texture",
-    "iso": "400",
-    "process": "C-41",
-    "desc": "Неровная текстура эмульсии.",
-    "state": "style",
-    "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": true
-   },
-   {
-    "key": "revstreak",
-    "name": "Revolog Streak",
-    "iso": "400",
-    "process": "C-41",
-    "desc": "Винтажные полосы и следы на плёнке.",
-    "state": "style",
-    "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": true
-   },
-   {
-    "key": "revrasp",
-    "name": "Revolog Rasp",
-    "iso": "400",
-    "process": "C-41",
-    "desc": "Цветные линии и следы по кадру.",
-    "state": "style",
-    "state_en": "Artistic emulation; not measured against paired film scans",
-    "extra": true,
-    "overlay": true
+    "extra": true
    }
   ]
  }

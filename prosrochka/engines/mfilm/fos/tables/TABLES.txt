@@ -99,8 +99,3 @@ LOOK89.LUT  vision500t       look                                       8c5310c8
 LOOK90.LUT  cinestill50d     look                                       189d26ab2aa0bb37b87919d075b23c4ed19e6398b0d1bddb10eafddbb965b027
 LOOK91.LUT  cinestill400d    look                                       da1e4c29ab19c7a19380a9d1715b423ebce866af17d44aa94628e04fc06833bc
 LOOK92.LUT  cinestillbwxx    look                                       d7331de83bdf84340be0ed562975a4cb6104fd781fcb670521a6b9a6a18c927e
-LOOK93.LUT  revkolor         look                                       ac725c941dc33ab5beca6feffee75bef781ad688b8d4177a501a9acb279cbbde
-LOOK94.LUT  revtesla         look                                       927ff9c06393eb0574f09300d1d3beefd7134f553fc73c6e04db11b5af811d45
-LOOK95.LUT  revtexture       look                                       a5f5890e3107a48fdab2487fb526f6264491de07a26500e3dc9f2657feb174f9
-LOOK96.LUT  revstreak        look                                       26dbbd72c0136f2e84971f00e036aad7469dcfcb197cf851f31beb515914de5b
-LOOK97.LUT  revrasp          look                                       82b05388e39b4a974b6e72c969744b8eb47baa55a7bc3089398c38a6499f0700
