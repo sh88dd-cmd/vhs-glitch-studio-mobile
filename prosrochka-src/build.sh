@@ -13,7 +13,7 @@ python3 prosrochka-src/mfilm_touch.py "$WORK/mfilm"
 (cd "$WORK/mfilm" && env -u MFILM_PLAIN bash ml-dev/filmos/web/build.sh site/fos)
 rm -rf prosrochka
 mkdir -p prosrochka/engines/{zrno,mfilm} prosrochka/licenses
-cp prosrochka-src/index.html prosrochka-src/app-v09.js prosrochka/
+cp prosrochka-src/index.html prosrochka-src/app-v09.js prosrochka-src/recover.html prosrochka/
 cp -a "$WORK/zrno/web/dist/." prosrochka/engines/zrno/
 cp -a "$WORK/mfilm/site/js" "$WORK/mfilm/site/fos" prosrochka/engines/mfilm/
 # License notices and exact upstream sources are part of distribution.

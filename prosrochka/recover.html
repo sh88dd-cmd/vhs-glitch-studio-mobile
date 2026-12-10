@@ -1,0 +1,9 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111111"><title>Обновление ПРОСРОЧКИ</title><style>body{background:#111;color:#fff;font:16px system-ui;margin:0;padding:24px;min-height:80vh;display:grid;place-items:center}main{max-width:420px;width:100%}h1{color:#ffe100;font-size:32px;font-style:italic}button,a{display:block;width:100%;box-sizing:border-box;background:#ff369d;color:#111;font:700 16px system-ui;padding:14px;text-align:center;border:0;border-radius:10px;text-decoration:none}p{line-height:1.5}button:disabled{opacity:.5}</style></head><body><main><h1>ПРОСРОЧКА</h1><p id="msg">Обновление приложения. Сбрасывается только старый кэш ПРОСРОЧКИ, другие приложения не затрагиваются.</p><button id="go">Обновить и открыть</button></main><script>
+const scope=new URL('./',location.href);const msg=document.getElementById('msg'),btn=document.getElementById('go');
+async function recover(){btn.disabled=true;msg.textContent='Удаляю старую версию из кэша…';try{
+if('serviceWorker'in navigator){for(const r of await navigator.serviceWorker.getRegistrations()){if(r.scope===scope.href)await r.unregister();}}
+if('caches'in window){for(const k of await caches.keys()){if(k.startsWith('prosrochka-')){await caches.delete(k);continue;}if(k.startsWith('vhs-mobile-')){const c=await caches.open(k);for(const q of await c.keys()){const u=new URL(q.url);if(u.origin===scope.origin&&u.pathname.startsWith(scope.pathname))await c.delete(q);}}}}
+msg.textContent='Открываю свежую версию…';location.replace(new URL('index.html?fresh='+Date.now(),scope).href);
+}catch(e){msg.textContent='Не удалось сбросить кэш: '+e.message;btn.disabled=false;}}
+btn.onclick=recover;
+</script></body></html>
