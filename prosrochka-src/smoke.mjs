@@ -11,6 +11,13 @@ try {
  const z=await page.evaluate(async()=>{let w=document.getElementById('zrno').contentWindow;return new Promise((resolve,reject)=>{try{w.prosSave(b=>resolve(b&&b.size))}catch(e){reject(e)}})});
  if(!z||z<1000)throw Error('Zrno JPEG export failed');
  console.log('ZRNO real WASM: image imported and JPEG exported',z);
+ const frame=page.frameLocator('#zrno');
+ await frame.locator('#pros-original').click();
+ if(!(await frame.locator('#pros-original-image').isVisible()))throw Error('Original toggle failed');
+ await frame.locator('#pros-original').click();
+ const geometry=await page.evaluate(()=>{let d=document.getElementById('zrno').contentDocument,a=d.querySelector('aside'),m=d.querySelector('main'),before=m.getBoundingClientRect().top;a.scrollTop=a.scrollHeight;return {before,after:m.getBoundingClientRect().top,scrolled:a.scrollTop,translated:d.querySelector('#h-fx').textContent}});
+ if(geometry.before!==geometry.after||geometry.scrolled<=0||geometry.translated!=='Эффекты')throw Error('Mobile preview or translation failed: '+JSON.stringify(geometry));
+ console.log('Mobile preview remains fixed; Russian controls and original toggle passed');
  await page.click('#m');
  await page.waitForFunction(()=>!!window.prosCamera,{},{timeout:60000});
  const n=await page.evaluate(async()=>{const m=window.prosCamera,sleep=ms=>new Promise(r=>setTimeout(r,ms));const until=async(fn,ms)=>{let t=Date.now();while(!fn()){if(Date.now()-t>ms)throw Error('M-Film state timeout');await sleep(100)}};const tap=async k=>{m.press(k);await sleep(80);m.release(k);await sleep(400)};let loaded=false,finished=false,developed=false,crash=false;m.addEventListener('loaded',()=>loaded=true);m.addEventListener('finished',()=>finished=true);m.addEventListener('crash',()=>crash=true);m.addEventListener('developing',e=>{if(!e.detail.a)developed=true});await sleep(4000);await tap(7);await until(()=>loaded&&!m.ui&&m.roll,30000);let count=m.roll.exposures;for(let i=0;i<count;){if(crash)throw Error('M-Film crash');let r=await m.fire();if(r==='shot')i++;else await sleep(300);await sleep(100)}await until(()=>finished&&m.ui,15000);await sleep(1500);await tap(7);await sleep(1200);if(!m.busy&&!developed)await tap(7);await until(()=>developed&&!m.busy,300000);if(crash)throw Error('M-Film crash');return [...m.card.nodes.keys()].filter(k=>/\.jpe?g$/i.test(k)&&m.card.read(k)?.length>100).length});

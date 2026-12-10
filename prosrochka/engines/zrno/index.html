@@ -5,9 +5,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zrno</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* A darkroom bench: a neutral grey surround so colour is judged fairly,
    controls in a left rail like the camera's Film simulation menu, the
@@ -156,7 +153,7 @@ footer a { color: var(--muted); }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } .loading-box::after, .shot img:not([src]) { animation: none; } }
 </style>
-<style>:root{--bg:#111;--panel:#1b1b1b;--accent:#ffe100;--accent-ink:#111;--warn:#ff369d}footer{display:none!important}@media(max-width:700px){html,body{height:auto;min-height:100%}.app{display:flex;flex-direction:column;height:auto}.app main{order:-1;min-height:320px;max-height:52vh}aside{overflow:visible;border-right:0;padding:10px}.viewer{min-height:220px}.seg button{min-height:36px}}</style></head>
+<style>:root{--bg:#111;--panel:#1b1b1b;--accent:#ffe100;--accent-ink:#111;--warn:#ff369d}footer{display:none!important}@media(max-width:700px){html,body{height:auto;min-height:100%}.app{display:flex;flex-direction:column;height:auto}.app main{order:-1;min-height:320px;max-height:52vh}aside{overflow:visible;border-right:0;padding:10px}.viewer{min-height:220px}.seg button{min-height:36px}}</style><link rel="stylesheet" href="mobile-v07.css"></head>
 <body>
 <div class="app">
 <aside>
@@ -1843,5 +1840,5 @@ window.prosLoad = async function(c) {
 };
 window.prosSave=function(callback) { if(shownSeq!==loadedSeq) throw Error('Дождись обработки'); canvas.toBlob(callback,'image/jpeg',0.95); };
 </script>
-</body>
+<script src="mobile-v07.js"></script></body>
 </html>

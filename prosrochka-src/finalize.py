@@ -25,7 +25,12 @@ window.prosSave=function(callback) { if(shownSeq!==loadedSeq) throw Error('До�
 """
 assert '</script>\n</body>' in s
 s=s.replace('</script>\n</body>',bridge+'</script>\n</body>',1)
+s=re.sub(r'<link[^>]+(?:fonts\.googleapis\.com|fonts\.gstatic\.com)[^>]*>\s*','',s)
+s=s.replace('</head>','<link rel="stylesheet" href="mobile-v07.css"></head>',1)
+s=s.replace('</body>','<script src="mobile-v07.js"></script></body>',1)
 z.write_text(s)
+for name in ('mobile-v07.css','mobile-v07.js'):
+ (z.parent/name).write_bytes((Path('prosrochka-src')/name).read_bytes())
 # Preserve upstream licensing, no footer in phone interface.
 for size in (192,512):
  im=Image.new('RGB',(size,size),'#111111');d=ImageDraw.Draw(im);q=size/512
