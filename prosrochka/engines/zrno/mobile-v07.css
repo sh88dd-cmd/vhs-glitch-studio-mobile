@@ -85,6 +85,8 @@ body.pros-photo aside .note{font-size:11px!important}
 .mf-can small{max-width:84px;width:100%;font-size:9px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .mf-original{font-size:14px;color:#ffe100;font-weight:800}
 body.pros-photo .app:not(.pros-full)>main{flex-basis:77%!important}
-body.pros-photo #engine{grid-template-columns:repeat(7,minmax(0,1fr))!important}
-body.pros-photo #engine button{font-size:9px!important}
+
 @media(max-height:550px){body.pros-photo .app:not(.pros-full)>main{flex-basis:74%!important}#pros-mfilm-strip{flex-basis:77px!important;min-height:77px!important;max-height:77px!important}#mf-reel{flex-basis:58px}.mf-can{height:56px}.mf-art{width:48px;height:38.18px;flex-basis:38.18px}}
+
+body.pros-photo .app:not(.pros-full)>main:has(#pros-mfilm-strip[hidden]){flex-basis:70%!important}
+.mf-z-art{width:40px;height:48px;display:grid;place-items:center;background:linear-gradient(90deg,#303030,#dadada 12%,#777 18%,#d5bd43 20%,#d5bd43 82%,#777 84%,#ddd 90%,#303030);border:2px solid #222;border-radius:7px 7px 4px 4px;box-shadow:inset 0 5px #111,inset 0 -5px #111;color:#222;font:900 12px system-ui}

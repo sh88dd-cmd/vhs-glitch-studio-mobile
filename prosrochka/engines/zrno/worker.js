@@ -40,7 +40,13 @@ function loaded(rc, ms, kind, seq) {
 
 async function setLut(name) {
   if (name === lutName) return;
-  if (!lutBytes.size) {
+  if(name==='PROS_NEUTRAL'){
+    if(!lutBytes.has(name)){const r=await fetch('neutral-effects.lut');if(!r.ok)throw Error('Neutral effects LUT unavailable');lutBytes.set(name,new Uint8Array(await r.arrayBuffer()))}
+    const bytes=lutBytes.get(name),p=put(bytes),rc=x.fl_set_lut(p,bytes.length);x.fl_free(p,bytes.length);
+    if(rc)throw Error('Neutral effects LUT invalid: '+rc);lutName=name;return;
+  }
+
+  if (!lutBytes.has('PORTRA.LUT')) {
     // luts.json: { "PORTRA.LUT": "<base64>", ... }, the card's 16 looks.
     const res = await fetch('luts.json');
     if (!res.ok) throw new Error('luts.json: HTTP ' + res.status);
