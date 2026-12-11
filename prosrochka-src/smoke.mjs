@@ -190,7 +190,23 @@ try {
  await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===2&&!document.getElementById('develop').disabled,{},{timeout:60000});
  console.log('Camera full-screen controls; paused roll persisted across reload and resumed at correct frame');
  
- await page.click('#mend');await page.locator('#rollDevelopNow').click();await page.locator('#darkLab').waitFor({state:'visible'});if(await page.locator('#labPreview').evaluate(c=>c.width)!==160)throw Error('Native lab preview missing');
+ await page.route('**/develop-worker.js',route=>route.abort());
+ await page.click('#mend');await page.locator('#rollDevelopNow').click();
+ await page.locator('#draftSheet').waitFor({state:'visible',timeout:180000});
+ await page.locator('.draftRecover').click();
+ if(await page.locator('#draftBody .draftRoll').count()!==2)throw Error('Failed development hid or lost originals');
+ await page.unroute('**/develop-worker.js');
+ await page.locator('#draftClose').click();
+ await page.reload();await goM();await page.waitForFunction(()=>!!window.prosCamera,{},{timeout:60000});
+ await page.locator('#draftsOpen').click();await page.locator('.draftDevelop').click();
+ await page.locator('#darkLab').waitFor({state:'visible'});
+ await page.locator('#devPause').click();
+ await page.locator('#draftSheet').waitFor({state:'visible',timeout:300000});
+ await page.waitForFunction(()=>document.getElementById('draftBody').textContent.includes('проявлено 1'),{},{timeout:30000});
+ await page.reload();await goM();await page.waitForFunction(()=>!!window.prosCamera,{},{timeout:60000});
+ await page.locator('#draftsOpen').click();await page.locator('.draftDevelop').click();await page.locator('#darkLab').waitFor({state:'visible'});
+ console.log('Worker failure preserves originals; first-frame checkpoint survives pause and page reload, remaining frame resumes');
+if(await page.locator('#labPreview').evaluate(c=>c.width)!==160)throw Error('Native lab preview missing');
  await page.waitForFunction(()=>document.getElementById('archiveBody').querySelectorAll('.archiveGrid img').length>0,{},{timeout:300000});
  const dims=await page.locator('#archiveBody .archiveGrid img').first().evaluate(async im=>{await im.decode();return [im.naturalWidth,im.naturalHeight]});if(Math.max(...dims)<640)throw Error('High quality development too small '+dims);
  console.log('M-Film: original high-quality JPEG',dims);

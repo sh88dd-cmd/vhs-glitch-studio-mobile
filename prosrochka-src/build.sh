@@ -15,7 +15,7 @@ python3 prosrochka-src/extend-films.py "$WORK/mfilm" prepare
 python3 prosrochka-src/extend-films.py "$WORK/mfilm" samples
 rm -rf prosrochka
 mkdir -p prosrochka/engines/{zrno,mfilm} prosrochka/licenses
-cp prosrochka-src/index.html prosrochka-src/app-v09.js prosrochka-src/recover.html prosrochka-src/raw-worker.js prosrochka-src/preview-worker.js prosrochka/
+cp prosrochka-src/index.html prosrochka-src/app-v09.js prosrochka-src/recover.html prosrochka-src/raw-worker.js prosrochka-src/preview-worker.js prosrochka-src/develop-worker.js prosrochka/
 cp -a "$WORK/zrno/web/dist/." prosrochka/engines/zrno/
 cp -a "$WORK/mfilm/site/js" "$WORK/mfilm/site/fos" prosrochka/engines/mfilm/
 # License notices and exact upstream sources are part of distribution.
