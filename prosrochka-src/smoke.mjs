@@ -190,17 +190,37 @@ try {
  await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===2&&!document.getElementById('develop').disabled,{},{timeout:60000});
  console.log('Camera full-screen controls; paused roll persisted across reload and resumed at correct frame');
  
- await page.route('**/develop-worker.js',route=>route.abort());
+ // Service-worker cached resources bypass Playwright network routing. Inject a real
+ // failing worker at construction instead, without touching the production code.
+ await page.evaluate(()=>{
+   const Real=window.Worker;window.__realWorker=Real;
+   window.Worker=class extends Real{
+     constructor(url,opts){
+       if(String(url).endsWith('/develop-worker.js')){
+         window.__failedWorkerStarted=true;
+         const u=URL.createObjectURL(new Blob(["self.onmessage=()=>{throw Error('Injected worker crash')}"],{type:'text/javascript'}));
+         super(u,opts);setTimeout(()=>URL.revokeObjectURL(u),1000);
+       }else super(url,opts);
+     }
+   };
+ });
+ await page.waitForFunction(()=>document.getElementById('mCameraNotice').textContent.startsWith('Кадр сохранён'),{},{timeout:60000});
  await page.click('#mend');await page.locator('#rollDevelopNow').click();
+ await page.waitForFunction(()=>window.__failedWorkerStarted,{},{timeout:60000});
  await page.locator('#draftSheet').waitFor({state:'visible',timeout:180000});
  await page.locator('.draftRecover').click();
  if(await page.locator('#draftBody .draftRoll').count()!==2)throw Error('Failed development hid or lost originals');
- await page.unroute('**/develop-worker.js');
+ await page.evaluate(()=>{window.Worker=window.__realWorker;delete window.__realWorker});
  await page.locator('#draftClose').click();
  await page.reload();await goM();await page.waitForFunction(()=>!!window.prosCamera,{},{timeout:60000});
- await page.locator('#draftsOpen').click();await page.locator('.draftDevelop').click();
- await page.locator('#darkLab').waitFor({state:'visible'});
- await page.locator('#devPause').click();
+ await page.locator('#draftsOpen').click();
+ // Request pause as soon as the first frame actually enters the lab, independent of machine speed.
+ await page.evaluate(()=>{
+   const lab=document.getElementById('darkLab');
+   const observer=new MutationObserver(()=>{if(!lab.hidden&&!document.getElementById('mdevelopview').hidden){observer.disconnect();document.getElementById('devPause').click()}});
+   observer.observe(lab,{attributes:true,attributeFilter:['hidden']});
+ });
+ await page.locator('.draftDevelop').click();
  await page.locator('#draftSheet').waitFor({state:'visible',timeout:300000});
  await page.waitForFunction(()=>document.getElementById('draftBody').textContent.includes('проявлено 1'),{},{timeout:30000});
  await page.reload();await goM();await page.waitForFunction(()=>!!window.prosCamera,{},{timeout:60000});
