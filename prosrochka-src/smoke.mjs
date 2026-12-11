@@ -119,6 +119,7 @@ try {
  await page.waitForFunction(()=>!document.getElementById('zsave').disabled,{},{timeout:180000});
 
  await openNav();await page.click('#zopen');await page.waitForFunction(()=>!document.getElementById('zshoot').disabled,{},{timeout:30000});
+ await page.locator('#zzoomPresets button[data-zoom="2"]').click();if(await page.locator('#zzoomValue').textContent()!=='2×'||await page.locator('#zvideo').evaluate(v=>v.style.transform)!=='scale(2)')throw Error('ZRNO camera zoom not applied');
  await page.click('#zshoot');await page.waitForFunction(()=>!document.getElementById('zsave').disabled,{},{timeout:120000});
  console.log('ZRNO: separate camera captured and processed');
  await page.waitForFunction(()=>!document.getElementById('m').disabled,{},{timeout:180000});await goM();await page.waitForFunction(()=>!!window.prosCamera&&!document.getElementById('mstart').disabled,{},{timeout:60000});
@@ -177,11 +178,12 @@ try {
  await page.locator('#isoUp').click();await page.locator('#isoUp').click();
  const chosenIso=await page.locator('#isoValue').textContent();if(chosenIso===baseIso||await page.locator('#mvideo').evaluate(v=>v.style.filter)===beforeGain)throw Error('ISO did not change preview');
  await page.locator('#formats button[data-format="16:9"]').click();await page.locator('#formats button[data-format="4:3"]').click();await page.locator('#mCameraDone').click();if(await page.locator('#cameraControls').isVisible())throw Error('Settings did not close');
+ await page.locator('#mzoomPresets button[data-zoom="2"]').click();if(await page.locator('#mzoomValue').textContent()!=='2×'||await page.locator('#mvideo').evaluate(v=>v.style.transform)!=='scale(2)')throw Error('M-Film camera zoom not applied');
  await page.click('#shoot');await page.waitForFunction(()=>window.prosCamera.roll?.shot===1&&!document.getElementById('develop').disabled,{},{timeout:60000});
  if(await page.locator('#captureFlash').isVisible()||await page.locator('#windStrip').isVisible())throw Error('Disabled animation still active');
  if(await page.evaluate(()=>window.prosCaptureMs)>700)throw Error('Shutter blocking too long');
  await page.waitForFunction(()=>document.getElementById('mCameraNotice').textContent.startsWith('Кадр сохранён'),{},{timeout:60000});
- const stored=await page.evaluate(()=>new Promise((ok,no)=>{const r=indexedDB.open('prosrochka-film-archive',2);r.onerror=no;r.onsuccess=()=>{let tx=r.result.transaction('drafts'),q=tx.objectStore('drafts').getAll();q.onsuccess=()=>{ok(q.result.find(d=>d.frames.length)?.frames[0]);r.result.close()};q.onerror=no}}));if(String(stored.iso)!==chosenIso||!(stored.isoEV>0)||!(stored.isoGrain>1))throw Error('ISO was not recorded with frame');
+ const stored=await page.evaluate(()=>new Promise((ok,no)=>{const r=indexedDB.open('prosrochka-film-archive',2);r.onerror=no;r.onsuccess=()=>{let tx=r.result.transaction('drafts'),q=tx.objectStore('drafts').getAll();q.onsuccess=()=>{ok(q.result.find(d=>d.frames.length)?.frames[0]);r.result.close()};q.onerror=no}}));if(stored.zoom!==2)throw Error('Zoom not recorded in captured frame');if(String(stored.iso)!==chosenIso||!(stored.isoEV>0)||!(stored.isoGrain>1))throw Error('ISO was not recorded with frame');
  await page.click('#mend');await page.locator('#rollPause').click();await page.waitForFunction(()=>!window.prosCamera.roll&&document.getElementById('draftCount').textContent.includes('(1)'));
  await page.reload();await goM();await page.waitForFunction(()=>!!window.prosCamera&&!document.getElementById('mstart').disabled,{},{timeout:60000});
  await page.locator('#msettings').click();if(await page.locator('#fxProfile').inputValue()!=='zenit'||await page.locator('#fxVolume').inputValue()!=='40'||await page.locator('#fxMotion').isChecked()||await page.locator('#fxSound').isChecked())throw Error('Atmosphere settings lost on reload');await page.locator('#fxMotion').check();await page.locator('#settingsDone').click();
@@ -196,7 +198,7 @@ try {
    const Real=window.Worker;window.__realWorker=Real;
    window.Worker=class extends Real{
      constructor(url,opts){
-       if(String(url).endsWith('/develop-worker.js')){
+       if(String(url).includes('/develop-worker.js')){
          window.__failedWorkerStarted=true;
          const u=URL.createObjectURL(new Blob(["self.onmessage=()=>{throw Error('Injected worker crash')}"],{type:'text/javascript'}));
          super(u,opts);setTimeout(()=>URL.revokeObjectURL(u),1000);
@@ -224,10 +226,13 @@ try {
  await page.locator('#draftSheet').waitFor({state:'visible',timeout:300000});
  await page.waitForFunction(()=>document.getElementById('draftBody').textContent.includes('проявлено 1'),{},{timeout:30000});
  await page.reload();await goM();await page.waitForFunction(()=>!!window.prosCamera,{},{timeout:60000});
- await page.locator('#draftsOpen').click();await page.locator('.draftDevelop').click();await page.locator('#darkLab').waitFor({state:'visible'});
+ await page.locator('#draftsOpen').click();
+ await page.evaluate(()=>{const Real=window.Worker;window.__retryCount=0;window.Worker=class extends Real{constructor(url,opts){if(String(url).includes('/develop-worker.js')&&++window.__retryCount===1){const u=URL.createObjectURL(new Blob(["self.onmessage=()=>{throw Error('First native attempt fails')}"],{type:'text/javascript'}));super(u,opts)}else super(url,opts)}}});
+ await page.locator('.draftDevelop').click();await page.locator('#darkLab').waitFor({state:'visible'});
  console.log('Worker failure preserves originals; first-frame checkpoint survives pause and page reload, remaining frame resumes');
 if(await page.locator('#labPreview').evaluate(c=>c.width)!==160)throw Error('Native lab preview missing');
  await page.waitForFunction(()=>document.getElementById('archiveBody').querySelectorAll('.archiveGrid img').length>0,{},{timeout:300000});
+ if(await page.evaluate(()=>window.__retryCount)<2)throw Error('Failed native attempt was not retried');
  const dims=await page.locator('#archiveBody .archiveGrid img').first().evaluate(async im=>{await im.decode();return [im.naturalWidth,im.naturalHeight]});if(Math.max(...dims)<640)throw Error('High quality development too small '+dims);
  console.log('M-Film: original high-quality JPEG',dims);
  await page.locator('#archiveBody .archiveGrid img').first().click();await page.locator('#photoSheet').waitFor({state:'visible'});await page.locator('#photoNext').click();if(!(await page.locator('#photoTitle').textContent()).includes('2/2'))throw Error('Frame navigation failed');await page.locator('#photoClose').click();
