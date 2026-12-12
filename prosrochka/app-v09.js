@@ -211,12 +211,16 @@ async function whitePrint(p,filmName){
   let im=new Image();im.src=url;await im.decode();
   const w=im.naturalWidth,h=im.naturalHeight,mx=Math.round(w*.30),my=Math.round(h*.30);
   c.width=w+2*mx;c.height=h+2*my;
-  const ctx=c.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,mx,my,w,h);
+  const ctx=c.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+  // Hairline black perimeter outside the image: no crop, no alteration of its pixels.
+  const line=Math.max(2,Math.round(Math.min(w,h)*.0025));
+  ctx.fillStyle='#000';ctx.fillRect(mx-line,my-line,w+2*line,h+2*line);
+  ctx.drawImage(im,mx,my,w,h);
   ctx.fillStyle='#111';ctx.textAlign='center';ctx.textBaseline='middle';
   let size=Math.max(10,Math.round(Math.min(w*.045,my*.24)));ctx.font='500 '+size+'px system-ui, sans-serif';
   while(ctx.measureText(filmName).width>w&&size>8){size--;ctx.font='500 '+size+'px system-ui, sans-serif'}
   ctx.fillText(filmName,c.width/2,my+h+my/2,w);
-  return {name:p.name.replace(/\.jpe?g$/i,'')+'_white.jpg',blob:await canvasBlob(c),w:c.width,h:c.height,marginX:mx,marginY:my,iso:p.iso??null}
+  return {name:p.name.replace(/\.jpe?g$/i,'')+'_white.jpg',blob:await canvasBlob(c),w:c.width,h:c.height,marginX:mx,marginY:my,outlinePx:line,iso:p.iso??null}
  }finally{URL.revokeObjectURL(url);c.width=c.height=1}
 }
 async function canisterPNG(film,exposures,name){
@@ -470,5 +474,5 @@ $('zback').onclick=()=>{zEditor=false;queueUI()};$('zresume').onclick=()=>{zEdit
 $('z').onclick=()=>{if(mode==='z'&&source){zEditor=true;queueUI()}else tab('z')};$('m').onclick=()=>tab('m');
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!mDeveloping)stopCamera();else if(!document.hidden){if(mode==='m'&&mScreen==='camera'&&!stream&&!mDeveloping)openMCamera();else if(mode==='z'&&zCamera&&!stream)openZCamera()}});
 showTab('m');screenM('setup');startMDeferred();
-let reg=null,requested=false;if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js?release=031',{updateViaCache:'none'}).then(r=>reg=r).catch(e=>$('updateStatus').textContent=e.message);navigator.serviceWorker.addEventListener('controllerchange',()=>{if(requested)location.reload()})}
+let reg=null,requested=false;if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js?release=032',{updateViaCache:'none'}).then(r=>reg=r).catch(e=>$('updateStatus').textContent=e.message);navigator.serviceWorker.addEventListener('controllerchange',()=>{if(requested)location.reload()})}
 $('update').addEventListener('click',async e=>{if(mDeveloping||rollSwitching||cam?.firing){e.preventDefault();ms('Обновление после завершения операции с катушкой.');return}if(shotQueue.length){e.preventDefault();try{await flushShots();location.href=$('update').href}catch(err){ms('Сначала сохрани кадры: '+err.message)}}});
