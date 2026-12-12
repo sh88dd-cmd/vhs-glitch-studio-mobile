@@ -212,7 +212,8 @@ try {
  await page.waitForFunction(()=>window.__failedWorkerStarted,{},{timeout:60000});
  await page.locator('#draftSheet').waitFor({state:'visible',timeout:180000});
  await page.locator('.draftRecover').click();
- if(await page.locator('#draftBody .draftRoll').count()!==2)throw Error('Failed development hid or lost originals');
+ await page.waitForFunction(()=>{const rows=[...document.querySelectorAll('#draftBody .draftRoll')];return rows.length===2&&rows.every(r=>{const im=r.querySelector('img');return im?.complete&&im.naturalWidth>0&&!!im.getAttribute('src')})},{},{timeout:30000});
+ console.log('Both recovery originals decoded from separate binary storage');
  await page.evaluate(()=>{window.Worker=window.__realWorker;delete window.__realWorker});
  await page.locator('#draftClose').click();
  await page.reload();await goM();await page.waitForFunction(()=>!!window.prosCamera,{},{timeout:60000});
