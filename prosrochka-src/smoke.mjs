@@ -151,6 +151,25 @@ try {
  const g=await page.evaluate(()=>({w:document.getElementById('mpanel').clientWidth,scroll:document.getElementById('mpanel').scrollWidth,can:document.getElementById('cans').getContext('2d').getImageData(0,0,720,480).data.some(x=>x!==0)}));if(g.scroll>g.w+1||!g.can)throw Error('Film shelf layout or original canister render failed '+JSON.stringify(g));
  if(await page.locator('#ztop').isVisible())throw Error('Gallery visible in M-Film');
  if(await page.locator('#film option').count()!==148||await page.locator('#film optgroup[label="Revolog"]').count())throw Error('Film catalog incomplete');
+ // Favorites: empty state must not allow loading an arbitrary film.
+ await page.locator('#favoriteFilter').click();await page.locator('#favoritesEmpty').waitFor({state:'visible'});
+ if(!(await page.locator('#mstart').isDisabled()))throw Error('Empty favorites can start a roll');
+ await page.locator('#favoriteFilter').click();
+ const favoriteA=await page.locator('#film option').nth(0).getAttribute('value'),favoriteB=await page.locator('#film option').nth(70).getAttribute('value');
+ await page.locator('#film').selectOption(favoriteA);await page.locator('#favoriteStar').click();
+ await page.locator('#film').selectOption(favoriteB);await page.locator('#favoriteStar').click();
+ await page.locator('#favoriteFilter').click();
+ if(await page.locator('#film option').count()!==2||await page.locator('#film').inputValue()!==favoriteB||await page.locator('#shelfPosition').textContent()!=='2 / 2')throw Error('Favorites filter failed');
+ let shelf=await page.locator('#canstage').boundingBox();await page.mouse.click(shelf.x+shelf.width*.1,shelf.y+shelf.height*.5);
+ if(await page.locator('#film').inputValue()!==favoriteA)throw Error('Favorite shelf navigation escaped filter');
+ await page.locator('#favoriteFilter').click();if(await page.locator('#film option').count()!==148)throw Error('All films did not return');
+ await page.reload();await goM();await page.waitForFunction(()=>!document.getElementById('favoriteFilter').disabled,{},{timeout:60000});
+ await page.locator('#favoriteFilter').click();if(await page.locator('#film option').count()!==2)throw Error('Favorite films not persisted');
+ await page.locator('#favoriteStar').click();if(await page.locator('#film option').count()!==1)throw Error('Removing favorite did not refresh shelf');
+ await page.locator('#favoriteStar').click();await page.locator('#favoritesEmpty').waitFor({state:'visible'});
+ await page.locator('#favoriteFilter').click();if(await page.locator('#film option').count()!==148)throw Error('Cannot exit empty favorites');
+ console.log('M-Film favorites: filter, navigation, persistence, removal and empty state verified');
+
  await page.locator('#film').selectOption({label:'Lomography LomoChrome Purple'});
  await page.waitForFunction(()=>document.getElementById('shelfSample').dataset.film==='lcpurple'&&document.getElementById('shelfSample').naturalWidth>0&&document.getElementById('shelfSample').style.visibility==='visible');
  if(!(await page.locator('#filmdesc').textContent()).includes('Художественная'))throw Error('Unmeasured stock status missing');

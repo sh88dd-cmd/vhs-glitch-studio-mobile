@@ -58,7 +58,7 @@ const groupRU={'Colour negative':'Цветная негативная','Slide an
 const descRU={"portra400":"Мягкие тёплые тона кожи и деликатные света","ektar100":"Насыщенный цвет, сверхмелкое зерно","gold200":"Тёплый золотистый свет","superia400":"Зелёные тени, повседневные кадры","portra160":"Мелкое зерно, естественные тона кожи","portra800":"Портреты при слабом свете, тёплое зерно","portra160nc":"Естественный цвет, мягкий контраст","portra160vc":"Яркий цвет для портретов","portra400nc":"Нейтральная кожа, спокойный цвет","portra400vc":"Более яркие цвета, естественная кожа","portra400uc":"Очень насыщенные повседневные цвета","elite200":"Яркие любительские цвета","elite400":"Повседневный цвет, повышенная чувствительность","pro160c":"Чёткие прохладные цвета","pro400h":"Воздушная пастель, дополнительный цветовой слой","pro800z":"Ночные портреты, мягкая палитра","reala100":"Естественные цвета, мелкое зерно","superia100":"Чистый дневной цвет","superia200":"Зелёные оттенки Fuji","superia800":"Съёмка в помещении, цвета Fuji","superia1600":"Ночные кадры, выраженное зерно","xtra800":"Универсальная высокая чувствительность, холодные тени","vista200":"Тёплые красные, отпускные цвета","ultra100":"Насыщенные цвета Agfa","redscale100":"Съёмка через подложку: красно-оранжевые тона","velvia50":"Яркая слайдовая плёнка, высокий контраст","velvia100":"Насыщенные цвета, мягче Velvia 50","provia100f":"Нейтральный слайд, сбалансированный цвет","provia400f":"Высокочувствительный слайд, чистые цвета","provia400x":"Высокочувствительный слайд, более мелкое зерно","astia100f":"Мягкая слайдовая плёнка для кожи","sensia100":"Яркая любительская слайдовая плёнка","kodachrome25":"Легендарное мелкое зерно, глубокий красный","kodachrome64":"Журнальные цвета 1970-х","kodachrome200":"Более чувствительный Kodachrome, тёплое зерно","e100gx":"Тёплый мягкий Ektachrome","e100vs":"Очень насыщенный Ektachrome","elitechrome200":"Повседневный слайд Kodak","elitechrome400":"Высокочувствительный слайд Kodak, заметное зерно","extracolor100":"Особенно насыщенный слайд Kodak","precisa100":"Прохладный чёткий слайд Agfa","elite100xpro":"Слайд в C-41: резкий контраст","superia200xpro":"Кросс-процесс, жёлтые света","xproslide200":"Синие и жёлтые оттенки кросс-процесса","hp5":"Классическая ч/б плёнка с широкой широтой","trix400":"Контрастная зернистая уличная классика","tmax100":"Сверхмелкое зерно, плавные тона","tmax400":"Резкая современная ч/б плёнка","tmax3200":"Для форсированной проявки, зернистые ночи","bw400cn":"Хромогенная ч/б плёнка, мягкое зерно","hie":"Имитация ИК, светлые листья","delta100":"Мелкозернистая резкая ч/б плёнка","delta400":"Мягкое зерно при ISO 400","delta3200":"Для съёмки в темноте","fp4":"Классическая ч/б плёнка средней чувствительности","panf50":"Низкая чувствительность, сверхмелкое зерно","hps800":"Высокочувствительная классика Ilford","xp2":"Ч/б C-41, мягкие тона","acros100":"Мелкое зерно, глубокий чёрный","neopan1600":"Высокочувствительная контрастная ч/б плёнка","apx25":"Очень мелкое зерно Agfa","apx100":"Классическая ч/б Agfa","retro80s":"Расширенная чувствительность к красному, тёмное небо","retro100":"Мягкие ч/б полутона","ortho25":"Ортохроматическая: красный становится тёмным","ir400":"Имитация ИК, яркие листья","cinestill800t":"Киноплёнка под лампы, синие ночные тона","cinestill400t":"Собственный кинообраз M-Film, холодные тени"};
 let mScreen='setup',mGroups=[],mGroup=0,filmPos=0,format='4:3',portrait=true,frameFormats=new Map(),pendingCapture=null,rollName='',developExpected=0,previewURLs=[];
 function shelfName(x){return groupRU[x]||x}
-function selectedFilm(){return catalog.find(f=>f.id===+$('film').value)}
+function selectedFilm(){const value=$('film').value;return value===''?undefined:catalog.find(f=>f.id===+value)}
 
 const fxDefaults={motion:true,sound:true,profile:'canon',volume:65,lab:true};
 let fxPrefs={...fxDefaults},fxAudio=null,fxGain=null,fxBuffers=new Map(),fxLastTick=0,fxShelfKey='',fxShelfIndex=-1,fxLabURL=null,fxLabLast=0,fxFeedbackTimer=0;
@@ -100,11 +100,90 @@ function updateLab(progress,preview=null){if(!fxPrefs.lab)return;let now=perform
 function labPrint(blob){if(!fxPrefs.lab)return;if(fxLabURL)URL.revokeObjectURL(fxLabURL);fxLabURL=URL.createObjectURL(blob);$('labPrint').src=fxLabURL;$('labPrint').hidden=false;$('labFill').style.width='100%';$('labPhase').textContent='Кадр готов';playFX('lab')}
 bindFX();
 
-function renderShelf(){if(!cam||!mGroups.length)return;let g=mGroups[mGroup];filmPos=Math.max(0,Math.min(filmPos,g.films.length-1));let f=g.films[filmPos],pos=catalog.indexOf(f);$('shelfPosition').textContent=(pos+1)+' / '+catalog.length;$('film').value=String(f.id);$('mgroup').value=String(mGroup);$('filmname').textContent=f.name;$('filmdesc').textContent=(descRU[f.key]||f.desc||'')+(f.extra?' · Художественная эмуляция':'');$('filmiso').textContent=f.iso;$('filmprocess').textContent=f.process;updateShelfSample(f);const ptr=cam.ex.pros_can_pixels(catalog[pos-1]?.id??-1,f.id,catalog[pos+1]?.id??-1,+$('exposures').value),pp=cam.ex.pros_can_palette();let px=new Uint8Array(cam.memory.buffer,ptr,720*480),pal=new Uint32Array(cam.memory.buffer,pp,256);let ctx=$('cans').getContext('2d'),im=ctx.createImageData(720,480);for(let i=0;i<px.length;i++){let c=pal[px[i]],j=i*4;im.data[j]=(c>>16)&255;im.data[j+1]=(c>>8)&255;im.data[j+2]=c&255;im.data[j+3]=px[i]===0?0:255}ctx.putImageData(im,0,0);shelfFeedback(f,pos)}
-function selectFilm(id){for(let i=0;i<mGroups.length;i++){let j=mGroups[i].films.findIndex(f=>f.id===id);if(j>=0){mGroup=i;filmPos=j;renderShelf();return}}}
-$('mgroup').onchange=()=>{mGroup=+$('mgroup').value;filmPos=0;renderShelf()};
-$('film').onchange=()=>selectFilm(+$('film').value);$('exposures').onchange=renderShelf;
-function moveFilm(delta){if(activeDraft&&(activeDraft.frames.length||shotQueue.length)||mDeveloping)return;let i=catalog.indexOf(selectedFilm());let next=Math.max(0,Math.min(catalog.length-1,i+delta));if(next!==i)selectFilm(catalog[next].id)}
+// Stable film keys, not numeric positions: favorites survive catalog updates.
+const favoriteStorage='prosrochka-mfilm-favorites-v1';
+let favoriteKeys=new Set(),favoritesOnly=false,lastAllFilm=null;
+try{const saved=JSON.parse(localStorage.getItem(favoriteStorage)||'[]');if(Array.isArray(saved))favoriteKeys=new Set(saved.filter(k=>typeof k==='string'))}catch(e){}
+function favoriteFilms(){return catalog.filter(f=>favoriteKeys.has(f.key))}
+function visibleFilms(){return favoritesOnly?favoriteFilms():catalog}
+function filmLocked(){return !!(mDeveloping||rollSwitching||cam?.firing||activeDraft&&(activeDraft.frames.length||shotQueue.length))}
+function updateFavoriteButtons(f){
+ const count=favoriteFilms().length,on=!!f&&favoriteKeys.has(f.key),locked=filmLocked();
+ $('favoriteFilter').setAttribute('aria-pressed',String(favoritesOnly));
+ $('favoriteFilter').textContent='★ Избранное ('+count+')';
+ $('favoriteFilter').title=favoritesOnly?'Показать все плёнки':'Показать только избранные плёнки';
+ $('favoriteFilter').disabled=!mReady||locked;
+ $('favoriteStar').textContent=on?'★':'☆';$('favoriteStar').setAttribute('aria-pressed',String(on));
+ $('favoriteStar').setAttribute('aria-label',on?'Удалить плёнку из избранного':'Добавить плёнку в избранное');
+ $('favoriteStar').title=on?'Удалить из избранного':'Добавить в избранное';
+ $('favoriteStar').disabled=!mReady||!f;
+ $('mgroup').disabled=locked||favoritesOnly;
+}
+function rebuildFilmOptions(){
+ const sel=$('film');sel.replaceChildren();
+ if(favoritesOnly){
+  const list=favoriteFilms();if(!list.length)sel.append(new Option('Нет избранных плёнок',''));
+  else for(const f of list)sel.append(new Option(f.name,String(f.id)));
+  $('mgroup').replaceChildren(new Option('Избранные плёнки','favorites'))
+ }else{
+  for(const g of mGroups){const opt=document.createElement('optgroup');opt.label=g.name;for(const f of g.films)opt.append(new Option(f.name,String(f.id)));sel.append(opt)}
+  $('mgroup').replaceChildren(...mGroups.map((g,i)=>new Option(g.name,String(i))))
+ }
+}
+function renderEmptyFavorites(){
+ $('film').value='';$('canstage').classList.add('favoritesEmpty');$('favoritesEmpty').hidden=false;
+ $('shelfPosition').textContent='0 / 0';$('shelfHint').textContent='Нет избранных плёнок';
+ $('filmname').textContent='Нет избранных плёнок';$('filmdesc').textContent='Нажми «Избранное» ещё раз и отметь нужные плёнки звёздочкой.';
+ $('filmiso').textContent='—';$('filmprocess').textContent='—';
+ updateFavoriteButtons(null);syncM()
+}
+function renderShelf(){
+ if(!cam||!mGroups.length)return;
+ const list=visibleFilms();
+ if(!list.length){renderEmptyFavorites();return}
+ let g=mGroups[mGroup];filmPos=Math.max(0,Math.min(filmPos,g.films.length-1));let f=g.films[filmPos];
+ if(!list.includes(f)){f=list[0];for(let i=0;i<mGroups.length;i++){const n=mGroups[i].films.indexOf(f);if(n>=0){mGroup=i;filmPos=n;break}}}
+ const pos=list.indexOf(f);
+ $('canstage').classList.remove('favoritesEmpty');$('favoritesEmpty').hidden=true;
+ $('shelfPosition').textContent=(pos+1)+' / '+list.length;$('shelfHint').textContent=favoritesOnly?'Листай избранные плёнки':'Листай все плёнки';
+ $('film').value=String(f.id);$('mgroup').value=favoritesOnly?'favorites':String(mGroup);
+ $('filmname').textContent=f.name;$('filmdesc').textContent=(descRU[f.key]||f.desc||'')+(f.extra?' · Художественная эмуляция':'');$('filmiso').textContent=f.iso;$('filmprocess').textContent=f.process;
+ updateFavoriteButtons(f);updateShelfSample(f);
+ const ptr=cam.ex.pros_can_pixels(list[pos-1]?.id??-1,f.id,list[pos+1]?.id??-1,+$('exposures').value),pp=cam.ex.pros_can_palette();
+ let px=new Uint8Array(cam.memory.buffer,ptr,720*480),pal=new Uint32Array(cam.memory.buffer,pp,256),ctx=$('cans').getContext('2d'),im=ctx.createImageData(720,480);
+ for(let i=0;i<px.length;i++){let c=pal[px[i]],j=i*4;im.data[j]=(c>>16)&255;im.data[j+1]=(c>>8)&255;im.data[j+2]=c&255;im.data[j+3]=px[i]===0?0:255}
+ ctx.putImageData(im,0,0);shelfFeedback(f,catalog.indexOf(f))
+}
+function selectFilm(id){
+ const f=catalog.find(x=>x.id===id);if(!f)return;
+ // Restoring a saved roll must never substitute another film, even in favorites mode.
+ if(favoritesOnly&&!favoriteKeys.has(f.key)){favoritesOnly=false;rebuildFilmOptions()}
+ for(let i=0;i<mGroups.length;i++){let n=mGroups[i].films.indexOf(f);if(n>=0){mGroup=i;filmPos=n;renderShelf();return}}
+}
+$('favoriteFilter').onclick=()=>{
+ if(!mReady||filmLocked())return;
+ const previous=selectedFilm();
+ if(!favoritesOnly)lastAllFilm=previous?.id??lastAllFilm;
+ favoritesOnly=!favoritesOnly;rebuildFilmOptions();
+ const list=visibleFilms(),next=list.includes(previous)?previous:(!favoritesOnly?list.find(f=>f.id===lastAllFilm)||list[0]:list[0]);
+ if(next)selectFilm(next.id);else renderEmptyFavorites();syncM()
+};
+$('favoriteStar').onclick=()=>{
+ const f=selectedFilm();if(!f)return;
+ const old=favoriteFilms(),index=old.indexOf(f);
+ if(favoriteKeys.has(f.key))favoriteKeys.delete(f.key);else favoriteKeys.add(f.key);
+ try{localStorage.setItem(favoriteStorage,JSON.stringify([...favoriteKeys]))}catch(e){ms('Не удалось сохранить избранное: '+e.message)}
+ if(favoritesOnly){
+  // A loaded roll stays tied to its original film even when the star is removed.
+  if(filmLocked()&&!favoriteKeys.has(f.key))favoritesOnly=false;
+  rebuildFilmOptions();const list=visibleFilms(),next=list.includes(f)?f:list[Math.max(0,Math.min(index,list.length-1))];
+  if(next)selectFilm(next.id);else renderEmptyFavorites()
+ }else updateFavoriteButtons(f);
+ syncM()
+};
+$('mgroup').onchange=()=>{if(favoritesOnly||filmLocked())return;mGroup=+$('mgroup').value;filmPos=0;renderShelf()};
+$('film').onchange=()=>{if($('film').value!=='')selectFilm(+$('film').value)};$('exposures').onchange=renderShelf;
+function moveFilm(delta){if(filmLocked())return;const list=visibleFilms(),i=list.indexOf(selectedFilm());if(!list.length||i<0)return;const next=Math.max(0,Math.min(list.length-1,i+delta));if(next!==i)selectFilm(list[next].id)}
 let touch=null;$('canstage').addEventListener('pointerdown',e=>{if(e.target.closest('#sampleTools')){touch=null;return}touch={x:e.clientX,y:e.clientY};$('canstage').setPointerCapture(e.pointerId)});
 $('canstage').addEventListener('pointerup',e=>{if(!touch)return;let dx=e.clientX-touch.x,dy=e.clientY-touch.y,r=$('canstage').getBoundingClientRect();touch=null;if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>30)return;if(Math.abs(dx)>25){moveFilm(dx<0?1:-1)}else{let x=(e.clientX-r.left)/r.width;if(x<.32)moveFilm(-1);else if(x>.68)moveFilm(1)}});
 
@@ -134,7 +213,7 @@ function updateShelfSample(f){
  im.dataset.film=f.key;error.hidden=true;
  im.onerror=()=>{if(im.dataset.film===f.key){im.style.visibility='hidden';error.hidden=false}};
  im.onload=()=>{if(im.dataset.film===f.key){im.style.visibility='visible';error.hidden=true;if(motionOn()){try{im.getAnimations().forEach(a=>a.cancel());im.animate([{opacity:.55},{opacity:1}],{duration:160,easing:'ease-out'})}catch(e){}}}};
- im.style.visibility='hidden';im.src=path;let pos=catalog.indexOf(f);for(let n of [catalog[pos-1],catalog[pos+1]])if(n){let pre=new Image();pre.src='./engines/mfilm/fos/films/'+encodeURIComponent(n.key)+'.jpg'}
+ im.style.visibility='hidden';im.src=path;let list=visibleFilms(),pos=list.indexOf(f);for(let n of [list[pos-1],list[pos+1]])if(n){let pre=new Image();pre.src='./engines/mfilm/fos/films/'+encodeURIComponent(n.key)+'.jpg'}
 }
 $('canstage').addEventListener('pointercancel',()=>{touch=null});
 function closeSettings(){$('settingsSheet').hidden=true}
@@ -147,7 +226,7 @@ function cover(ctx,v,x,y,w,h){const q=zoomCrop(v.videoWidth,v.videoHeight,w/h,ca
 function paintM(ctx,w,h){ctx.fillStyle='#111';ctx.fillRect(0,0,w,h);let v=$('mvideo');if(streamVideo!==v||!v.videoWidth)return;let target=ratio(),base=w/h,ww=w,hh=h;if(target>base)hh=w/target;else ww=h*target;cover(ctx,v,(w-ww)/2,(h-hh)/2,ww,hh)}
 function screenM(s){mScreen=s;document.body.classList.toggle('mshoot',s==='camera'&&mode==='m');$('mpanel').scrollTop=0;$('msetup').hidden=s!=='setup';$('mcamera').hidden=s!=='camera';$('mdevelopview').hidden=s!=='develop';if(s!=='camera')stopCamera();if(s==='camera'){toggleCameraControls(false);$('mdials').hidden=true;$('output').hidden=true;requestAnimationFrame(frameLayout)}else $('output').hidden=false;syncM()}
 async function initM(){if(cam)return cam;if(mLoading)return mLoading;ms('Загрузка M-FILM…');mLoading=(async()=>{try{let [mods,groups]=await Promise.all([Promise.all([import('./engines/mfilm/js/camera.js'),import('./engines/mfilm/js/liveview.js')]),fetch('./engines/mfilm/fos/films.json').then(r=>r.json())]);let [{Camera},{LiveView}]=mods,lv=new LiveView($('lv'));lv.paint=paintM;let c=new Camera($('fos'),lv);c.prosPaused=mode!=='m';c.addEventListener('crash',e=>{if(isolatedDevelop)return;mDeveloping=false;$('busyfilm').hidden=true;screenM('setup');ms('Ошибка M-Film: '+(e.detail?.message||e.detail));syncM()});c.addEventListener('loaded',()=>{ms('Катушка заряжена');syncM()});c.addEventListener('shot',()=>syncM());c.addEventListener('finished',()=>{ms('Катушка отснята');syncM()});c.addEventListener('developing',e=>{if(isolatedDevelop)return;if(e.detail.a){mDeveloping=true;$('busyfilm').hidden=false;ms('Проявка…')}else{mDeveloping=false;$('busyfilm').hidden=true;ms('Проявка завершена');setTimeout(async()=>{if(c.ui){c.half(true);setTimeout(()=>c.half(false),100)}screenM('setup');await archiveDeveloped();syncM()},300)}syncM()});await c.start({name:'iPhone',dslr:false});if(!c.ex.pros_can_pixels||!c.ex.pros_frame_start||!c.ex.pros_restore_roll||!c.ex.pros_frame_iso||!c.ex.pros_frame_preview)throw Error('Не установлена версия с проявкой высокого разрешения');let keys=new Map();for(let i=0;i<c.ex.pros_film_count();i++)keys.set(c.cstr(c.ex.pros_film_key(i)),i);let sel=$('film');sel.replaceChildren();let seen=new Set();for(let group of groups){let list=[],g=document.createElement('optgroup');g.label=shelfName(group.shelf);for(let f of group.films){if(seen.has(f.key)||!keys.has(f.key))continue;seen.add(f.key);let item={...f,id:keys.get(f.key)};catalog.push(item);list.push(item);g.append(new Option(f.name,String(item.id)))}if(list.length){sel.append(g);mGroups.push({name:g.label,films:list})}}$('mgroup').replaceChildren(...mGroups.map((g,i)=>new Option(g.name,String(i))));if(!catalog.length)throw Error('Каталог пуст');cam=c;cam.prosPaused=mode!=='m';window.prosCamera=c;mReady=true;renderShelf();restoreSample();refreshDraftCount();ms('Выбери плёнку и настройки');syncM();return c}catch(e){ms('M-Film: '+e.message);return null}finally{mLoading=null}})();return mLoading}
-function syncM(){let r=cam?.roll,active=!!r,hasShots=!!r?.shot||!!activeDraft?.frames?.length;let ready=mReady&&!mDeveloping&&!rollSwitching&&!cam?.busy&&!cam?.ui&&!cam?.firing;let selected=catalog.find(f=>f.key===r?.film);$('mfilmHud').textContent=selected?.name||'Плёнка не заряжена';$('mcount').textContent=(r?.shot||0)+' / '+(r?.exposures||0);$('rollPreviewCount').textContent=(r?.shot||0)+'/'+(r?.exposures||0);$('mend').title='Завершить катушку · '+$('mcount').textContent;$('film').disabled=mDeveloping||hasShots;$('exposures').disabled=mDeveloping||hasShots;$('mgroup').disabled=mDeveloping||hasShots;$('mstart').disabled=!ready||!!(r&&r.shot>=r.exposures);$('mstart').textContent=hasShots?'Продолжить съёмку':'Начать съёмку';$('meterStatus').textContent=r&&r.shot>=r.exposures?'КОНЕЦ':cam?.firing?'КАДР':'ГОТОВ';$('shoot').disabled=!ready||!active||r.shot>=r.exposures||!stream||streamVideo!==$('mvideo')||!$('mvideo').videoWidth||shotQueue.length>=3||!!shotError;$('develop').disabled=!ready||!hasShots;$('mend').disabled=!ready||!hasShots;$('rollPreview').disabled=!ready||!hasShots;$('mback').disabled=!ready;$('draftsOpen').disabled=mDeveloping||rollSwitching;$('mflip').disabled=!ready;$('mCameraSettings').disabled=!ready;$('msettings').disabled=mDeveloping;$('z').disabled=false}
+function syncM(){let r=cam?.roll,active=!!r,hasShots=!!r?.shot||!!activeDraft?.frames?.length;let ready=mReady&&!mDeveloping&&!rollSwitching&&!cam?.busy&&!cam?.ui&&!cam?.firing;let selected=catalog.find(f=>f.key===r?.film);$('mfilmHud').textContent=selected?.name||'Плёнка не заряжена';$('mcount').textContent=(r?.shot||0)+' / '+(r?.exposures||0);$('rollPreviewCount').textContent=(r?.shot||0)+'/'+(r?.exposures||0);$('mend').title='Завершить катушку · '+$('mcount').textContent;$('film').disabled=mDeveloping||hasShots||(favoritesOnly&&!favoriteFilms().length);$('exposures').disabled=mDeveloping||hasShots;$('mgroup').disabled=mDeveloping||hasShots||favoritesOnly;$('mstart').disabled=!ready||(!hasShots&&!selectedFilm())||!!(r&&r.shot>=r.exposures);updateFavoriteButtons(selectedFilm());$('mstart').textContent=hasShots?'Продолжить съёмку':'Начать съёмку';$('meterStatus').textContent=r&&r.shot>=r.exposures?'КОНЕЦ':cam?.firing?'КАДР':'ГОТОВ';$('shoot').disabled=!ready||!active||r.shot>=r.exposures||!stream||streamVideo!==$('mvideo')||!$('mvideo').videoWidth||shotQueue.length>=3||!!shotError;$('develop').disabled=!ready||!hasShots;$('mend').disabled=!ready||!hasShots;$('rollPreview').disabled=!ready||!hasShots;$('mback').disabled=!ready;$('draftsOpen').disabled=mDeveloping||rollSwitching;$('mflip').disabled=!ready;$('mCameraSettings').disabled=!ready;$('msettings').disabled=mDeveloping;$('z').disabled=false}
 async function loadRoll(){try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}if(!cam||mDeveloping||rollSwitching)return false;let f=selectedFilm();if(!f)return false;rollSwitching=true;syncM();try{let draft={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),key:f.key,name:f.name,date:Date.now(),exposures:+$('exposures').value,frames:[],photos:[],quality:+$('msize').value,stamp:$('mstamp').checked};await draftOp('readwrite',s=>s.put(draft));let ok=cam.ex.pros_load(f.id,draft.exposures);if(!ok){await draftOp('readwrite',s=>s.delete(draft.id));throw Error('Не удалось зарядить катушку')}activeDraft=draft;playFX('load');setISO(stockISO());activeDraft.iso=virtualISO;pendingFrames=draft.frames;developRecord=null;rollName=f.name;ms('Катушка заряжена · '+f.name);return true}catch(e){ms('Катушка: '+e.message);return false}finally{rollSwitching=false;syncM();refreshDraftCount()}}
 
 function capabilities(){let t=stream?.getVideoTracks()[0],caps=t?.getCapabilities?.()||{},settings=t?.getSettings?.()||{};for(let [id,key,out] of [['shDial','exposureTime','shValue']]){let el=$(id),r=caps[key],v=settings[key];let enabled=!!(r&&typeof r.min==='number'&&r.max>r.min);el.disabled=!enabled;if(enabled){el.min=r.min;el.max=r.max;el.step=r.step||((r.max-r.min)/100);el.value=Number.isFinite(v)?v:r.min}$(out).textContent=enabled?String(+el.value):'Авто';$(key==='iso'?'isoRead':'shRead').textContent=enabled?String(+el.value):key==='iso'?'ISO '+(selectedFilm()?.iso||'АВТО'):'АВТО'}$('torch').hidden=!caps.torch;$('torch').setAttribute('aria-pressed','false');$('nativeNote').textContent=$('shDial').disabled?'Выдержка автоматическая. ISO, диафрагма и EV — параметры виртуальной камеры.':'Выдержка управляет камерой; ISO, диафрагма и EV — параметры виртуальной камеры.';updateIsoRead()}
@@ -474,5 +553,5 @@ $('zback').onclick=()=>{zEditor=false;queueUI()};$('zresume').onclick=()=>{zEdit
 $('z').onclick=()=>{if(mode==='z'&&source){zEditor=true;queueUI()}else tab('z')};$('m').onclick=()=>tab('m');
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!mDeveloping)stopCamera();else if(!document.hidden){if(mode==='m'&&mScreen==='camera'&&!stream&&!mDeveloping)openMCamera();else if(mode==='z'&&zCamera&&!stream)openZCamera()}});
 showTab('m');screenM('setup');startMDeferred();
-let reg=null,requested=false;if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js?release=032',{updateViaCache:'none'}).then(r=>reg=r).catch(e=>$('updateStatus').textContent=e.message);navigator.serviceWorker.addEventListener('controllerchange',()=>{if(requested)location.reload()})}
+let reg=null,requested=false;if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js?release=033',{updateViaCache:'none'}).then(r=>reg=r).catch(e=>$('updateStatus').textContent=e.message);navigator.serviceWorker.addEventListener('controllerchange',()=>{if(requested)location.reload()})}
 $('update').addEventListener('click',async e=>{if(mDeveloping||rollSwitching||cam?.firing){e.preventDefault();ms('Обновление после завершения операции с катушкой.');return}if(shotQueue.length){e.preventDefault();try{await flushShots();location.href=$('update').href}catch(err){ms('Сначала сохрани кадры: '+err.message)}}});
