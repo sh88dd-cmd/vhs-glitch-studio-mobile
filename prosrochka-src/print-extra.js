@@ -48,3 +48,38 @@ function prosPrint(p,w,h,style,opts,seed){
    let tex=(noise*16+fiber*12)*gr;p[k]=Math.max(0,Math.min(255,mix(source[k],rr+tex,amount)));p[k+1]=Math.max(0,Math.min(255,mix(source[k+1],gg+tex,amount)));p[k+2]=Math.max(0,Math.min(255,mix(source[k+2],bb+tex,amount)));p[k+3]=255;
  }
 }
+
+function prosSilk(p,w,h,o,seed){
+ const clamp=(v,l=0,u=1)=>Math.max(l,Math.min(u,v)),rgb=s=>[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)];
+ const count=Math.round(clamp(o.inks||4,2,6)),colors=o.colors.slice(0,count).map(rgb),paper=rgb(o.paper);
+ const scale=Math.max(.6,Math.min(w,h)/850),cell=Math.max(2,(2+o.size*.13)*scale),theta=o.angle*Math.PI/180,cs=Math.cos(theta),sn=Math.sin(theta);
+ const contrast=.35+o.contrast*.026,gamma=Math.pow(2,(50-o.midtones)/45),bias=(o.brightness-o.threshold)/100;
+ const detail=o.detail/100,soft=o.softness/100,alpha=o.opacity/100,density=o.ink/100,tex=o.texture/100,grain=o.grain/100,wear=o.wear/100,shift=o.shift*.10*scale;
+ const hash=(x,y,salt=0)=>{let n=Math.imul(x+123,374761393)^Math.imul(y+257,668265263)^(seed|0)^Math.imul(salt+1,1442695041);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295};
+ const gray=new Uint8Array(w*h),source=new Uint8Array(p);
+ for(let k=0,i=0;k<gray.length;k++,i+=4){const r=source[i],g=source[i+1],b=source[i+2];gray[k]=o.channel===1?r:o.channel===2?g:o.channel===3?b:o.channel===4?Math.max(r,g,b)-Math.min(r,g,b):Math.round(.2126*r+.7152*g+.0722*b)}
+ const toneLut=new Float32Array(256);for(let n=0;n<256;n++)toneLut[n]=Math.pow(clamp((n/255-.5)*contrast+.5+bias),gamma)*(count-1);
+ const offsets=colors.map((_,n)=>[Math.round(Math.cos(n*2.39)*shift),Math.round(Math.sin(n*2.39)*shift)]);
+ const tone=(x,y)=>toneLut[gray[clamp(y,0,h-1)*w+clamp(x,0,w-1)]],period=n=>n-Math.floor(n);
+ for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k++){
+  const i=k*4,raw=toneLut[gray[k]],average=detail===0?raw:(tone(x-1,y)+tone(x+1,y)+tone(x,y-1)+tone(x,y+1))*.25;
+  let v=clamp(raw+(raw-average)*detail,0,count-1);
+  if(shift>0){const off=offsets[Math.min(count-1,Math.round(v))];v=clamp(v+tone(x+off[0],y+off[1])-raw,0,count-1)}
+  const lo=Math.min(count-1,Math.floor(v)),hi=Math.min(count-1,lo+1),f=v-lo;
+  let threshold=.5;
+  if(o.screen){
+   const u=period((x*cs+y*sn)/cell),z=period((-x*sn+y*cs)/cell),dx=Math.abs(u-.5)*2,dy=Math.abs(z-.5)*2;
+   if(o.screen===1)threshold=clamp((dx*dx+dy*dy)*.7);
+   else if(o.screen===2)threshold=dx;
+   else if(o.screen===3)threshold=Math.max(dx,dy);
+   else threshold=hash(Math.floor(x/Math.max(1,scale)),Math.floor(y/Math.max(1,scale)),4);
+  }
+  const n=hash(x,y),paperNoise=tex*((hash(Math.floor(x/Math.max(1,scale*2)),Math.floor(y/Math.max(1,scale*2)),3)-.5)*34+(n-.5)*14);
+  threshold=clamp(threshold+(n-.5)*grain*.7);
+  const blend=soft?clamp((f-threshold)/Math.max(.01,soft*.8)+.5):Number(f>=threshold);
+  const dry=wear>0&&hash(Math.floor(x/Math.max(1,scale*2)),Math.floor(y/Math.max(1,scale*2)),7)>1-wear*.23?wear*.88:0;
+  const cover=density*(1-dry);
+  for(let c=0;c<3;c++){const ink=colors[lo][c]+(colors[hi][c]-colors[lo][c])*blend;const printed=paper[c]+(ink-paper[c])*cover+paperNoise+(n-.5)*grain*26;p[i+c]=clamp(source[i+c]+(printed-source[i+c])*alpha,0,255)}
+  p[i+3]=255
+ }
+}
