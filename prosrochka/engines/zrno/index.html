@@ -334,6 +334,13 @@ const s = {
   vhs: [1, 0, 0, 2, 0],                     // tape, speed, colour, display, date style (film_vhui.c's defaults)
   sharp: 0, hcol: 0,                        // Sharpening and Halation colour: the camera's, not shown here
 };
+const SCREEN_PALETTES=[['#171b35','#20b9b2','#ff4da6','#ffe66b','#fff5c8','#ffffff'],['#201b24','#632f87','#e95073','#ffc772','#f9e3be','#ffffff'],['#162f3c','#266a77','#6eaaa1','#eed9ad','#fff6da','#ffffff'],['#201c1a','#51463d','#92765c','#cdb68e','#f0e2c4','#ffffff'],['#111111','#444444','#888888','#cccccc','#eeeeee','#ffffff'],['#161d42','#305bcc','#f05332','#f3be3f','#f4eada','#ffffff'],['#24172c','#8c3362','#d5704c','#f4a8a0','#ffe8d9','#ffffff'],['#19291c','#4d6643','#a09b48','#e4cc7a','#f7edce','#ffffff']];
+const screenDefaults=()=>({enabled:0,palette:0,colors:SCREEN_PALETTES[0].slice(),inks:4,channel:0,contrast:50,brightness:0,midtones:50,threshold:0,softness:0,detail:0,screen:0,size:28,angle:45,ink:100,paper:'#f9f4e8',texture:0,shift:0,grain:0,wear:0,opacity:100});
+const screenStorage='prosrochka-silk-settings-v1';
+function loadSilk(){let d=screenDefaults();try{const p=JSON.parse(localStorage.getItem(screenStorage)||'null');if(p&&typeof p==='object'){for(const k of Object.keys(d))if(typeof d[k]==='number'&&Number.isFinite(p[k]))d[k]=p[k];if(Array.isArray(p.colors)&&p.colors.length===6&&p.colors.every(c=>/^#[0-9a-f]{6}$/i.test(c)))d.colors=p.colors.slice();if(/^#[0-9a-f]{6}$/i.test(p.paper||''))d.paper=p.paper}}catch(e){}return d}
+let silk=loadSilk();
+function saveSilk(){try{localStorage.setItem(screenStorage,JSON.stringify(silk))}catch(e){}}
+
 let source = { kind: 'chart', date: null, wb: null, ms: 0, name: 'Test chart' };
 let ready = false, renderId = 0, shownId = 0, renderTimer = 0, loadedSeq = 0, shownSeq = 0;
 // Every load gets a number; a slower earlier load that finishes late is dropped.
@@ -547,7 +554,7 @@ function requestRender() {
       type: 'render', id: renderId, seq: loadedSeq, mode: s.view, look: window.prosNativeLook?.()||s.look, text: stampText(),
       settings: { halation: s.halation, bloom: s.bloom, soft: s.soft, grain: s.grain, vignette: s.vignette, leaks: s.leaks,
         toy: s.toy, dust: s.dust, dustDark: DARK_DUST.has(s.look) ? 1 : 0, stamp: s.stamp, seed: s.seed },
-      engine: s.engine, cameraFX:{...s.cameraFX,eyes:s.cameraFX.eyes.slice()},cameraClock:new Date().toISOString().slice(0,19).replace('T',' '), extraPrint:s.printExtra.slice(), values: [null, s.gboy, s.riso, s.grade, s.glitch, vhsValues()][s.engine] || [], exposure: source.exposure || null,
+      engine: s.engine, cameraFX:{...s.cameraFX,eyes:s.cameraFX.eyes.slice()},cameraClock:new Date().toISOString().slice(0,19).replace('T',' '), extraPrint:s.printExtra.slice(), silk:{...silk,colors:silk.colors.slice()}, values: [null, s.gboy, s.riso, s.grade, s.glitch, vhsValues()][s.engine] || [], exposure: source.exposure || null,
     });
   }, 40);
 }
@@ -790,7 +797,7 @@ function buildEngines() {
   selectControl(p, 'Style', ["Ризография", "Шелкография", "Гравюра", "Ксилография", "Ксерокопия", "Комикс", "Текстовый режим", "CMYK — офсет", "Газетная печать", "Точечная гравюра", "Линогравюра", "Литография", "Высокая печать", "Термопечать", "Матричная печать", "Двухцветная печать", "Советский плакат", "Цианотипия", "Ферротипия", "Ван Дейк", "Платина / палладий", "Альбуминовая печать", "Угольная печать", "Фотогравюра", "Гумбихромат"], () => s.riso[7], (v) => {
     s.riso[7] = v; s.riso[8] = 0; if(v<7)[s.riso[3], s.riso[4], s.riso[5]] = RISO_STYLE_DEFAULTS[v];
   });
-  const riso = (c, when) => { c.when = () => s.riso[7]<7 && when(); return c; };
+  const riso = (c, when) => { c.when = () => s.riso[7]<7 && !(s.riso[7]===1&&silk.enabled) && when(); return c; };
   riso(selectControl(p, 'Inks', n.inks, () => s.riso[0], (v) => { s.riso[0] = v; }), () => s.riso[7] === 0);
   riso(selectControl(p, 'Palette', () => n.variants[s.riso[7]] || [], () => s.riso[8], (v) => { s.riso[8] = v; }), () => s.riso[7] !== 0);
   riso(segControl(p, 'Separation', n.separation, () => s.riso[1], (v) => { s.riso[1] = v; }), () => s.riso[7] === 0);
@@ -799,6 +806,31 @@ function buildEngines() {
   riso(segControl(p, 'Register', n.register, () => s.riso[4], (v) => { s.riso[4] = v; }), () => s.riso[7] !== 6);
   riso(segControl(p, 'Print flaws', n.flaws, () => s.riso[5], (v) => { s.riso[5] = v; }), () => s.riso[7] !== 6);
   riso(segControl(p, 'Paper', n.paper, () => s.riso[6], (v) => { s.riso[6] = v; }), () => s.riso[7] === 0);
+  const silkOn=()=>s.riso[7]===1&&!!silk.enabled;
+  const silkToggle=segControl(p,'Настройки шелкографии',['Обычные','Расширенные'],()=>silk.enabled,v=>{silk.enabled=v;saveSilk()});
+  silkToggle.when=()=>s.riso[7]===1;
+  function skSet(k,v){silk[k]=v;saveSilk()}
+  const sk=(label,k,min,max,when=()=>true)=>{let c=sliderControl(p,label,min,max,()=>silk[k],v=>skSet(k,v));c.when=()=>silkOn()&&when();c.row.querySelector('input').dataset.silk=k;return c};
+  const ss=(label,k,options,when=()=>true)=>{let c=selectControl(p,label,options,()=>silk[k],v=>skSet(k,v));c.when=()=>silkOn()&&when();c.row.querySelector('select').dataset.silk=k;return c};
+  const palette=selectControl(p,'Палитра красок',['Pop','Неон','Бирюза / песок','Ретро','Чёрно-белая','Плакат','Розовая','Олива','Своя палитра'],()=>silk.palette,v=>{silk.palette=v;if(v<SCREEN_PALETTES.length)silk.colors=SCREEN_PALETTES[v].slice();saveSilk()});
+  palette.when=silkOn;palette.row.querySelector('select').id='silk-palette';palette.row.querySelector('label').htmlFor='silk-palette';
+  sk('Количество красок','inks',2,6);
+  for(let i=0;i<6;i++){
+   const picker=document.createElement('input');picker.type='color';picker.id='silk-ink-'+i;picker.className='silk-color';
+   picker.addEventListener('input',()=>{silk.colors[i]=picker.value;silk.palette=8;saveSilk();requestRender()});
+   const c=control(p,'Краска '+(i+1)+(i===0?' · тени':''),picker,()=>{picker.value=silk.colors[i]});picker.id='silk-ink-'+i;c.row.querySelector('label').htmlFor=picker.id;c.when=()=>silkOn()&&i<silk.inks;
+  }
+  ss('Цветоделение','channel',['Яркость','Красный канал','Зелёный канал','Синий канал','Насыщенность']);
+  sk('Контраст','contrast',0,100);sk('Яркость','brightness',-50,50);sk('Средние тона','midtones',0,100);
+  sk('Сдвиг порогов','threshold',-50,50);sk('Мягкость границ','softness',0,100);sk('Детализация','detail',-100,100);
+  ss('Растр','screen',['Сплошная краска','Точки','Линии','Сетка','Стохастический']);
+  sk('Размер растра','size',0,100,()=>silk.screen>0);sk('Угол растра','angle',0,180,()=>silk.screen>0&&silk.screen<4);
+  sk('Плотность краски','ink',0,100);
+  const paperColor=document.createElement('input');paperColor.type='color';paperColor.id='silk-paper';paperColor.className='silk-color';paperColor.addEventListener('input',()=>{skSet('paper',paperColor.value);requestRender()});
+  const pc=control(p,'Цвет бумаги',paperColor,()=>{paperColor.value=silk.paper});paperColor.id='silk-paper';pc.row.querySelector('label').htmlFor=paperColor.id;pc.when=silkOn;
+  sk('Фактура бумаги','texture',0,100);sk('Смещение слоёв','shift',0,100);sk('Зерно','grain',0,100);sk('Потёртости краски','wear',0,100);sk('Интенсивность эффекта','opacity',0,100);
+  const resetSilk=document.createElement('button');resetSilk.type='button';resetSilk.id='silk-reset';resetSilk.className='btn small';resetSilk.textContent='Сбросить расширенные настройки';resetSilk.onclick=()=>{silk={...screenDefaults(),enabled:1};saveSilk();requestRender()};
+  const resetRow=control(p,'Шелкография',resetSilk,()=>{});resetSilk.id='silk-reset';resetRow.row.querySelector('label').htmlFor=resetSilk.id;resetRow.when=silkOn;
 
   const ext = (c, when=()=>true) => { c.when=()=>s.riso[7]>=7&&when(); return c; };
   const ep=(label,i,when=()=>true)=>ext(sliderControl(p,label,0,100,()=>s.printExtra[i],v=>s.printExtra[i]=v),when);
@@ -875,8 +907,10 @@ function engineMenu() {
   for (const c of controls) {
     if (!c.row.closest('#panel-' + s.engine) || c.row.hidden) continue;
     const input = c.row.querySelector('select, input, .seg');
+    if (!input) continue; // Action-only rows are not settings.
     const v = input.matches('select') ? input.selectedOptions[0]?.textContent
-      : input.matches('.seg') ? input.querySelector('[aria-pressed="true"]')?.textContent : c.row.querySelector('output').textContent;
+      : input.matches('.seg') ? input.querySelector('[aria-pressed="true"]')?.textContent
+      : input.matches('input[type="color"]') ? input.value : (c.row.querySelector('output')?.textContent ?? input.value);
     rows.push([c.row.querySelector('label').textContent, v || '']);
   }
   return rows.map(([k, v]) => k.padEnd(18) + v).join('\n');

@@ -99,7 +99,7 @@ async function drain() {
       let rc, ms;
       if(m.engine===1&&m.mode!==2){
         await setLut(m.look);if(m.seq!==activeSeq)continue;const t=performance.now(),p=put(new Uint8Array(25));rc=x.fl_render(2,0,0,0,0,0,0,0,0,0,m.settings.seed>>>0,p,0);x.fl_free(p,25);ms=performance.now()-t;
-      } else if(m.engine===2&&m.mode!==2&&m.values[7]>=7){
+      } else if(m.engine===2&&m.mode!==2&&(m.values[7]>=7||(m.values[7]===1&&m.silk?.enabled))){
         await setLut(m.look);if(m.seq!==activeSeq)continue;const t=performance.now(),p=put(new Uint8Array(25));rc=x.fl_render(2,0,0,0,0,0,0,0,0,0,m.settings.seed>>>0,p,0);x.fl_free(p,25);ms=performance.now()-t;
       } else if (m.engine && m.mode !== 2) {
         const t0 = performance.now();
@@ -127,6 +127,7 @@ async function drain() {
       const pixels = mem().slice(o, o + w * h * 4);
       if(m.engine===1&&m.mode!==2){const t=performance.now();prosCamera(pixels,w,h,m.cameraFX,m.settings.seed,m.mode===1,m.cameraClock);ms+=performance.now()-t;}
       if(m.engine===2&&m.mode!==2&&m.values[7]>=7){const t=performance.now();prosPrint(pixels,w,h,m.values[7],m.extraPrint,m.settings.seed);ms+=performance.now()-t;}
+      if(m.engine===2&&m.mode!==2&&m.values[7]===1&&m.silk?.enabled){const t=performance.now();prosSilk(pixels,w,h,m.silk,m.settings.seed);ms+=performance.now()-t;}
       postMessage({ type: 'rendered', id: m.id, seq: m.seq, ms, width: w, height: h, pixels: pixels.buffer }, [pixels.buffer]);
     } catch (err) {
       postMessage({ type: 'error', seq:m.seq,id:m.id,message: String(err.message || err) });
