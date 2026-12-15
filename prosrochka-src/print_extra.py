@@ -26,6 +26,8 @@ def apply_print(z):
  s=s[:a]+native+s[b:]
  s=s.replace("if (s.engine === 2) return \x60PRINT", "if(s.engine===2&&s.riso[7]>=7)return 'ПЕЧАТЬ '+("+json.dumps(names,ensure_ascii=False)+")[s.riso[7]-7];\n  if (s.engine === 2) return \x60PRINT",1)
  assert 'extraPrint:s.printExtra' in s and "Размер растра / фактуры" in s
+ assert "    const input = c.row.querySelector('select, input, .seg');\n    const v = input.matches('select') ? input.selectedOptions[0]?.textContent\n      : input.matches('.seg') ? input.querySelector('[aria-pressed=\"true\"]')?.textContent : c.row.querySelector('output').textContent;" in s, 'Native engine menu anchor missing'
+ s=s.replace("    const input = c.row.querySelector('select, input, .seg');\n    const v = input.matches('select') ? input.selectedOptions[0]?.textContent\n      : input.matches('.seg') ? input.querySelector('[aria-pressed=\"true\"]')?.textContent : c.row.querySelector('output').textContent;", "    const input = c.row.querySelector('select, input, .seg');\n    if (!input) continue; // Action-only rows are not settings.\n    const v = input.matches('select') ? input.selectedOptions[0]?.textContent\n      : input.matches('.seg') ? input.querySelector('[aria-pressed=\"true\"]')?.textContent\n      : input.matches('input[type=\"color\"]') ? input.value : (c.row.querySelector('output')?.textContent ?? input.value);",1)
  z.write_text(s)
  worker=z.parent/'worker.js'
  w=worker.read_text()
