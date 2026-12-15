@@ -40,8 +40,10 @@ def apply_camera(z):
  worker=z.parent/'worker.js'
  w=worker.read_text()
  w="importScripts('camera-extra.js');\n"+w
- w=w.replace("if(m.engine===2&&m.mode!==2&&m.values[7]>=7){","if(m.engine===1&&m.mode!==2){\n        await setLut(m.look);if(m.seq!==activeSeq)continue;const t=performance.now(),p=put(new Uint8Array(25));rc=x.fl_render(2,0,0,0,0,0,0,0,0,0,m.settings.seed>>>0,p,0);x.fl_free(p,25);ms=performance.now()-t;\n      } else if(m.engine===2&&m.mode!==2&&m.values[7]>=7){",1)
- w=w.replace("      if(m.engine===2&&m.mode!==2&&m.values[7]>=7){const t=", "      if(m.engine===1&&m.mode!==2){const t=performance.now();prosCamera(pixels,w,h,m.cameraFX,m.settings.seed,m.mode===1,m.cameraClock);ms+=performance.now()-t;}\n      if(m.engine===2&&m.mode!==2&&m.values[7]>=7){const t=",1)
+ assert "if(m.engine===2&&m.mode!==2&&(m.values[7]>=7||(m.values[7]===1&&m.silk?.enabled))){" in w, 'Print routing anchor missing'
+ w=w.replace("if(m.engine===2&&m.mode!==2&&(m.values[7]>=7||(m.values[7]===1&&m.silk?.enabled))){", "if(m.engine===1&&m.mode!==2){\n        await setLut(m.look);if(m.seq!==activeSeq)continue;const t=performance.now(),p=put(new Uint8Array(25));rc=x.fl_render(2,0,0,0,0,0,0,0,0,0,m.settings.seed>>>0,p,0);x.fl_free(p,25);ms=performance.now()-t;\n      } else if(m.engine===2&&m.mode!==2&&(m.values[7]>=7||(m.values[7]===1&&m.silk?.enabled))){",1)
+ assert "const pixels = mem().slice(o, o + w * h * 4);" in w, 'Pixel output anchor missing'
+ w=w.replace("const pixels = mem().slice(o, o + w * h * 4);", "const pixels = mem().slice(o, o + w * h * 4);\n      if(m.engine===1&&m.mode!==2){const t=performance.now();prosCamera(pixels,w,h,m.cameraFX,m.settings.seed,m.mode===1,m.cameraClock);ms+=performance.now()-t;}",1)
  assert 'prosCamera(pixels' in w
  worker.write_text(w)
  (z.parent/'camera-extra.js').write_bytes((Path('prosrochka-src')/'camera-extra.js').read_bytes())
